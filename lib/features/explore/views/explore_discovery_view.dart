@@ -27,8 +27,8 @@ class ExploreDiscoveryView extends StatefulWidget {
 
 class _ExploreDiscoveryViewState extends State<ExploreDiscoveryView> {
   late final ExploreController _controller;
-  late final List<ExploreCardModel> _similarCards;
-  late final List<ExploreCardModel> _otherCommunityCards;
+  late List<ExploreCardModel> _similarCards;
+  late List<ExploreCardModel> _otherCommunityCards;
 
   @override
   void initState() {
@@ -82,6 +82,7 @@ class _ExploreDiscoveryViewState extends State<ExploreDiscoveryView> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
+        titleSpacing: 4.w,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new, size: 20, color: AppColors.textPrimary),
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
@@ -89,6 +90,8 @@ class _ExploreDiscoveryViewState extends State<ExploreDiscoveryView> {
         ),
         title: Text(
           'Explore & Discover',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: AppTextStyles.titleMedium.copyWith(
             fontWeight: FontWeight.w800,
             color: AppColors.textPrimary,
@@ -113,7 +116,9 @@ class _ExploreDiscoveryViewState extends State<ExploreDiscoveryView> {
           child: Container(color: AppColors.border, height: 1.h),
         ),
       ),
-      body: CustomScrollView(
+      body: SafeArea(
+        top: false,
+        child: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
           // ===================================================================
@@ -346,6 +351,7 @@ class _ExploreDiscoveryViewState extends State<ExploreDiscoveryView> {
           ),
         ],
       ),
+      ),
     );
   }
 
@@ -398,23 +404,28 @@ class _ExploreDiscoveryViewState extends State<ExploreDiscoveryView> {
                   children: [
                     Row(
                       children: [
-                        Container(
-                          padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceLight,
-                            borderRadius: BorderRadius.circular(AppDimens.radiusRound),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: Text(
-                            card.category,
-                            style: AppTextStyles.captionXs.copyWith(
-                              color: AppColors.textPrimary,
-                              fontWeight: FontWeight.bold,
+                        Flexible(
+                          child: Container(
+                            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceLight,
+                              borderRadius: BorderRadius.circular(AppDimens.radiusRound),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                            child: Text(
+                              card.category,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.captionXs.copyWith(
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ),
-                        const Spacer(),
+                        SizedBox(width: 6.w),
                         Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(Icons.bolt, size: 14.sp, color: AppColors.primary),
                             SizedBox(width: 2.w),
@@ -464,15 +475,20 @@ class _ExploreDiscoveryViewState extends State<ExploreDiscoveryView> {
                           ),
                         ),
                         SizedBox(width: 6.w),
-                        Text(
-                          card.authorName,
-                          style: AppTextStyles.caption.copyWith(
-                            color: AppColors.textSecondary,
-                            fontSize: 11.sp,
+                        Expanded(
+                          child: Text(
+                            card.authorName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.caption.copyWith(
+                              color: AppColors.textSecondary,
+                              fontSize: 11.sp,
+                            ),
                           ),
                         ),
-                        const Spacer(),
+                        SizedBox(width: 6.w),
                         Row(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(Icons.favorite_border, size: 14.sp, color: AppColors.textMuted),
                             SizedBox(width: 4.w),

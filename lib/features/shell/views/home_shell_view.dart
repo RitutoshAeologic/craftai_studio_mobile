@@ -39,13 +39,21 @@ class _HomeShellViewState extends State<HomeShellView> {
     _fabKey = GlobalKey<ExpandableNavigationFabState>();
   }
 
-  static const List<Widget> _screens = [
-    ExploreFeedView(),
-    CreationStudioView(),
-    AiToolsView(),
-    CloudLibraryView(),
-    ProfileView(),
-  ];
+  // Non-const list ensures child StatelessWidget tabs repaint when theme preset changes
+  // while keeping IndexedStack mounted and preserving element/tab state.
+  // ignore: prefer_const_constructors
+  List<Widget> _buildScreens() => [
+        // ignore: prefer_const_constructors
+        ExploreFeedView(),
+        // ignore: prefer_const_constructors
+        CreationStudioView(embeddedInShell: true),
+        // ignore: prefer_const_constructors
+        AiToolsView(embeddedInShell: true),
+        // ignore: prefer_const_constructors
+        CloudLibraryView(),
+        // ignore: prefer_const_constructors
+        ProfileView(embeddedInShell: true),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -242,7 +250,7 @@ class _HomeShellViewState extends State<HomeShellView> {
                 showOrbs: AppColors.showAuroraOrbs,
                 child: IndexedStack(
                   index: controller.currentIndex.value,
-                  children: _screens,
+                  children: _buildScreens(),
                 ),
               ),
               ExpandableNavigationFab(
@@ -254,8 +262,8 @@ class _HomeShellViewState extends State<HomeShellView> {
                 rightOffset: 16.w,
                 items: [
                   FabMenuItem(
-                    title: 'Trending & Templates',
-                    subtitle: 'Pick a trending AI style & remix your photo',
+                    title: 'Trending Templates',
+                    subtitle: 'Pick a style & remix your photo',
                     icon: Icons.local_fire_department_rounded,
                     accentColor: const Color(0xFFEF4444),
                     onTap: () {
@@ -267,8 +275,8 @@ class _HomeShellViewState extends State<HomeShellView> {
                     },
                   ),
                   FabMenuItem(
-                    title: 'Prompt to Image',
-                    subtitle: 'Generate AI art with prompts & styles',
+                    title: 'Creation Studio',
+                    subtitle: 'Create AI images with prompts & styles',
                     icon: Icons.auto_awesome_rounded,
                     accentColor: AppColors.primary,
                     onTap: () {
@@ -278,7 +286,7 @@ class _HomeShellViewState extends State<HomeShellView> {
                   ),
                   FabMenuItem(
                     title: 'AI Tools',
-                    subtitle: 'All specialized editing & enhancement tools',
+                    subtitle: 'Remove backgrounds, upscale & edit photos',
                     icon: Icons.auto_fix_high_rounded,
                     accentColor: const Color(0xFFA855F7),
                     onTap: () {
@@ -292,6 +300,7 @@ class _HomeShellViewState extends State<HomeShellView> {
           ),
           bottomNavigationBar: Align(
             alignment: Alignment.bottomCenter,
+            heightFactor: 1.0,
             child: Container(
               margin: EdgeInsets.only(
                 bottom: bottomPadding > 0 ? bottomPadding + 8.h : 14.h,

@@ -1,10 +1,9 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:craftai_studio_mobile/shared/widgets/app_network_image.dart';
 import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
 import 'package:craftai_studio_mobile/core/constants/app_dimens.dart';
 import 'package:craftai_studio_mobile/core/constants/app_text_styles.dart';
@@ -53,11 +52,6 @@ class _ProductDetailViewState extends State<ProductDetailView> {
   @override
   void dispose() {
     _nameCtrl.dispose();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (Get.isRegistered<ToolsController>()) {
-        controller.clearActiveSession();
-      }
-    });
     super.dispose();
   }
 
@@ -172,6 +166,8 @@ class _ProductDetailViewState extends State<ProductDetailView> {
         ),
         title: Text(
           _isPackMode ? 'E-Commerce 4-Pack' : 'Product Detail Images',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: AppTextStyles.h2.copyWith(fontSize: 18.sp, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
@@ -341,9 +337,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
             child: _selectedImagePath != null
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(AppDimens.radiusMd),
-                    child: _selectedImagePath!.startsWith('http')
-                        ? CachedNetworkImage(imageUrl: _selectedImagePath!, fit: BoxFit.contain)
-                        : Image.file(File(_selectedImagePath!), fit: BoxFit.contain),
+                    child: AppNetworkImage(imageUrl: _selectedImagePath!, fit: BoxFit.contain),
                   )
                 : Column(
                     mainAxisAlignment: MainAxisAlignment.center,

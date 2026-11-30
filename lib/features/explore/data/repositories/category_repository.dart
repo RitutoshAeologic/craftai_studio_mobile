@@ -94,7 +94,7 @@ class CategoryRepository implements ICategoryRepository {
 
     // 2. Fallback to Backend FastAPI Endpoint
     try {
-      final response = await _apiClient.get('/api/v1/categories');
+      final response = await _apiClient.get('/categories');
       if (response.statusCode == 200 && response.data != null) {
         final data = response.data;
         final rawList = data is Map ? (data['categories'] as List?) : (data as List?);

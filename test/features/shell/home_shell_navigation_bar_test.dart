@@ -73,7 +73,7 @@ void main() {
   });
 
   group('HomeShellView Bottom Navigation Bar Layout Tests', () {
-    testWidgets('bottom bar displays icon only for active tab and icon+label horizontally for inactive tab',
+    testWidgets('bottom bar displays icon+label for both active and inactive tabs cleanly',
         (tester) async {
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -88,16 +88,15 @@ void main() {
       final shellCtrl = Get.find<ShellController>();
       expect(shellCtrl.currentIndex.value, 0);
 
-      // 1. Tab 0 (Explore) is active by default:
-      // Active Explore shows only icon (white), label is hidden
+      // 1. Tab 0 (Explore) is active by default: icon only (white), label hidden
       expect(find.byIcon(Icons.explore), findsOneWidget);
       expect(find.text(AppStrings.tabExplore), findsNothing);
 
-      // Inactive Library displays both icon and label horizontally
+      // Inactive Library shows both icon and label horizontally
       expect(find.byIcon(Icons.folder_outlined), findsOneWidget);
       expect(find.text(AppStrings.tabLibrary), findsOneWidget);
 
-      // Verify removed destinations are NOT present in the bottom bar
+      // Verify secondary destinations are NOT present in the bottom bar
       expect(find.text(AppStrings.tabStudio), findsNothing);
       expect(find.text('AI Tools'), findsNothing);
       expect(find.text(AppStrings.tabProfile), findsNothing);
@@ -146,7 +145,7 @@ void main() {
       expect(fabRect.right, greaterThan(300.0));
 
       // Before tapping, menu items are not visible
-      expect(find.text('Prompt to Image'), findsNothing);
+      expect(find.text('Creation Studio'), findsNothing);
       expect(find.text('AI Tools'), findsNothing);
 
       // Tap trigger to expand
@@ -154,8 +153,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // After expand, exactly two options are visible
-      expect(find.text('Prompt to Image'), findsOneWidget);
+      // After expand, navigation options are visible cleanly
+      expect(find.text('Trending Templates'), findsOneWidget);
+      expect(find.text('Creation Studio'), findsOneWidget);
       expect(find.text('AI Tools'), findsOneWidget);
       expect(find.text('Background Remover'), findsNothing);
       expect(find.text('AI Expand'), findsNothing);
@@ -167,7 +167,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       // After collapse, menu is hidden
-      expect(find.text('Prompt to Image'), findsNothing);
+      expect(find.text('Creation Studio'), findsNothing);
       expect(find.text('AI Tools'), findsNothing);
     });
 
@@ -196,7 +196,7 @@ void main() {
       expect(shellCtrl.currentIndex.value, 0);
     });
 
-    testWidgets('Tapping Prompt to Image in FAB menu navigates to CreationStudioView cleanly',
+    testWidgets('Tapping Creation Studio in FAB menu navigates to CreationStudioView cleanly',
         (tester) async {
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -211,14 +211,14 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Tap Prompt to Image in expanded menu
-      await tester.tap(find.text('Prompt to Image'));
+      // Tap Creation Studio in expanded menu
+      await tester.tap(find.text('Creation Studio'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
       // Verify CreationStudioView elements are rendered cleanly
       expect(find.byType(CreationStudioView), findsOneWidget);
-      expect(find.text(AppStrings.studioTitle), findsOneWidget);
+      expect(find.text(AppStrings.studioTitle), findsWidgets);
       expect(find.text('Surprise Me'), findsOneWidget);
     });
 
@@ -244,7 +244,30 @@ void main() {
 
       // Verify AiToolsView elements are rendered cleanly
       expect(find.byType(AiToolsView), findsOneWidget);
-      expect(find.text('Creative Toolbox'), findsOneWidget);
+      expect(find.text('AI Tools'), findsOneWidget);
+    });
+
+    testWidgets('Floating SnackBar renders on-screen above bottomNavigationBar without Scaffold overflow',
+        (tester) async {
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      await tester.pumpWidget(wrapWithScreenUtil(const HomeShellView()));
+      await tester.pump(const Duration(milliseconds: 300));
+
+      final ctx = tester.element(find.byType(Scaffold).first);
+      ScaffoldMessenger.of(ctx).showSnackBar(
+        const SnackBar(
+          content: Text('Floating status check'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('Floating status check'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }

@@ -559,7 +559,7 @@ class ExploreController extends GetxController {
   /// "⚡ Remix on My Photo" Action:
   /// Prompts the user to pick a photo from their device gallery, then applies
   /// the card's style to the photo using Subject-Lock in the Studio tab.
-  Future<void> remixWithMyPhoto(ExploreCardModel card) async {
+  Future<bool> remixWithMyPhoto(ExploreCardModel card) async {
     final picked = await AppPermissionHelper.pickImageSafely(
       source: ImageSource.gallery,
     );
@@ -568,11 +568,14 @@ class ExploreController extends GetxController {
       final shellCtrl = Get.find<ShellController>();
       studioCtrl.remixOnMyPhoto(card, File(picked.path));
       shellCtrl.switchTab(1); // switch to studio
+      return true;
     }
+    return false;
   }
 
   /// Publishes a user creation from Library to the Explore community feed.
   void publishCreation({
+    String? id,
     required String title,
     required String prompt,
     required String previewUrl,
@@ -587,7 +590,9 @@ class ExploreController extends GetxController {
     double creatorRoyaltyCut = 1.6,
   }) {
     final newCard = ExploreCardModel(
-      id: '00000000-0000-4000-8000-${DateTime.now().millisecondsSinceEpoch.toString().padLeft(12, '0')}',
+      id: (id != null && id.isNotEmpty)
+          ? id
+          : '00000000-0000-4000-8000-${DateTime.now().millisecondsSinceEpoch.toString().padLeft(12, '0')}',
       authorName: authorName ?? 'You',
       authorHandle: authorHandle ?? '@creator',
       authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop',

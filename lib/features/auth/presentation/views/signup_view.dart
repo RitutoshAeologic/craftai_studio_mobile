@@ -30,6 +30,8 @@ class SignupView extends StatelessWidget {
                       IconButton(
                         onPressed: () {
                           ctrl.clearError();
+                          ctrl.passwordCtrl.clear();
+                          ctrl.confirmPasswordCtrl.clear();
                           Get.back();
                         },
                         icon: Icon(
@@ -256,7 +258,13 @@ class SignupView extends StatelessWidget {
                                   GestureDetector(
                                     onTap: () {
                                       ctrl.clearError();
-                                      Get.offNamed(AppRoutes.login);
+                                      ctrl.passwordCtrl.clear();
+                                      ctrl.confirmPasswordCtrl.clear();
+                                      if (Navigator.of(context).canPop()) {
+                                        Get.back();
+                                      } else {
+                                        Get.offNamed(AppRoutes.login);
+                                      }
                                     },
                                     child: Text(
                                       'Sign In',

@@ -122,7 +122,7 @@ class _UpscaleSheetState extends State<UpscaleSheet> {
                   padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
                   children: [
                     Text(
-                      'Enlarge images & videos in HD',
+                      'Sharpen and enlarge photos up to 4K',
                       style: AppTextStyles.captionBold.copyWith(color: AppColors.textSecondary),
                     ),
                     SizedBox(height: 14.h),

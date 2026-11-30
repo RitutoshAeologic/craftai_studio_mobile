@@ -212,7 +212,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                   onPressed: _applyFilters,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.surface,
+                    foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppDimens.radiusMd),
                     ),
@@ -221,7 +221,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
                     'Apply Filters',
                     style: AppTextStyles.titleSmall.copyWith(
                       fontWeight: FontWeight.w800,
-                      color: AppColors.surface,
+                      color: Colors.white,
                     ),
                   ),
                 ),
@@ -268,7 +268,7 @@ class _FilterBottomSheetState extends State<FilterBottomSheet> {
         child: Text(
           label,
           style: AppTextStyles.captionBold.copyWith(
-            color: isSelected ? AppColors.surface : AppColors.textSecondary,
+            color: isSelected ? Colors.white : AppColors.textSecondary,
             fontSize: 12.sp,
           ),
         ),

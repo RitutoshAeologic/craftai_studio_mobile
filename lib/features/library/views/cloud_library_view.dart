@@ -389,12 +389,12 @@ class _CloudLibraryViewState extends State<CloudLibraryView>
                       child: Container(
                         padding: EdgeInsets.all(5.r),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.05),
+                          color: AppColors.surfaceLight,
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           Icons.delete_outline_rounded,
-                          color: Colors.black87,
+                          color: AppColors.textPrimary,
                           size: 16.sp,
                         ),
                       ),
@@ -501,10 +501,10 @@ class _CloudLibraryViewState extends State<CloudLibraryView>
                 child: Container(
                   padding: EdgeInsets.all(22.w),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.90),
+                    color: AppColors.surface.withValues(alpha: 0.94),
                     borderRadius: BorderRadius.circular(24.r),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.95),
+                      color: AppColors.border,
                       width: 1.2.w,
                     ),
                     boxShadow: [
@@ -521,15 +521,11 @@ class _CloudLibraryViewState extends State<CloudLibraryView>
                       Container(
                         padding: EdgeInsets.all(12.w),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.06),
+                          color: AppColors.surfaceLight,
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppColors.border.withValues(alpha: 0.6),
-                            width: 1.w,
-                          ),
                         ),
                         child: Icon(Icons.delete_outline_rounded,
-                            color: Colors.black, size: 28.sp),
+                            color: AppColors.textPrimary, size: 28.sp),
                       ),
                       SizedBox(height: 16.h),
                       Text(
@@ -557,7 +553,7 @@ class _CloudLibraryViewState extends State<CloudLibraryView>
                             child: OutlinedButton(
                               onPressed: isDeleting ? null : () => Get.back(),
                               style: OutlinedButton.styleFrom(
-                                backgroundColor: Colors.white.withValues(alpha: 0.50),
+                                backgroundColor: AppColors.surfaceLight,
                                 side: BorderSide(color: AppColors.border),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                                 padding: EdgeInsets.symmetric(vertical: 12.h),
@@ -579,7 +575,23 @@ class _CloudLibraryViewState extends State<CloudLibraryView>
                                   ? null
                                   : () async {
                                       setDialogState(() => isDeleting = true);
-                                      await _collectionController.deleteCollection(col.id);
+                                      final ok = await _collectionController.deleteCollection(col.id);
+                                      if (!ok) {
+                                        if (dialogCtx.mounted) {
+                                          setDialogState(() => isDeleting = false);
+                                        }
+                                        Get.snackbar(
+                                          'Delete Failed',
+                                          'Could not delete collection right now. Please try again.',
+                                          snackPosition: SnackPosition.BOTTOM,
+                                          backgroundColor: AppColors.surface,
+                                          colorText: AppColors.accentWarning,
+                                          margin: const EdgeInsets.all(16),
+                                          borderRadius: 12,
+                                          duration: const Duration(seconds: 2),
+                                        );
+                                        return;
+                                      }
                                       Get.back();
                                       Get.snackbar(
                                         'Collection Deleted 🗑️',
@@ -652,10 +664,10 @@ class _CloudLibraryViewState extends State<CloudLibraryView>
                 child: Container(
                   padding: EdgeInsets.all(22.w),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.92),
+                    color: AppColors.surface.withValues(alpha: 0.95),
                     borderRadius: BorderRadius.circular(24.r),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.95),
+                      color: AppColors.border,
                       width: 1.2.w,
                     ),
                     boxShadow: [
@@ -736,7 +748,18 @@ class _CloudLibraryViewState extends State<CloudLibraryView>
                                 ? null
                                 : () async {
                                     final name = nameController.text.trim();
-                                    if (name.isEmpty) return;
+                                    if (name.isEmpty) {
+                                      Get.snackbar(
+                                        'Name Required',
+                                        'Please enter a collection name.',
+                                        snackPosition: SnackPosition.BOTTOM,
+                                        backgroundColor: AppColors.surface,
+                                        colorText: AppColors.accentWarning,
+                                        margin: EdgeInsets.all(16.w),
+                                        duration: const Duration(seconds: 2),
+                                      );
+                                      return;
+                                    }
 
                                     final exists = _collectionController.collections.any(
                                       (c) => c.name.toLowerCase() == name.toLowerCase(),
@@ -904,8 +927,7 @@ class _CloudLibraryViewState extends State<CloudLibraryView>
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: AppNetworkImage(
-                      imageUrl: job.previewUrl.isNotEmpty &&
-                              job.previewUrl.startsWith('http')
+                      imageUrl: job.previewUrl.isNotEmpty
                           ? job.previewUrl
                           : 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=600&auto=format&fit=crop',
                       fit: BoxFit.contain,
@@ -1237,10 +1259,10 @@ class _CloudLibraryViewState extends State<CloudLibraryView>
                 child: Container(
                   padding: EdgeInsets.all(22.w),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.90),
+                    color: AppColors.surface.withValues(alpha: 0.94),
                     borderRadius: BorderRadius.circular(24.r),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.95),
+                      color: AppColors.border,
                       width: 1.2.w,
                     ),
                     boxShadow: [
@@ -1257,15 +1279,11 @@ class _CloudLibraryViewState extends State<CloudLibraryView>
                       Container(
                         padding: EdgeInsets.all(12.w),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.06),
+                          color: AppColors.surfaceLight,
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppColors.border.withValues(alpha: 0.6),
-                            width: 1.w,
-                          ),
                         ),
                         child: Icon(Icons.delete_outline_rounded,
-                            color: Colors.black, size: 28.sp),
+                            color: AppColors.textPrimary, size: 28.sp),
                       ),
                       SizedBox(height: 16.h),
                       Text(
@@ -1295,7 +1313,7 @@ class _CloudLibraryViewState extends State<CloudLibraryView>
                                   ? null
                                   : () => Navigator.of(dialogContext).pop(),
                               style: OutlinedButton.styleFrom(
-                                backgroundColor: Colors.white.withValues(alpha: 0.50),
+                                backgroundColor: AppColors.surfaceLight,
                                 side: BorderSide(color: AppColors.border),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                                 padding: EdgeInsets.symmetric(vertical: 12.h),

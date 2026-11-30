@@ -176,7 +176,7 @@ class StudioAdvancedSettingsSheet extends StatelessWidget {
                         Text('AI Prompt Enhancement', style: AppTextStyles.bodyMediumBold),
                         SizedBox(height: AppDimens.vSpacingXxs),
                         Text(
-                          'Auto-expand freeform prompts via LLM on dispatch (skipped for templates)',
+                          'Automatically refine short prompts before generating',
                           style: AppTextStyles.captionXs.copyWith(color: AppColors.textMuted),
                         ),
                       ],

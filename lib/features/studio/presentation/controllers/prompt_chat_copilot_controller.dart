@@ -166,31 +166,46 @@ class PromptChatCopilotController extends GetxController {
     );
 
     isLoading.value = true;
+    try {
+      await _repository.applyQuickTool(
+        imageId: 'img_active',
+        action: action,
+        targetPreset: preset,
+      );
 
-    await _repository.applyQuickTool(
-      imageId: 'img_active',
-      action: action,
-      targetPreset: preset,
-    );
+      if (action == 'change_background') {
+        activeBasePrompt.value = '${activeBasePrompt.value}, background replaced with $preset, seamless ambient lighting blend';
+        activeAddedTags.add('background: $preset');
+      } else if (action == 'change_theme') {
+        activeBasePrompt.value = '${activeBasePrompt.value}, in $preset style, vibrant aesthetic';
+        activeAddedTags.add('theme: $preset');
+      } else if (action == 'lighting') {
+        activeBasePrompt.value = '${activeBasePrompt.value}, $preset cinematic lighting';
+        activeAddedTags.add('lighting: $preset');
+      } else if (action == 'upscale') {
+        activeBasePrompt.value = '${activeBasePrompt.value}, ultra high resolution, crisp 4K detail';
+        activeAddedTags.add('quality: $preset');
+      }
 
-    if (action == 'change_background') {
-      activeBasePrompt.value = '${activeBasePrompt.value}, background replaced with $preset, seamless ambient lighting blend';
-      activeAddedTags.add('background: $preset');
-    } else if (action == 'change_theme') {
-      activeBasePrompt.value = '${activeBasePrompt.value}, in $preset style, vibrant aesthetic';
-      activeAddedTags.add('theme: $preset');
+      messages.add(
+        CopilotMessage(
+          id: 'msg_tool_resp_${DateTime.now().millisecondsSinceEpoch}',
+          text: '${AppStrings.toolAppliedSuccess}\n\nNew target: "${activeBasePrompt.value}"',
+          isUser: false,
+          addedTags: [action, preset],
+        ),
+      );
+    } catch (e) {
+      messages.add(
+        CopilotMessage(
+          id: 'msg_tool_err_${DateTime.now().millisecondsSinceEpoch}',
+          text: 'Could not apply "$label" right now. Please try again.',
+          isUser: false,
+        ),
+      );
+    } finally {
+      isLoading.value = false;
     }
-
-    messages.add(
-      CopilotMessage(
-        id: 'msg_tool_resp_${DateTime.now().millisecondsSinceEpoch}',
-        text: '${AppStrings.toolAppliedSuccess}\n\nNew target: "${activeBasePrompt.value}"',
-        isUser: false,
-        addedTags: [action, preset],
-      ),
-    );
-
-    isLoading.value = false;
   }
 
   void applyPromptToStudio({String? promptToUse}) {

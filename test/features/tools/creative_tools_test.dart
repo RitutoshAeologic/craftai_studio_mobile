@@ -583,13 +583,14 @@ void main() {
       expect(find.textContaining('Replace background'), findsOneWidget);
     });
 
-    testWidgets('AiToolsView renders all skills and navigates to dedicated view on tap', (tester) async {
+    testWidgets('AiToolsView renders all tools cleanly without duplicate hero card', (tester) async {
       await tester.pumpWidget(buildTestableWidget(const AiToolsView()));
       await tester.pump(const Duration(milliseconds: 100));
 
-      expect(find.text('Creative Toolbox'), findsOneWidget);
-      expect(find.text('Get designs done fast with Skills'), findsOneWidget);
-      expect(find.text('AI Background Remover'), findsOneWidget);
+      expect(find.text('AI Tools'), findsOneWidget);
+      expect(find.text('Popular Tools'), findsOneWidget);
+      expect(find.text('Remove Background'), findsOneWidget);
+      expect(find.text('AI Background Remover'), findsNothing);
     });
   });
 }

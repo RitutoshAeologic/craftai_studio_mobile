@@ -2,10 +2,10 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
 import 'package:craftai_studio_mobile/core/constants/app_dimens.dart';
 import 'package:craftai_studio_mobile/core/constants/app_text_styles.dart';
+import 'package:craftai_studio_mobile/shared/widgets/app_network_image.dart';
 import 'package:craftai_studio_mobile/shared/widgets/before_after_slider.dart';
 import 'package:craftai_studio_mobile/features/shell/controllers/shell_controller.dart';
 import 'package:craftai_studio_mobile/features/studio/presentation/controllers/studio_controller.dart';
@@ -202,10 +202,10 @@ class ToolResultPreviewSheet extends StatelessWidget {
                               child: Center(
                                 child: AspectRatio(
                                   aspectRatio: _resolveAspectRatio(),
-                                  child: CachedNetworkImage(
+                                  child: AppNetworkImage(
                                     imageUrl: resultImageUrl,
                                     fit: BoxFit.contain,
-                                    placeholder: (_, __) => Container(
+                                    placeholder: Container(
                                       color: AppColors.surface,
                                       child: const Center(
                                         child: CircularProgressIndicator(
@@ -214,7 +214,7 @@ class ToolResultPreviewSheet extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    errorWidget: (_, __, ___) => Container(
+                                    errorWidget: Container(
                                       color: AppColors.surface,
                                       child: Center(
                                         child: Icon(Icons.broken_image, color: AppColors.textMuted),
@@ -248,7 +248,7 @@ class ToolResultPreviewSheet extends StatelessWidget {
                                   child: Text(
                                     creditsUsed > 0
                                         ? '${creditsUsed.toStringAsFixed(0)} Credits consumed'
-                                        : 'Zero-Token • Free',
+                                        : 'Free • Instant',
                                     style: AppTextStyles.captionBold.copyWith(
                                       color: creditsUsed > 0 ? AppColors.textPrimary : AppColors.accentSuccess,
                                     ),
@@ -339,7 +339,7 @@ class ToolResultPreviewSheet extends StatelessWidget {
                               style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary),
                             ),
                             onPressed: () {
-                              Navigator.of(context).pop();
+                              Navigator.of(context).popUntil((route) => route.isFirst);
                               if (Get.isRegistered<StudioController>()) {
                                 Get.find<StudioController>().addReferenceImage(resultImageUrl);
                               }

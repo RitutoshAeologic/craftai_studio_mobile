@@ -9,7 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:craftai_studio_mobile/shared/widgets/app_network_image.dart';
 import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
 import 'package:craftai_studio_mobile/core/constants/app_dimens.dart';
 import 'package:craftai_studio_mobile/core/constants/app_text_styles.dart';
@@ -70,11 +70,6 @@ class _MagicGrabViewState extends State<MagicGrabView> {
 
   @override
   void dispose() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (Get.isRegistered<ToolsController>()) {
-        controller.clearActiveSession();
-      }
-    });
     super.dispose();
   }
 
@@ -309,7 +304,7 @@ class _MagicGrabViewState extends State<MagicGrabView> {
               tooltip: 'Replace Photo',
               onPressed: () => _pickImage(ImageSource.gallery),
             )
-          else
+          else if (_isGrabbed)
             TextButton.icon(
               icon: Icon(Icons.refresh, size: 16, color: AppColors.textSecondary),
               label: Text('Reset', style: AppTextStyles.captionBold.copyWith(color: AppColors.textSecondary)),
@@ -356,7 +351,11 @@ class _MagicGrabViewState extends State<MagicGrabView> {
                     ? _buildEmptyState()
                     : _isGrabbed
                         ? _buildInteractiveCanvas()
-                        : _buildBrushCanvas(),
+                        : _decodedImage == null
+                            ? Center(
+                                child: CircularProgressIndicator(color: AppColors.primary),
+                              )
+                            : _buildBrushCanvas(),
               ),
             ),
 
@@ -471,10 +470,10 @@ class _MagicGrabViewState extends State<MagicGrabView> {
               // 1. Infilled Background Plate
               if (_backgroundUrl != null)
                 Positioned.fill(
-                  child: CachedNetworkImage(
+                  child: AppNetworkImage(
                     imageUrl: _backgroundUrl!,
                     fit: BoxFit.contain,
-                    placeholder: (_, __) => const Center(
+                    placeholder: const Center(
                       child: CircularProgressIndicator(color: AppColors.primary, strokeWidth: 2),
                     ),
                   ),
@@ -531,7 +530,7 @@ class _MagicGrabViewState extends State<MagicGrabView> {
                             ),
                             borderRadius: BorderRadius.circular(AppDimens.radiusSm),
                           ),
-                          child: CachedNetworkImage(
+                          child: AppNetworkImage(
                             imageUrl: _cutoutUrl!,
                             fit: BoxFit.contain,
                           ),

@@ -16,11 +16,11 @@ import 'package:craftai_studio_mobile/shared/utils/reference_image_uploader.dart
 import '../controllers/studio_controller.dart';
 import '../widgets/studio_model_sheet.dart';
 import '../widgets/studio_advanced_settings_sheet.dart';
-import '../widgets/studio_prompt_engine_sheet.dart';
 import '../../../../shared/widgets/app_button.dart';
 
 class CreationStudioView extends StatelessWidget {
-  const CreationStudioView({super.key});
+  final bool embeddedInShell;
+  const CreationStudioView({super.key, this.embeddedInShell = false});
 
   @override
   Widget build(BuildContext context) {
@@ -29,9 +29,9 @@ class CreationStudioView extends StatelessWidget {
         : Get.put(StudioController());
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: embeddedInShell ? Colors.transparent : AppColors.background,
       body: SafeArea(
-        top: false,
+        top: !embeddedInShell,
         bottom: false,
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
@@ -49,7 +49,7 @@ class CreationStudioView extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  if (Navigator.of(context).canPop()) ...[
+                  if (!embeddedInShell && Navigator.of(context).canPop()) ...[
                     IconButton(
                       icon: Icon(
                         Icons.arrow_back_ios_new_rounded,
@@ -73,27 +73,12 @@ class CreationStudioView extends StatelessWidget {
                               .copyWith(fontWeight: FontWeight.w800, fontSize: 17.sp),
                         ),
                         SizedBox(height: 2.h),
-                        Row(
-                          children: [
-                            Container(
-                              width: 6.r,
-                              height: 6.r,
-                              decoration: const BoxDecoration(
-                                color: AppColors.accentSuccess,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            SizedBox(width: 5.w),
-                            Flexible(
-                              child: Text(
-                                'Next-Gen Creation Studio',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTextStyles.captionXs
-                                    .copyWith(color: AppColors.textSecondary),
-                              ),
-                            ),
-                          ],
+                        Text(
+                          'Describe your idea or pick a style',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.captionXs
+                              .copyWith(color: AppColors.textSecondary),
                         ),
                       ],
                     ),
@@ -205,7 +190,7 @@ class CreationStudioView extends StatelessWidget {
                                   SizedBox(width: 6.w),
                                   Expanded(
                                     child: Text(
-                                      'AI Master Formula Armed • Ready for FLUX generation',
+                                      'AI Prompt Enhanced • Ready to generate',
                                       style: AppTextStyles.captionBold.copyWith(
                                         color: AppColors.primary,
                                         fontSize: 11.sp,
@@ -233,8 +218,6 @@ class CreationStudioView extends StatelessWidget {
                             if (!controller.isImageEditMode.value) {
                               return const SizedBox.shrink();
                             }
-                            final freeAttempts =
-                                controller.freeEditAttemptsRemaining.value;
                             return Container(
                               margin:
                                   EdgeInsets.only(top: AppDimens.vSpacingSm),
@@ -255,9 +238,7 @@ class CreationStudioView extends StatelessWidget {
                                   SizedBox(width: 6.w),
                                   Expanded(
                                     child: Text(
-                                      freeAttempts > 0
-                                          ? 'Image Edit Mode • 5 Free Attempts ($freeAttempts remaining • 0 Cr)'
-                                          : 'Image Edit Mode • Conditioning on image1',
+                                      'Image Edit Mode • Editing reference photo',
                                       style: AppTextStyles.captionBold.copyWith(
                                         color: const Color(0xFF1D4ED8),
                                         fontSize: 11.sp,
@@ -425,7 +406,7 @@ class CreationStudioView extends StatelessWidget {
                   label: label,
                   onPressed: isBusy ? null : controller.generateVisual,
                   isLoading: isGen,
-                  icon: Icon(Icons.auto_awesome, color: AppColors.surface),
+                  icon: Icon(Icons.auto_awesome, color: Colors.white),
                 );
               }),
               const SizedBox.shrink(),
@@ -797,13 +778,13 @@ class CreationStudioView extends StatelessWidget {
                                 width: 12.sp,
                                 height: 12.sp,
                                 child: CircularProgressIndicator(
-                                    strokeWidth: 1.5, color: AppColors.surface),
+                                    strokeWidth: 1.5, color: Colors.white),
                               )
                             else
                               Icon(
                                 Icons.auto_awesome_rounded,
                                 color: hasPrompt
-                                    ? AppColors.surface
+                                    ? Colors.white
                                     : AppColors.textMuted,
                                 size: 13.sp,
                               ),
@@ -812,7 +793,7 @@ class CreationStudioView extends StatelessWidget {
                               isEnhancing ? 'Polishing...' : 'Polish',
                               style: AppTextStyles.captionBold.copyWith(
                                 color: hasPrompt
-                                    ? AppColors.surface
+                                    ? Colors.white
                                     : AppColors.textMuted,
                                 fontSize: 11.sp,
                               ),
@@ -864,53 +845,7 @@ class CreationStudioView extends StatelessWidget {
                       tooltip: 'Scan Photo to Prompt (Vision)',
                       onPressed: () => _handleVisionScan(context, controller),
                     ),
-                    SizedBox(width: 4.w),
-                    // AI Engine Selector Chip (Gemini, Groq, Claude, GPT)
-                    Obx(() {
-                      final currentId = controller.selectedPromptEngine.value;
-                      final engine =
-                          controller.availablePromptEngines.firstWhere(
-                        (e) => e['id'] == currentId,
-                        orElse: () => controller.availablePromptEngines.first,
-                      );
-                      return GestureDetector(
-                        onTap: () => StudioPromptEngineSheet.show(context),
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 7.w, vertical: 5.h),
-                          margin: EdgeInsets.only(right: 6.w),
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceLight,
-                            borderRadius:
-                                BorderRadius.circular(AppDimens.radiusRound),
-                            border: Border.all(color: AppColors.border),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(engine['icon'] ?? '♊',
-                                  style: TextStyle(fontSize: 11.sp)),
-                              SizedBox(width: 3.w),
-                              Text(
-                                engine['id'] == 'gemini'
-                                    ? 'Gemini'
-                                    : engine['id'] == 'groq'
-                                        ? 'Groq'
-                                        : engine['id'] == 'claude'
-                                            ? 'Claude'
-                                            : 'GPT-4o',
-                                style: AppTextStyles.captionXs.copyWith(
-                                  color: AppColors.textPrimary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              Icon(Icons.arrow_drop_down_rounded,
-                                  size: 14.sp, color: AppColors.textMuted),
-                            ],
-                          ),
-                        ),
-                      );
-                    }),
+                    SizedBox(width: 6.w),
                     // Photo capsule moved to extreme right of the same row
                     GestureDetector(
                       onTap: () =>
@@ -1183,21 +1118,28 @@ class CreationStudioView extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Icon(Icons.check_circle_rounded,
-                        color: AppColors.accentSuccess, size: 18.sp),
-                    SizedBox(width: 6.w),
-                    Text(
-                      'Creation Complete! ✨',
-                      style: AppTextStyles.titleSmall.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 14.sp,
+                Expanded(
+                  child: Row(
+                    children: [
+                      Icon(Icons.check_circle_rounded,
+                          color: AppColors.accentSuccess, size: 18.sp),
+                      SizedBox(width: 6.w),
+                      Flexible(
+                        child: Text(
+                          'Creation Complete! ✨',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.titleSmall.copyWith(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14.sp,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                SizedBox(width: 8.w),
                 GestureDetector(
                   onTap: controller.closeResultHero,
                   child: Container(
@@ -1261,11 +1203,11 @@ class CreationStudioView extends StatelessWidget {
                               BorderRadius.circular(AppDimens.radiusSm)),
                     ),
                     icon: Icon(Icons.photo_library_outlined,
-                        size: 16.sp, color: AppColors.surface),
+                        size: 16.sp, color: Colors.white),
                     label: Text(
                       'View in Library',
                       style: AppTextStyles.captionBold
-                          .copyWith(color: AppColors.surface),
+                          .copyWith(color: Colors.white),
                     ),
                   ),
                 ),

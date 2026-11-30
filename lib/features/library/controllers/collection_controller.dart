@@ -188,6 +188,7 @@ class CollectionController extends GetxController {
       }
     } catch (e) {
       AppLogger.e('Failed to delete collection from Supabase: $e', tag: 'COLLECTIONS');
+      return false;
     }
     return true;
   }

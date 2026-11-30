@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
 import 'package:craftai_studio_mobile/core/services/supabase_service.dart';
@@ -157,9 +158,12 @@ class LibraryController extends GetxController {
     final shellCtrl = Get.find<ShellController>();
 
     if (job.isDownloadUnlocked) {
+      if (job.previewUrl.isNotEmpty) {
+        await Clipboard.setData(ClipboardData(text: job.previewUrl));
+      }
       Get.snackbar(
         'Download Link Ready',
-        'Image was already unlocked. Generating 15-Minute Signed URL for free (\$0.00)...',
+        'High-resolution export link copied to clipboard.',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: AppColors.surface,
         colorText: AppColors.primary,
@@ -168,22 +172,35 @@ class LibraryController extends GetxController {
     }
 
     if (shellCtrl.userCredits.value < job.downloadCost) {
-      Get.snackbar('Insufficient Credits', 'Unlocking 4K Master requires 2 credits.');
+      Get.snackbar('Insufficient Credits', 'Unlocking 4K Master requires ${job.downloadCost} credits.');
       return;
     }
 
-    // Atomic credit deduction
+    final ok = await _repository.unlock4KDownload(job.jobId);
+    if (!ok) {
+      Get.snackbar(
+        'Unlock Failed',
+        'Could not verify 4K unlock with cloud storage. No credits deducted.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: AppColors.surface,
+        colorText: AppColors.accentError,
+      );
+      return;
+    }
+
     shellCtrl.deductCredits(job.downloadCost);
     final idx = myCreations.indexWhere((j) => j.jobId == job.jobId);
     if (idx != -1) {
       myCreations[idx] = job.copyWith(isDownloadUnlocked: true);
     }
 
-    await _repository.unlock4KDownload(job.jobId);
+    if (job.previewUrl.isNotEmpty) {
+      await Clipboard.setData(ClipboardData(text: job.previewUrl));
+    }
 
     Get.snackbar(
       '4K Master Unlocked! ✨',
-      'Flat 2 credits deducted. 15-Minute Supabase Storage signed URL generated.',
+      '${job.downloadCost} credits deducted. High-resolution link copied to clipboard.',
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: AppColors.surface,
       colorText: AppColors.primary,

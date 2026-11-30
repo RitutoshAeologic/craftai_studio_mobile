@@ -34,69 +34,81 @@ class WalletView extends StatelessWidget {
               ),
             )
           : null,
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(16.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Dual Balance Card
-            Obx(() => Container(
-              padding: EdgeInsets.all(16.w),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [AppColors.surface, AppColors.card],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(16.r),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Purchased Balance', style: TextStyle(color: AppColors.textMuted, fontSize: 11.sp)),
-                          SizedBox(height: 2.h),
-                          Text(
-                            controller.shellCtrl.isWalletLoaded.value
-                                ? '${controller.wallet.value.purchasedBalance.toStringAsFixed(0)} Cr'
-                                : '— Cr',
-                            style: TextStyle(color: AppColors.primary, fontSize: 22.sp, fontWeight: FontWeight.bold),
-                          ),
-                        ],
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text('Earned Royalties', style: TextStyle(color: AppColors.textMuted, fontSize: 11.sp)),
-                          SizedBox(height: 2.h),
-                          Text(
-                            controller.shellCtrl.isWalletLoaded.value
-                                ? '${controller.wallet.value.earnedRoyaltyBalance.toStringAsFixed(1)} Cr'
-                                : '— Cr',
-                            style: TextStyle(color: AppColors.accentSuccess, fontSize: 22.sp, fontWeight: FontWeight.bold),
-                          ),
-                        ],
-                      ),
-                    ],
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: EdgeInsets.all(16.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Dual Balance Card
+              Obx(() => Container(
+                padding: EdgeInsets.all(16.w),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [AppColors.surface, AppColors.card],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                   ),
-                  SizedBox(height: 14.h),
-                  Divider(color: AppColors.border, height: 1.h),
-                  SizedBox(height: 10.h),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        controller.shellCtrl.isWalletLoaded.value
-                            ? 'Cash Value: \$${(controller.wallet.value.earnedRoyaltyBalance * 0.1).toStringAsFixed(2)} USD'
-                            : 'Cash Value: —',
-                        style: TextStyle(color: AppColors.textSecondary, fontSize: 12.sp),
-                      ),
-                      ElevatedButton(
+                  borderRadius: BorderRadius.circular(16.r),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Purchased Balance', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: AppColors.textMuted, fontSize: 11.sp)),
+                              SizedBox(height: 2.h),
+                              Text(
+                                controller.shellCtrl.isWalletLoaded.value
+                                    ? '${controller.wallet.value.purchasedBalance.toStringAsFixed(0)} Cr'
+                                    : '— Cr',
+                                style: TextStyle(color: AppColors.primary, fontSize: 22.sp, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(width: 8.w),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text('Earned Royalties', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: AppColors.textMuted, fontSize: 11.sp)),
+                              SizedBox(height: 2.h),
+                              Text(
+                                controller.shellCtrl.isWalletLoaded.value
+                                    ? '${controller.wallet.value.earnedRoyaltyBalance.toStringAsFixed(1)} Cr'
+                                    : '— Cr',
+                                style: TextStyle(color: AppColors.accentSuccess, fontSize: 22.sp, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 14.h),
+                    Divider(color: AppColors.border, height: 1.h),
+                    SizedBox(height: 10.h),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            controller.shellCtrl.isWalletLoaded.value
+                                ? 'Cash Value: \$${(controller.wallet.value.earnedRoyaltyBalance * 0.1).toStringAsFixed(2)} USD'
+                                : 'Cash Value: —',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: AppColors.textSecondary, fontSize: 12.sp),
+                          ),
+                        ),
+                        SizedBox(width: 8.w),
+                        ElevatedButton(
                         onPressed: controller.requestPayout,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.accentSuccess,
@@ -212,6 +224,7 @@ class WalletView extends StatelessWidget {
           ],
         ),
       ),
+      ),
     );
   }
 
@@ -227,13 +240,16 @@ class WalletView extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, color: isHighlight ? AppColors.primary : AppColors.textPrimary)),
-              Text('${credits.toInt()} Credits (\$${(price / credits).toStringAsFixed(3)} / Cr)', style: TextStyle(fontSize: 11.sp, color: AppColors.textMuted)),
-            ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, color: isHighlight ? AppColors.primary : AppColors.textPrimary)),
+                Text('${credits.toInt()} Credits (\$${(price / credits).toStringAsFixed(3)} / Cr)', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.sp, color: AppColors.textMuted)),
+              ],
+            ),
           ),
+          SizedBox(width: 8.w),
           ElevatedButton(
             onPressed: () => ctrl.buyCreditPack(title, credits, price),
             style: ElevatedButton.styleFrom(
@@ -241,7 +257,7 @@ class WalletView extends StatelessWidget {
               foregroundColor: isHighlight ? Colors.white : AppColors.textPrimary,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
             ),
-            child: Text('\$$price', style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold)),
+            child: Text('\$${price.toStringAsFixed(2)}', style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold)),
           ),
         ],
       ),

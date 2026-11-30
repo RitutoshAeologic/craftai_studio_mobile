@@ -11,7 +11,7 @@ import 'package:craftai_studio_mobile/features/explore/controllers/explore_contr
 import '../views/trending_templates_view.dart';
 import 'template_photo_remix_bottom_sheet.dart';
 
-class TrendingTemplatesPickerSheet extends StatelessWidget {
+class TrendingTemplatesPickerSheet extends StatefulWidget {
   const TrendingTemplatesPickerSheet({super.key});
 
   static void show(BuildContext context) {
@@ -22,14 +22,34 @@ class TrendingTemplatesPickerSheet extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final ExploreController exploreCtrl = Get.isRegistered<ExploreController>()
+  State<TrendingTemplatesPickerSheet> createState() =>
+      _TrendingTemplatesPickerSheetState();
+}
+
+class _TrendingTemplatesPickerSheetState
+    extends State<TrendingTemplatesPickerSheet> {
+  late final ExploreController _exploreCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _exploreCtrl = Get.isRegistered<ExploreController>()
         ? Get.find<ExploreController>()
         : Get.put(ExploreController());
-
-    if (exploreCtrl.cards.isEmpty && !exploreCtrl.isInitialLoading.value) {
-      exploreCtrl.fetchExploreCards(isRefresh: true);
+    if (_exploreCtrl.cards.isEmpty && !_exploreCtrl.isInitialLoading.value) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted &&
+            _exploreCtrl.cards.isEmpty &&
+            !_exploreCtrl.isInitialLoading.value) {
+          _exploreCtrl.fetchExploreCards(isRefresh: true);
+        }
+      });
     }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ExploreController exploreCtrl = _exploreCtrl;
 
     return Container(
       constraints: BoxConstraints(maxHeight: 0.88.sh),
@@ -281,11 +301,15 @@ class _TemplateCard extends StatelessWidget {
                     children: [
                       Icon(Icons.bolt, size: 11.sp, color: AppColors.accentWarning),
                       SizedBox(width: 2.w),
-                      Text(
-                        card.modelUsed,
-                        style: AppTextStyles.captionXs.copyWith(color: AppColors.textSecondary, fontSize: 9.sp),
+                      Expanded(
+                        child: Text(
+                          card.modelUsed,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.captionXs.copyWith(color: AppColors.textSecondary, fontSize: 9.sp),
+                        ),
                       ),
-                      const Spacer(),
+                      SizedBox(width: 4.w),
                       Icon(Icons.crop_free_rounded, size: 10.sp, color: AppColors.textSecondary),
                       SizedBox(width: 2.w),
                       Text(

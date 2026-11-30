@@ -12,7 +12,8 @@ import '../controllers/profile_controller.dart';
 /// [ProfileView] displays full creator account credentials, active session status,
 /// wallet balance quick-link, system information, and sign-out actions.
 class ProfileView extends StatelessWidget {
-  const ProfileView({super.key});
+  final bool embeddedInShell;
+  const ProfileView({super.key, this.embeddedInShell = false});
 
   @override
   Widget build(BuildContext context) {
@@ -25,41 +26,44 @@ class ProfileView extends StatelessWidget {
       final activePreset = themeController.currentPreset.value;
 
       return Scaffold(
-        backgroundColor: AppColors.background,
-        appBar: AppBar(
-          backgroundColor: AppColors.background,
-          elevation: 0,
-          scrolledUnderElevation: 0,
-          leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary, size: 20.sp),
-            tooltip: 'Back',
-            onPressed: () {
-              if (Navigator.of(context).canPop()) {
-                Navigator.of(context).pop();
-              } else if (Get.isRegistered<ShellController>()) {
-                Get.find<ShellController>().switchTab(0);
-              } else {
-                Get.back();
-              }
-            },
-          ),
-          title: Text(
-            'Profile',
-            style: AppTextStyles.h1,
-          ),
-          centerTitle: false,
-          bottom: PreferredSize(
-            preferredSize: Size.fromHeight(1.h),
-            child: Container(
-              color: AppColors.border,
-              height: 1.h,
-            ),
-          ),
-        ),
+        backgroundColor: embeddedInShell ? Colors.transparent : AppColors.background,
+        appBar: embeddedInShell
+            ? null
+            : AppBar(
+                backgroundColor: AppColors.background,
+                elevation: 0,
+                scrolledUnderElevation: 0,
+                titleSpacing: 4.w,
+                leading: IconButton(
+                  icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary, size: 20.sp),
+                  tooltip: 'Back',
+                  onPressed: () {
+                    if (Navigator.of(context).canPop()) {
+                      Navigator.of(context).pop();
+                    } else if (Get.isRegistered<ShellController>()) {
+                      Get.find<ShellController>().switchTab(0);
+                    } else {
+                      Get.back();
+                    }
+                  },
+                ),
+                title: Text(
+                  'Profile',
+                  style: AppTextStyles.h1,
+                ),
+                centerTitle: false,
+                bottom: PreferredSize(
+                  preferredSize: Size.fromHeight(1.h),
+                  child: Container(
+                    color: AppColors.border,
+                    height: 1.h,
+                  ),
+                ),
+              ),
         body: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
             AppDimens.spacingLg,
-            AppDimens.vSpacingXl,
+            embeddedInShell ? AppDimens.vSpacingMd : AppDimens.vSpacingXl,
             AppDimens.spacingLg,
             MediaQuery.paddingOf(context).bottom + 110.h,
           ),

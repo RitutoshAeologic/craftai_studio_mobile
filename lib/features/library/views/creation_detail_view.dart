@@ -2,7 +2,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:get/get.dart';
 import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
 import 'package:craftai_studio_mobile/core/constants/app_dimens.dart';
@@ -12,6 +11,7 @@ import 'package:craftai_studio_mobile/features/library/controllers/library_contr
 import 'package:craftai_studio_mobile/features/library/widgets/download_paywall_sheet.dart';
 import 'package:craftai_studio_mobile/features/library/widgets/publish_creation_sheet.dart';
 import 'package:craftai_studio_mobile/features/studio/presentation/widgets/studio_image_edit_actions_sheet.dart';
+import '../../../shared/widgets/app_network_image.dart';
 import '../../../shared/widgets/interactions/bouncy_tap.dart';
 import '../../../shared/widgets/image/zoomable_image_lightbox.dart';
 
@@ -33,7 +33,7 @@ class CreationDetailView extends StatefulWidget {
 
 class _CreationDetailViewState extends State<CreationDetailView> {
   bool _isLiked = false;
-  int _likeCount = 12;
+  int _likeCount = 0;
   bool _isPromptExpanded = false;
 
   bool get _isDownloadUnlocked {
@@ -91,10 +91,10 @@ class _CreationDetailViewState extends State<CreationDetailView> {
                 child: Container(
                   padding: EdgeInsets.all(22.w),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.90),
+                    color: AppColors.surface.withValues(alpha: 0.95),
                     borderRadius: BorderRadius.circular(24.r),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.95),
+                      color: AppColors.border,
                       width: 1.2.w,
                     ),
                     boxShadow: [
@@ -254,7 +254,6 @@ class _CreationDetailViewState extends State<CreationDetailView> {
               onPressed: () => Get.back(),
               tooltip: 'Back',
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
               icon: Container(
                 padding: EdgeInsets.all(8.w),
                 decoration: BoxDecoration(
@@ -316,8 +315,7 @@ class _CreationDetailViewState extends State<CreationDetailView> {
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () {
-                        final effectiveUrl = widget.job.previewUrl.isNotEmpty &&
-                                widget.job.previewUrl.startsWith('http')
+                        final effectiveUrl = widget.job.previewUrl.isNotEmpty
                             ? widget.job.previewUrl
                             : 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=600&auto=format&fit=crop';
                         ZoomableImageLightbox.show(
@@ -350,15 +348,14 @@ class _CreationDetailViewState extends State<CreationDetailView> {
                               child: Center(
                                 child: Hero(
                                   tag: 'creation_detail_hero_${widget.job.jobId}',
-                                  child: CachedNetworkImage(
-                                    imageUrl: widget.job.previewUrl.isNotEmpty &&
-                                            widget.job.previewUrl.startsWith('http')
+                                  child: AppNetworkImage(
+                                    imageUrl: widget.job.previewUrl.isNotEmpty
                                         ? widget.job.previewUrl
                                         : 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=600&auto=format&fit=crop',
                                     fit: BoxFit.contain,
-                                    placeholder: (_, __) =>
+                                    placeholder:
                                         Container(color: AppColors.surfaceLight),
-                                    errorWidget: (_, __, ___) => Container(
+                                    errorWidget: Container(
                                       color: AppColors.surfaceLight,
                                       child: Center(
                                           child: Icon(Icons.broken_image,

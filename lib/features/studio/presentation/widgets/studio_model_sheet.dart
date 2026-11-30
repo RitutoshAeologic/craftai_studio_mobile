@@ -78,11 +78,36 @@ class StudioModelSheet extends StatelessWidget {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    IconButton(
-                      icon: Icon(Icons.refresh_rounded, color: AppColors.textMuted, size: AppDimens.iconSm),
-                      tooltip: 'Refresh models',
-                      onPressed: () => controller.fetchAvailableModels(),
-                    ),
+                    Obx(() {
+                      final isRefreshing = controller.isLoadingModels.value;
+                      return IconButton(
+                        icon: isRefreshing
+                            ? SizedBox(
+                                width: 16.r,
+                                height: 16.r,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.primary,
+                                ),
+                              )
+                            : Icon(Icons.refresh_rounded, color: AppColors.textMuted, size: AppDimens.iconSm),
+                        tooltip: 'Refresh models',
+                        onPressed: isRefreshing
+                            ? null
+                            : () async {
+                                await controller.fetchAvailableModels();
+                                if (context.mounted) {
+                                  ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                                    SnackBar(
+                                      content: Text('Image models updated (${controller.catalogModels.length})'),
+                                      duration: const Duration(milliseconds: 1400),
+                                      behavior: SnackBarBehavior.floating,
+                                    ),
+                                  );
+                                }
+                              },
+                      );
+                    }),
                     IconButton(
                       icon: Icon(Icons.close, color: AppColors.textMuted, size: AppDimens.iconSm),
                       onPressed: () => Get.back(),
@@ -127,7 +152,7 @@ class StudioModelSheet extends StatelessWidget {
     final isSelectable = model.isAvailable && supportsTask;
 
     final disabledReason = !model.isAvailable
-        ? 'API key not configured'
+        ? 'Currently unavailable'
         : (!supportsTask ? 'Unsupported in $activeTask mode' : null);
 
     return Opacity(

@@ -1,11 +1,8 @@
-import 'dart:io';
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
 import 'package:craftai_studio_mobile/core/constants/app_dimens.dart';
 import 'package:craftai_studio_mobile/core/constants/app_icons.dart';
@@ -38,24 +35,19 @@ class _BackgroundRemoverViewState extends State<BackgroundRemoverView> {
   @override
   void initState() {
     super.initState();
+    _imagePath = widget.initialImagePath;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         controller.clearActiveSession();
+        if (_imagePath != null && _imagePath!.isNotEmpty) {
+          controller.inputImagePath.value = _imagePath;
+        }
       }
     });
-    _imagePath = widget.initialImagePath;
-    if (_imagePath != null && _imagePath!.isNotEmpty) {
-      controller.inputImagePath.value = _imagePath;
-    }
   }
 
   @override
   void dispose() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (Get.isRegistered<ToolsController>()) {
-        controller.clearActiveSession();
-      }
-    });
     super.dispose();
   }
 
@@ -143,7 +135,7 @@ class _BackgroundRemoverViewState extends State<BackgroundRemoverView> {
                         },
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(AppDimens.radiusSm),
-                          child: CachedNetworkImage(
+                          child: AppNetworkImage(
                             imageUrl: job.previewUrl,
                             width: 60.w,
                             height: 60.h,
@@ -186,7 +178,7 @@ class _BackgroundRemoverViewState extends State<BackgroundRemoverView> {
         resultImageUrl: controller.resultImageUrl.value!,
         originalImageUrl: activePath,
         creditsUsed: 0.0,
-        badgeText: 'Zero-Token • U2-Net',
+        badgeText: 'Instant Cutout',
         enableBeforeAfter: true,
       );
     }
@@ -265,7 +257,7 @@ class _BackgroundRemoverViewState extends State<BackgroundRemoverView> {
                                 ),
                                 SizedBox(height: 2.h),
                                 Text(
-                                  'Extract clean PNG cutouts with zero tokens using neural U2-Net',
+                                  'Extract clean transparent PNG cutouts in seconds',
                                   style: AppTextStyles.captionXs.copyWith(color: AppColors.textSecondary),
                                 ),
                               ],
@@ -346,6 +338,7 @@ class _BackgroundRemoverViewState extends State<BackgroundRemoverView> {
                               studioCtrl.referenceImages.clear();
                               studioCtrl.addReferenceImage(resultUrl);
                               Get.find<ShellController>().switchTab(1);
+                              Navigator.of(context).popUntil((route) => route.isFirst);
                               Get.snackbar(
                                 'Cutout Injected! 🎨',
                                 'Transparent cutout loaded as Studio reference photo.',
@@ -469,11 +462,10 @@ class _BackgroundRemoverViewState extends State<BackgroundRemoverView> {
                 child: SizedBox(
                   height: 240.h,
                   width: double.infinity,
-                  child: path.startsWith('data:')
-                      ? Image.memory(base64Decode(path.split(',').last), fit: BoxFit.contain)
-                      : path.startsWith('http')
-                          ? CachedNetworkImage(imageUrl: path, fit: BoxFit.contain)
-                          : Image.file(File(path), fit: BoxFit.contain),
+                  child: AppNetworkImage(
+                    imageUrl: path,
+                    fit: BoxFit.contain,
+                  ),
                 ),
               ),
               Positioned(
@@ -579,17 +571,15 @@ class _BackgroundRemoverViewState extends State<BackgroundRemoverView> {
                     right: 10.w,
                     child: BouncyTap(
                       onTap: () {
-                        if (originalPath != null) {
-                          ToolResultPreviewSheet.show(
-                            context: context,
-                            title: 'Background Remover',
-                            resultImageUrl: resultUrl,
-                            originalImageUrl: originalPath,
-                            creditsUsed: 0.0,
-                            badgeText: 'Zero-Token • U2-Net',
-                            enableBeforeAfter: true,
-                          );
-                        }
+                        ToolResultPreviewSheet.show(
+                          context: context,
+                          title: 'Background Remover',
+                          resultImageUrl: resultUrl,
+                          originalImageUrl: originalPath ?? resultUrl,
+                          creditsUsed: 0.0,
+                          badgeText: 'Instant Cutout',
+                          enableBeforeAfter: originalPath != null,
+                        );
                       },
                       child: Container(
                         padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),

@@ -23,6 +23,7 @@ class PromptChatCopilotView extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
+        titleSpacing: 0,
         leading: IconButton(
           icon: Icon(Icons.close, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
@@ -95,9 +96,6 @@ class PromptChatCopilotView extends StatelessWidget {
           children: [
             // Active Image & Prompt Context Card
             _buildActiveContextCard(controller),
-
-            // AI Prompt Engine Selector Bar
-            _buildAiEngineBar(controller),
 
             // 1-Click Action Chips Bar
             _buildQuickActionChips(controller),
@@ -185,63 +183,6 @@ class PromptChatCopilotView extends StatelessWidget {
         ),
       );
     });
-  }
-
-  Widget _buildAiEngineBar(PromptChatCopilotController controller) {
-    final engines = const [
-      {'id': 'groq', 'label': '⚡ Groq LPU', 'badge': '<0.8s'},
-      {'id': 'gemini', 'label': '♊ Gemini 2.5', 'badge': 'Creative'},
-      {'id': 'claude', 'label': '🧠 Claude 3.5', 'badge': 'Photoreal'},
-      {'id': 'gpt4', 'label': '🤖 GPT-4o', 'badge': 'Balanced'},
-    ];
-
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: AppDimens.spacingLg, vertical: 4.h),
-      height: 38.h,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: engines.length,
-        separatorBuilder: (_, __) => SizedBox(width: AppDimens.spacingSm),
-        itemBuilder: (context, index) {
-          final e = engines[index];
-          return Obx(() {
-            final isSel = controller.selectedAiEngine.value == e['id'];
-            return GestureDetector(
-              onTap: () => controller.setAiEngine(e['id']!),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                decoration: BoxDecoration(
-                  color: isSel ? AppColors.copilotPurple.withValues(alpha: 0.25) : AppColors.surface,
-                  borderRadius: BorderRadius.circular(AppDimens.radiusXl),
-                  border: Border.all(
-                    color: isSel ? AppColors.copilotAccent : AppColors.border,
-                    width: isSel ? 1.4 : 1.0,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Text(
-                      e['label']!,
-                      style: AppTextStyles.captionBold.copyWith(
-                        color: isSel ? AppColors.copilotAccent : AppColors.textSecondary,
-                      ),
-                    ),
-                    SizedBox(width: 4.w),
-                    Text(
-                      e['badge']!,
-                      style: AppTextStyles.captionXs.copyWith(
-                        color: isSel ? AppColors.white : AppColors.textMuted,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          });
-        },
-      ),
-    );
   }
 
   Widget _buildQuickActionChips(PromptChatCopilotController controller) {

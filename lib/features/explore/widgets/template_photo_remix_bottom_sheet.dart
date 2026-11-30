@@ -33,7 +33,7 @@ class TemplatePhotoRemixBottomSheet extends StatelessWidget {
     if (pickedFile == null) return;
 
     if (context.mounted) {
-      Navigator.of(context).pop();
+      Navigator.of(context).popUntil((route) => route.isFirst);
     }
 
     final studioCtrl = Get.isRegistered<StudioController>()

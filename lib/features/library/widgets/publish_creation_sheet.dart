@@ -117,35 +117,40 @@ class _PublishCreationSheetState extends State<PublishCreationSheet> {
           'FLUX.1 Schnell';
 
       // 1. Persist to Supabase explore_prompts with full metadata parity
-      await SupabaseService.client.from('explore_prompts').insert({
-        'author_id': user.id,
-        'user_id': user.id,
-        'title': title,
-        'author_name': authorName,
-        'author_handle': authorHandle,
-        'preview_url': widget.job.previewUrl,
-        'preview_image_url': widget.job.previewUrl,
-        'image_url': widget.job.previewUrl,
-        'category': _selectedCategory,
-        'masked_prompt_summary': widget.job.prompt,
-        'masked_summary': widget.job.prompt,
-        'prompt': widget.job.prompt,
-        'model_used': modelUsed,
-        'model': modelUsed,
-        'aspect_ratio': widget.job.aspectRatio,
-        'dimensions': widget.job.dimensions,
-        'seed': widget.job.seed,
-        'tool_applied': widget.job.toolApplied,
-        'base_remix_fee': 4.0,
-        'remix_fee': 4.0,
-        'author_royalty_cut': 1.6,
-        'creator_royalty_cut': 1.6,
-        'likes_count': 0,
-        'remixes_count': 0,
-        'total_remixes': 0,
-        'is_marketplace_public': true,
-      });
-      AppLogger.s('Published creation with full metadata to Supabase explore_prompts', tag: 'EXPLORE_PUBLISH');
+      final insertedRow = await SupabaseService.client
+          .from('explore_prompts')
+          .insert({
+            'author_id': user.id,
+            'user_id': user.id,
+            'title': title,
+            'author_name': authorName,
+            'author_handle': authorHandle,
+            'preview_url': widget.job.previewUrl,
+            'preview_image_url': widget.job.previewUrl,
+            'image_url': widget.job.previewUrl,
+            'category': _selectedCategory,
+            'masked_prompt_summary': widget.job.prompt,
+            'masked_summary': widget.job.prompt,
+            'prompt': widget.job.prompt,
+            'model_used': modelUsed,
+            'model': modelUsed,
+            'aspect_ratio': widget.job.aspectRatio,
+            'dimensions': widget.job.dimensions,
+            'seed': widget.job.seed,
+            'tool_applied': widget.job.toolApplied,
+            'base_remix_fee': 4.0,
+            'remix_fee': 4.0,
+            'author_royalty_cut': 1.6,
+            'creator_royalty_cut': 1.6,
+            'likes_count': 0,
+            'remixes_count': 0,
+            'total_remixes': 0,
+            'is_marketplace_public': true,
+          })
+          .select('id')
+          .maybeSingle();
+      final insertedId = insertedRow?['id']?.toString();
+      AppLogger.s('Published creation with full metadata to Supabase explore_prompts (id: $insertedId)', tag: 'EXPLORE_PUBLISH');
 
       // 1b. Mirror to public.artworks table for instant Web Explore visibility
       try {
@@ -181,6 +186,7 @@ class _PublishCreationSheetState extends State<PublishCreationSheet> {
 
       // 2. Add to local Explore feed state with real job specs
       exploreCtrl.publishCreation(
+        id: insertedId,
         title: title,
         prompt: widget.job.prompt,
         previewUrl: widget.job.previewUrl,

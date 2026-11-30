@@ -15,13 +15,12 @@ class WalletController extends GetxController {
   }
 
   void buyCreditPack(String name, double credits, double priceUsd) {
-    shellCtrl.addCredits(credits, isPurchased: true);
     Get.snackbar(
-      'Credit Pack Added! ✦',
-      'Added ${credits.toInt()} credits to your purchased balance.',
+      'In-App Checkout Unavailable',
+      'Mobile credit pack purchase is coming soon. Please top up securely from CraftAI Studio Web.',
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: AppColors.surface,
-      colorText: AppColors.primary,
+      colorText: AppColors.accentWarning,
     );
   }
 
@@ -36,11 +35,11 @@ class WalletController extends GetxController {
       );
     } else {
       Get.snackbar(
-        'Payout Initiated',
-        'Transferring to your connected Stripe / PayPal account...',
+        'Payouts Coming Soon',
+        'Creator royalty withdrawals will be available once Stripe / PayPal payouts are connected.',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: AppColors.surface,
-        colorText: AppColors.primary,
+        colorText: AppColors.accentWarning,
       );
     }
   }

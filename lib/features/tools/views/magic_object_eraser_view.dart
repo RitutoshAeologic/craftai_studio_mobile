@@ -61,11 +61,6 @@ class _MagicObjectEraserViewState extends State<MagicObjectEraserView> {
 
   @override
   void dispose() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (Get.isRegistered<ToolsController>()) {
-        controller.clearActiveSession();
-      }
-    });
     super.dispose();
   }
 
@@ -246,7 +241,12 @@ class _MagicObjectEraserViewState extends State<MagicObjectEraserView> {
           icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text('Magic Object Eraser', style: AppTextStyles.h2.copyWith(fontSize: 18.sp)),
+        title: Text(
+          'Magic Object Eraser',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.h2.copyWith(fontSize: 18.sp),
+        ),
         centerTitle: true,
         actions: [
           if (_decodedImage != null)
@@ -441,7 +441,11 @@ class _MagicObjectEraserViewState extends State<MagicObjectEraserView> {
                               )
                             : Icon(Icons.auto_fix_high_rounded, size: 18.sp, color: Colors.white),
                         label: Text(
-                          isProcessing ? controller.processingMessage.value : 'Erase Object (Sub-Second)',
+                          isProcessing
+                              ? (controller.processingMessage.value.isNotEmpty
+                                  ? controller.processingMessage.value
+                                  : 'Erasing Object...')
+                              : 'Erase Object (Sub-Second)',
                           style: AppTextStyles.buttonMedium.copyWith(color: Colors.white),
                         ),
                       ),

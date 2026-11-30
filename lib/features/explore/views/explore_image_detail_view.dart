@@ -318,17 +318,17 @@ class _ExploreImageDetailViewState extends State<ExploreImageDetailView> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.category_outlined, size: 12.sp, color: AppColors.surface),
+                        Icon(Icons.category_outlined, size: 12.sp, color: Colors.white),
                         SizedBox(width: 4.w),
                         Text(
                           widget.card.category,
                           style: AppTextStyles.captionBold.copyWith(
-                            color: AppColors.surface,
+                            color: Colors.white,
                             fontSize: 11.sp,
                           ),
                         ),
                         SizedBox(width: 2.w),
-                        Icon(Icons.chevron_right, size: 14.sp, color: AppColors.surface),
+                        Icon(Icons.chevron_right, size: 14.sp, color: Colors.white),
                       ],
                     ),
                   ),
@@ -419,6 +419,8 @@ class _ExploreImageDetailViewState extends State<ExploreImageDetailView> {
                       ),
                       Text(
                         widget.card.authorHandle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.caption.copyWith(
                           color: AppColors.textMuted,
                           fontSize: 11.sp,
@@ -722,8 +724,19 @@ class _ExploreImageDetailViewState extends State<ExploreImageDetailView> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Sampling Steps: 4 (Lightning)', style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary)),
-                      Text('CFG Scale: 1.5', style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary)),
+                      Flexible(
+                        child: Text(
+                          'Model: ${widget.card.modelUsed}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
+                        ),
+                      ),
+                      SizedBox(width: 8.w),
+                      Text(
+                        'Ratio: ${widget.card.aspectRatio}',
+                        style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
+                      ),
                     ],
                   ),
                 ],
@@ -768,23 +781,29 @@ class _ExploreImageDetailViewState extends State<ExploreImageDetailView> {
           ),
         ),
         SizedBox(width: 8.w),
-        GestureDetector(
-          onTap: () {
-            HapticFeedback.lightImpact();
-            Get.to(() => ExploreCategoryView(category: widget.card.category));
-          },
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'View All (${widget.card.category})',
-                style: AppTextStyles.captionBold.copyWith(
-                  color: AppColors.primary,
-                  fontSize: 11.sp,
+        Flexible(
+          child: GestureDetector(
+            onTap: () {
+              HapticFeedback.lightImpact();
+              Get.to(() => ExploreCategoryView(category: widget.card.category));
+            },
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    'View All (${widget.card.category})',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.captionBold.copyWith(
+                      color: AppColors.primary,
+                      fontSize: 11.sp,
+                    ),
+                  ),
                 ),
-              ),
-              Icon(Icons.chevron_right, size: 14.sp, color: AppColors.primary),
-            ],
+                Icon(Icons.chevron_right, size: 14.sp, color: AppColors.primary),
+              ],
+            ),
           ),
         ),
       ],
@@ -820,7 +839,7 @@ class _ExploreImageDetailViewState extends State<ExploreImageDetailView> {
                     child: OutlinedButton.icon(
                       onPressed: () {
                         HapticFeedback.lightImpact();
-                        Get.back();
+                        Navigator.of(context).popUntil((route) => route.isFirst);
                         _controller.useAsPrompt(widget.card);
                       },
                       style: OutlinedButton.styleFrom(
@@ -843,10 +862,12 @@ class _ExploreImageDetailViewState extends State<ExploreImageDetailView> {
                   child: SizedBox(
                     height: 44.h,
                     child: ElevatedButton.icon(
-                      onPressed: () {
+                      onPressed: () async {
                         HapticFeedback.lightImpact();
-                        Get.back();
-                        _controller.remixWithMyPhoto(widget.card);
+                        final applied = await _controller.remixWithMyPhoto(widget.card);
+                        if (applied && mounted) {
+                          Navigator.of(context).popUntil((route) => route.isFirst);
+                        }
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.purpleAccent.withValues(alpha: 0.15),
@@ -895,7 +916,7 @@ class _ExploreImageDetailViewState extends State<ExploreImageDetailView> {
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  foregroundColor: AppColors.surface,
+                  foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(AppDimens.radiusMd),
@@ -906,7 +927,7 @@ class _ExploreImageDetailViewState extends State<ExploreImageDetailView> {
                   'Remix in Lab (Chat)',
                   style: AppTextStyles.titleSmall.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: AppColors.surface,
+                    color: Colors.white,
                     fontSize: 14.sp,
                   ),
                 ),
@@ -941,7 +962,7 @@ class _ExploreImageDetailViewState extends State<ExploreImageDetailView> {
                   label: 'Use Ref',
                   onTap: () {
                     HapticFeedback.lightImpact();
-                    Get.back();
+                    Navigator.of(context).popUntil((route) => route.isFirst);
                     controller.useAsRef(widget.card);
                   },
                 ),

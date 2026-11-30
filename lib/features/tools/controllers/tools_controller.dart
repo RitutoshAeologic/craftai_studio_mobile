@@ -54,11 +54,11 @@ class ToolsController extends GetxController {
     {
       'id': 'bg_remover',
       'title': 'Remove Background',
-      'desc': 'One tap, transparent PNG',
+      'desc': 'One-tap transparent PNG cutout',
       'icon': '✂️',
       'iconData': AppIcons.bgRemover,
-      'badge': 'Zero-Token • Instant',
-      'credits': '0 Cr',
+      'badge': 'Instant',
+      'credits': 'Free',
       'cost': 0.0,
       'bgTint': Color(0xFF161B26),
       'accentColor': Color(0xFF10B981),
@@ -70,8 +70,8 @@ class ToolsController extends GetxController {
       'desc': 'Erase unwanted objects & text',
       'icon': '🪄',
       'iconData': AppIcons.magicEraser,
-      'badge': 'Zero-Token • LaMa',
-      'credits': '0 Cr',
+      'badge': 'Smart Erase',
+      'credits': 'Free',
       'cost': 0.0,
       'bgTint': Color(0xFF161B26),
       'accentColor': Color(0xFFA855F7),
@@ -96,8 +96,8 @@ class ToolsController extends GetxController {
       'desc': 'Restore B&W photos to vivid color',
       'icon': '🎨',
       'iconData': AppIcons.photoColorizer,
-      'badge': 'DDColor • Neural',
-      'credits': '0 Cr',
+      'badge': 'Color Restore',
+      'credits': 'Free',
       'cost': 0.0,
       'bgTint': Color(0xFF161B26),
       'accentColor': Color(0xFFF59E0B),
@@ -132,7 +132,7 @@ class ToolsController extends GetxController {
     {
       'id': 'upscaler',
       'title': 'Upscale 4K',
-      'desc': 'Enlarge images & videos in HD',
+      'desc': 'Sharpen and enlarge photos up to 4K',
       'icon': '🔍',
       'iconData': AppIcons.upscaler,
       'badge': 'Super Resolution',
@@ -289,7 +289,7 @@ class ToolsController extends GetxController {
     if (!_preflightCheck(requiredCredits: 0.0)) return;
 
     isProcessing.value = true;
-    processingMessage.value = 'Extracting transparent cutout with U2-Net ONNX...';
+    processingMessage.value = 'Removing background...';
     try {
       final remoteUrl = await _ensureRemoteUrl(path);
       final result = await _repository.removeBackground(imageUrl: remoteUrl);
@@ -614,7 +614,7 @@ class ToolsController extends GetxController {
     required String maskBase64,
   }) async {
     isProcessing.value = true;
-    processingMessage.value = 'Erasing object with LaMa neural inpainting...';
+    processingMessage.value = 'Erasing selected object...';
     try {
       final remoteUrl = await _ensureRemoteUrl(path);
       final result = await _repository.eraseObject(
@@ -653,7 +653,7 @@ class ToolsController extends GetxController {
     double saturation = 1.2,
   }) async {
     isProcessing.value = true;
-    processingMessage.value = 'Restoring authentic colors with DDColor...';
+    processingMessage.value = 'Restoring authentic colors...';
     try {
       final remoteUrl = await _ensureRemoteUrl(path);
       final result = await _repository.colorizePhoto(

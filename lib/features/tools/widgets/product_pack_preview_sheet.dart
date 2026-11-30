@@ -436,13 +436,21 @@ class _ProductPackPreviewSheetState extends State<ProductPackPreviewSheet> {
                             ),
                             onPressed: () {
                               if (currentUrl.isNotEmpty) {
-                                Navigator.of(context).pop();
+                                Navigator.of(context).popUntil((route) => route.isFirst);
                                 if (Get.isRegistered<StudioController>()) {
                                   Get.find<StudioController>().addReferenceImage(currentUrl);
                                 }
                                 if (Get.isRegistered<ShellController>()) {
                                   ShellController.to.switchTab(1);
                                 }
+                              } else {
+                                Get.snackbar(
+                                  'Preview Unavailable',
+                                  'Please wait for this asset to finish loading first.',
+                                  snackPosition: SnackPosition.BOTTOM,
+                                  backgroundColor: AppColors.surface,
+                                  colorText: AppColors.textPrimary,
+                                );
                               }
                             },
                           ),

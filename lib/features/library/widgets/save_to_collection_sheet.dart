@@ -47,7 +47,18 @@ class _SaveToCollectionSheetState extends State<SaveToCollectionSheet> {
   void _handleCreateCollection(CollectionController controller) async {
     if (_isSubmitting) return;
     final name = _nameController.text.trim();
-    if (name.isEmpty) return;
+    if (name.isEmpty) {
+      Get.snackbar(
+        'Name Required',
+        'Please enter a collection name.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: AppColors.surface,
+        colorText: AppColors.accentWarning,
+        margin: EdgeInsets.all(16.w),
+        duration: const Duration(seconds: 2),
+      );
+      return;
+    }
 
     // Prevent creating duplicate collections with the same name
     final exists = controller.collections.any(

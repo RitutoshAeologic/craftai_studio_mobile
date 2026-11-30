@@ -253,6 +253,7 @@ class _ExploreFeedViewState extends State<ExploreFeedView> {
                             behavior: HitTestBehavior.opaque,
                             onTap: () {
                               HapticFeedback.lightImpact();
+                              _searchController.clear();
                               _controller.resetFilters();
                             },
                             child: Padding(
@@ -376,61 +377,70 @@ class _ExploreFeedViewState extends State<ExploreFeedView> {
         ? 'No community prompts matched "${_controller.searchQuery.value}"'
         : 'Try adjusting or clearing your filters to discover more creations.';
 
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 56.w,
-              height: 56.w,
-              decoration: BoxDecoration(
-                color: AppColors.surfaceLight,
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Icon(Icons.image_search,
-                  size: 28.sp, color: AppColors.textMuted),
-            ),
-            SizedBox(height: 16.h),
-            Text(
-              title,
-              style: AppTextStyles.h2.copyWith(fontSize: 17.sp),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: 6.h),
-            Text(
-              subtitle,
-              style: AppTextStyles.bodyMedium
-                  .copyWith(color: AppColors.textSecondary),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: 18.h),
-            ElevatedButton.icon(
-              onPressed: () {
-                HapticFeedback.lightImpact();
-                if (hasSearch) {
-                  _searchController.clear();
-                  _controller.clearSearch();
-                } else {
-                  _controller.resetFilters();
-                }
-              },
-              icon: const Icon(Icons.refresh_rounded, size: 16),
-              label: Text(hasSearch ? 'Clear Search' : 'Reset All Filters'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.white,
-                elevation: 0,
-                padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 10.h),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppDimens.radiusRound),
+    return RefreshIndicator(
+      color: AppColors.primary,
+      backgroundColor: AppColors.surface,
+      onRefresh: _controller.refreshCards,
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 72.h),
+        children: [
+          Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 56.w,
+                  height: 56.w,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceLight,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Icon(Icons.image_search,
+                      size: 28.sp, color: AppColors.textMuted),
                 ),
-              ),
+                SizedBox(height: 16.h),
+                Text(
+                  title,
+                  style: AppTextStyles.h2.copyWith(fontSize: 17.sp),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: 6.h),
+                Text(
+                  subtitle,
+                  style: AppTextStyles.bodyMedium
+                      .copyWith(color: AppColors.textSecondary),
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: 18.h),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    HapticFeedback.lightImpact();
+                    if (hasSearch) {
+                      _searchController.clear();
+                      _controller.clearSearch();
+                    } else {
+                      _searchController.clear();
+                      _controller.resetFilters();
+                    }
+                  },
+                  icon: const Icon(Icons.refresh_rounded, size: 16),
+                  label: Text(hasSearch ? 'Clear Search' : 'Reset All Filters'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: AppColors.white,
+                    elevation: 0,
+                    padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 10.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppDimens.radiusRound),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -601,6 +611,7 @@ class _ExploreFeedViewState extends State<ExploreFeedView> {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   displayText,
+                  maxLines: 1,
                   style: AppTextStyles.captionBold.copyWith(
                     color:
                         !isDefault ? AppColors.primary : AppColors.textPrimary,

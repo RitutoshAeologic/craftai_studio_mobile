@@ -1,10 +1,9 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:craftai_studio_mobile/shared/widgets/app_network_image.dart';
 import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
 import 'package:craftai_studio_mobile/core/constants/app_dimens.dart';
 import 'package:craftai_studio_mobile/core/constants/app_text_styles.dart';
@@ -50,11 +49,6 @@ class _PhotoColorizerViewState extends State<PhotoColorizerView> {
 
   @override
   void dispose() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (Get.isRegistered<ToolsController>()) {
-        controller.clearActiveSession();
-      }
-    });
     super.dispose();
   }
 
@@ -100,7 +94,12 @@ class _PhotoColorizerViewState extends State<PhotoColorizerView> {
           icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: Text('Vintage Photo Colorizer', style: AppTextStyles.h2.copyWith(fontSize: 18.sp)),
+        title: Text(
+          'Vintage Photo Colorizer',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.h2.copyWith(fontSize: 18.sp),
+        ),
         centerTitle: true,
         actions: [
           if (_imagePath != null)
@@ -156,7 +155,7 @@ class _PhotoColorizerViewState extends State<PhotoColorizerView> {
                           borderRadius: BorderRadius.circular(AppDimens.radiusRound),
                         ),
                         child: Text(
-                          'Zero-Token • Free',
+                          'Free',
                           style: AppTextStyles.captionBold.copyWith(color: AppColors.accentSuccess, fontSize: 10.sp),
                         ),
                       ),
@@ -233,7 +232,11 @@ class _PhotoColorizerViewState extends State<PhotoColorizerView> {
                               )
                             : Icon(Icons.palette_outlined, size: 18.sp, color: Colors.white),
                         label: Text(
-                          isProcessing ? controller.processingMessage.value : '🎨 RESTORE NATURAL COLORS',
+                          isProcessing
+                              ? (controller.processingMessage.value.isNotEmpty
+                                  ? controller.processingMessage.value
+                                  : 'Restoring Color...')
+                              : '🎨 RESTORE NATURAL COLORS',
                           style: AppTextStyles.buttonMedium.copyWith(color: Colors.white),
                         ),
                       ),
@@ -304,7 +307,7 @@ class _PhotoColorizerViewState extends State<PhotoColorizerView> {
                       resultImageUrl: _colorizedImageUrl!,
                       originalImageUrl: _imagePath,
                       creditsUsed: 0.0,
-                      badgeText: 'DDColor Neural Restorer',
+                      badgeText: 'Color Restored',
                       enableBeforeAfter: true,
                     );
                   },
@@ -321,9 +324,7 @@ class _PhotoColorizerViewState extends State<PhotoColorizerView> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        _imagePath!.startsWith('http')
-            ? CachedNetworkImage(imageUrl: _imagePath!, fit: BoxFit.contain)
-            : Image.file(File(_imagePath!), fit: BoxFit.contain),
+        AppNetworkImage(imageUrl: _imagePath!, fit: BoxFit.contain),
         Positioned(
           bottom: 12.h,
           left: 12.w,

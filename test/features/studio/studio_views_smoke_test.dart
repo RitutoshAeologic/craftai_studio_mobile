@@ -163,7 +163,7 @@ void main() {
     // Verify critical studio UI controls rendered cleanly
     expect(find.byType(CreationStudioView), findsOneWidget);
     expect(find.text(AppStrings.studioTitle), findsOneWidget);
-    expect(find.text('Gemini'), findsOneWidget);
+    expect(find.text('Polish'), findsOneWidget);
     expect(find.text('Auto (Recommended)'), findsOneWidget);
   });
 

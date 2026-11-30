@@ -210,7 +210,7 @@ void main() {
       expect(find.text('HD Cloud'), findsNWidgets(2));
       expect(find.text('Local Engine'), findsNWidgets(2));
       expect(find.text('Face-Lock'), findsWidgets);
-      expect(find.text('API key not configured'), findsOneWidget);
+      expect(find.text('Currently unavailable'), findsOneWidget);
       expect(find.text('Unsupported in text_to_image mode'), findsOneWidget);
     });
 

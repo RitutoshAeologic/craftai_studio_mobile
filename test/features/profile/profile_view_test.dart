@@ -129,11 +129,10 @@ void main() {
       await tester.pumpWidget(wrapWithScreenUtil(const HomeShellView()));
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Bottom bar only includes Explore and Library destinations
-      // When Explore (0) is active, Explore shows only icon and Library shows icon + label
+      // Bottom bar only includes Explore and Library destinations with clear icons & labels
       expect(find.byIcon(Icons.explore), findsOneWidget);
       expect(find.text(AppStrings.tabLibrary), findsOneWidget);
-      expect(find.text(AppStrings.tabExplore), findsNothing);
+      expect(find.text(AppStrings.tabExplore), findsOneWidget);
 
       // Bottom bar omits Profile destination
       expect(find.text(AppStrings.tabProfile), findsNothing);

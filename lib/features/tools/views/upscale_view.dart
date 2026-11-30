@@ -1,10 +1,9 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:craftai_studio_mobile/shared/widgets/app_network_image.dart';
 import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
 import 'package:craftai_studio_mobile/core/constants/app_dimens.dart';
 import 'package:craftai_studio_mobile/core/constants/app_text_styles.dart';
@@ -44,11 +43,6 @@ class _UpscaleViewState extends State<UpscaleView> {
 
   @override
   void dispose() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (Get.isRegistered<ToolsController>()) {
-        controller.clearActiveSession();
-      }
-    });
     super.dispose();
   }
 
@@ -125,7 +119,7 @@ class _UpscaleViewState extends State<UpscaleView> {
                         },
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(AppDimens.radiusSm),
-                          child: CachedNetworkImage(imageUrl: job.previewUrl, width: 60.w, height: 60.h, fit: BoxFit.cover),
+                          child: AppNetworkImage(imageUrl: job.previewUrl, width: 60.w, height: 60.h, fit: BoxFit.cover),
                         ),
                       );
                     },
@@ -277,15 +271,10 @@ class _UpscaleViewState extends State<UpscaleView> {
             child: _selectedImagePath != null
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(AppDimens.radiusMd),
-                    child: _selectedImagePath!.startsWith('http')
-                        ? CachedNetworkImage(
-                            imageUrl: _selectedImagePath!,
-                            fit: BoxFit.contain,
-                          )
-                        : Image.file(
-                            File(_selectedImagePath!),
-                            fit: BoxFit.contain,
-                          ),
+                    child: AppNetworkImage(
+                      imageUrl: _selectedImagePath!,
+                      fit: BoxFit.contain,
+                    ),
                   )
                 : Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -408,7 +397,14 @@ class _UpscaleViewState extends State<UpscaleView> {
             children: [
               Icon(Icons.verified, size: 14.sp, color: AppColors.accentSuccess),
               SizedBox(width: 4.w),
-              Text('Print & Wallpaper Ready', style: AppTextStyles.captionXs.copyWith(color: AppColors.accentSuccess, fontWeight: FontWeight.bold)),
+              Flexible(
+                child: Text(
+                  'Print & Wallpaper Ready',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.captionXs.copyWith(color: AppColors.accentSuccess, fontWeight: FontWeight.bold),
+                ),
+              ),
               SizedBox(width: 12.w),
               Icon(Icons.speed, size: 14.sp, color: AppColors.primary),
               SizedBox(width: 4.w),

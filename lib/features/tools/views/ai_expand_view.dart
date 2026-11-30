@@ -1,10 +1,9 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:craftai_studio_mobile/shared/widgets/app_network_image.dart';
 import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
 import 'package:craftai_studio_mobile/core/constants/app_dimens.dart';
 import 'package:craftai_studio_mobile/core/constants/app_text_styles.dart';
@@ -53,11 +52,6 @@ class _AiExpandViewState extends State<AiExpandView> {
   @override
   void dispose() {
     _promptController.dispose();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (Get.isRegistered<ToolsController>()) {
-        controller.clearActiveSession();
-      }
-    });
     super.dispose();
   }
 
@@ -134,7 +128,7 @@ class _AiExpandViewState extends State<AiExpandView> {
                         },
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(AppDimens.radiusSm),
-                          child: CachedNetworkImage(imageUrl: job.previewUrl, width: 60.w, height: 60.h, fit: BoxFit.cover),
+                          child: AppNetworkImage(imageUrl: job.previewUrl, width: 60.w, height: 60.h, fit: BoxFit.cover),
                         ),
                       );
                     },
@@ -307,15 +301,10 @@ class _AiExpandViewState extends State<AiExpandView> {
             child: _selectedImagePath != null
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(AppDimens.radiusMd),
-                    child: _selectedImagePath!.startsWith('http')
-                        ? CachedNetworkImage(
-                            imageUrl: _selectedImagePath!,
-                            fit: BoxFit.contain,
-                          )
-                        : Image.file(
-                            File(_selectedImagePath!),
-                            fit: BoxFit.contain,
-                          ),
+                    child: AppNetworkImage(
+                      imageUrl: _selectedImagePath!,
+                      fit: BoxFit.contain,
+                    ),
                   )
                 : Column(
                     mainAxisAlignment: MainAxisAlignment.center,

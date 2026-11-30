@@ -29,6 +29,7 @@ class ExploreCategoryView extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
+        titleSpacing: 4.w,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new, size: 20, color: AppColors.textPrimary),
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
@@ -43,6 +44,8 @@ class ExploreCategoryView extends StatelessWidget {
           children: [
             Text(
               category,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AppTextStyles.titleMedium.copyWith(
                 fontWeight: FontWeight.w800,
                 color: AppColors.textPrimary,
@@ -72,19 +75,24 @@ class ExploreCategoryView extends StatelessWidget {
               .toList();
 
           if (categoryCards.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+            return RefreshIndicator(
+              color: AppColors.primary,
+              onRefresh: controller.refreshCards,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.symmetric(horizontal: 28.w, vertical: 80.h),
                 children: [
                   Icon(Icons.image_search, size: 48.sp, color: AppColors.textMuted),
                   SizedBox(height: 12.h),
                   Text(
                     'No creations found in $category',
+                    textAlign: TextAlign.center,
                     style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.textSecondary),
                   ),
                   SizedBox(height: 8.h),
                   Text(
                     'Explore other categories or publish your own work!',
+                    textAlign: TextAlign.center,
                     style: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
                   ),
                 ],
@@ -92,20 +100,25 @@ class ExploreCategoryView extends StatelessWidget {
             );
           }
 
-          return MasonryGridView.count(
-            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
-            crossAxisCount: 2,
-            mainAxisSpacing: 12.h,
-            crossAxisSpacing: 12.w,
-            itemCount: categoryCards.length,
-            itemBuilder: (context, idx) {
-              final card = categoryCards[idx];
-              return ExploreCardWidget(
-                card: card,
-                index: idx,
-                showCategory: false,
-              );
-            },
+          return RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: controller.refreshCards,
+            child: MasonryGridView.count(
+              physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+              padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
+              crossAxisCount: 2,
+              mainAxisSpacing: 12.h,
+              crossAxisSpacing: 12.w,
+              itemCount: categoryCards.length,
+              itemBuilder: (context, idx) {
+                final card = categoryCards[idx];
+                return ExploreCardWidget(
+                  card: card,
+                  index: idx,
+                  showCategory: false,
+                );
+              },
+            ),
           );
         }),
       ),

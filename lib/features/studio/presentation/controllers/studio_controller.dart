@@ -781,7 +781,7 @@ class StudioController extends GetxController with WidgetsBindingObserver {
 
       Get.snackbar(
         '✂️ Removing Background',
-        'Extracting clean transparent cutout (Zero-Token)...',
+        'Removing background...',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: AppColors.surface,
         colorText: AppColors.primary,
@@ -1582,14 +1582,31 @@ class StudioController extends GetxController with WidgetsBindingObserver {
         if (!Platform.environment.containsKey('FLUTTER_TEST')) {
           Get.snackbar(
             'Vision Scan Complete 📷',
-            'Reverse-engineered prompt & style loaded into Studio canvas!',
+            'Prompt & style loaded into Creation Studio.',
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: AppColors.surface,
             colorText: AppColors.primary,
           );
         }
+      } else if (!Platform.environment.containsKey('FLUTTER_TEST')) {
+        Get.snackbar(
+          'Scan Unavailable',
+          'Could not extract style details from this image right now.',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: AppColors.surface,
+          colorText: AppColors.accentWarning,
+        );
       }
-    } catch (_) {
+    } catch (e) {
+      if (!Platform.environment.containsKey('FLUTTER_TEST')) {
+        Get.snackbar(
+          'Vision Scan Failed',
+          'Could not analyze the reference image. Please try again.',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: AppColors.surface,
+          colorText: AppColors.accentWarning,
+        );
+      }
     } finally {
       isEnhancing.value = false;
     }

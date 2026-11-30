@@ -191,21 +191,12 @@ class ShellController extends GetxController {
 
   Future<void> _persistBalance() async {
     try {
-      final user = SupabaseService.client.auth.currentUser;
+      final user = SupabaseService.instance.currentUser;
       if (user != null) {
-        final w = walletModel.value;
-        await SupabaseService.client
-            .from('wallets')
-            .upsert({
-              'user_id': user.id,
-              'credits': userCredits.value,
-              'free_daily_balance': w.freeDailyBalance,
-              'purchased_balance': w.purchasedBalance,
-              'earned_royalty_balance': w.earnedRoyaltyBalance,
-              'total_generations': w.totalGenerations,
-              'total_royalties_earned': w.totalRoyaltiesEarned,
-              'updated_at': DateTime.now().toIso8601String(),
-            }, onConflict: 'user_id');
+        await _storage.write(
+          key: 'craftai_credits_${user.id}',
+          value: userCredits.value.toString(),
+        );
       }
     } catch (_) {}
   }

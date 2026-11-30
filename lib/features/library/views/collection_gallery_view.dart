@@ -38,6 +38,7 @@ class CollectionGalleryView extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
+        titleSpacing: 4.w,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary),
           onPressed: () => Get.back(),
@@ -47,6 +48,8 @@ class CollectionGalleryView extends StatelessWidget {
           children: [
             Text(
               collection.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AppTextStyles.titleMedium.copyWith(
                 fontWeight: FontWeight.w800,
                 color: AppColors.textPrimary,
@@ -76,10 +79,12 @@ class CollectionGalleryView extends StatelessWidget {
           child: Container(color: AppColors.border, height: 1.h),
         ),
       ),
-      body: Obx(() {
-        final items = controller.getCollectionItems(collection.id);
+      body: SafeArea(
+        top: false,
+        child: Obx(() {
+          final items = controller.getCollectionItems(collection.id);
 
-        if (items.isEmpty) {
+          if (items.isEmpty) {
           return AppEmptyState(
             icon: Icons.photo_library_outlined,
             title: 'No Images Saved',
@@ -254,6 +259,7 @@ class CollectionGalleryView extends StatelessWidget {
           ),
         );
       }),
+      ),
     );
   }
 
@@ -278,10 +284,10 @@ class CollectionGalleryView extends StatelessWidget {
                 child: Container(
                   padding: EdgeInsets.all(22.w),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.90),
+                    color: AppColors.surface.withValues(alpha: 0.95),
                     borderRadius: BorderRadius.circular(24.r),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.95),
+                      color: AppColors.border,
                       width: 1.2.w,
                     ),
                     boxShadow: [
@@ -298,16 +304,12 @@ class CollectionGalleryView extends StatelessWidget {
                       Container(
                         padding: EdgeInsets.all(12.w),
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.06),
+                          color: AppColors.surfaceLight,
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: AppColors.border.withValues(alpha: 0.6),
-                            width: 1.w,
-                          ),
                         ),
                         child: Icon(
                           Icons.delete_outline_rounded,
-                          color: Colors.black,
+                          color: AppColors.textPrimary,
                           size: 28.sp,
                         ),
                       ),
@@ -337,7 +339,7 @@ class CollectionGalleryView extends StatelessWidget {
                             child: OutlinedButton(
                               onPressed: isDeleting ? null : () => Get.back(),
                               style: OutlinedButton.styleFrom(
-                                backgroundColor: Colors.white.withValues(alpha: 0.50),
+                                backgroundColor: AppColors.surfaceLight,
                                 side: BorderSide(color: AppColors.border),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
                                 padding: EdgeInsets.symmetric(vertical: 12.h),
@@ -359,7 +361,23 @@ class CollectionGalleryView extends StatelessWidget {
                                   ? null
                                   : () async {
                                       setDialogState(() => isDeleting = true);
-                                      await controller.deleteCollection(col.id);
+                                      final ok = await controller.deleteCollection(col.id);
+                                      if (!ok) {
+                                        if (dialogCtx.mounted) {
+                                          setDialogState(() => isDeleting = false);
+                                        }
+                                        Get.snackbar(
+                                          'Delete Failed',
+                                          'Could not delete collection right now. Please try again.',
+                                          snackPosition: SnackPosition.BOTTOM,
+                                          backgroundColor: AppColors.surface,
+                                          colorText: AppColors.accentWarning,
+                                          margin: const EdgeInsets.all(16),
+                                          borderRadius: 12,
+                                          duration: const Duration(seconds: 2),
+                                        );
+                                        return;
+                                      }
                                       Get.back(); // Dismiss dialog
                                       Get.back(); // Pop back to collections list view
                                       Get.snackbar(

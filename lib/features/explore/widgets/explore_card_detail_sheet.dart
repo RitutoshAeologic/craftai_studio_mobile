@@ -426,7 +426,7 @@ class ExploreCardDetailSheet extends StatelessWidget {
                             borderRadius: BorderRadius.circular(AppDimens.radiusSm),
                           ),
                           child: Text(
-                            '${(card.creatorRoyaltyCut / card.remixFee * 100).toInt()}% Royalty',
+                            '${card.remixFee > 0 ? (card.creatorRoyaltyCut / card.remixFee * 100).toInt() : 0}% Royalty',
                             style: AppTextStyles.captionBold.copyWith(color: AppColors.accentSuccess),
                           ),
                         ),
@@ -603,7 +603,7 @@ class ExploreCardDetailSheet extends StatelessWidget {
                               'remixedFromPromptId': card.id,
                               'initialPrompt': card.maskedSummary.replaceAll(' • [Secret Recipe Encrypted]', ''),
                               'authorName': card.authorName,
-                              'royaltyPercent': (card.creatorRoyaltyCut / card.remixFee * 100).toInt(),
+                              'royaltyPercent': card.remixFee > 0 ? (card.creatorRoyaltyCut / card.remixFee * 100).toInt() : 0,
                             },
                             transition: Transition.rightToLeft,
                           );

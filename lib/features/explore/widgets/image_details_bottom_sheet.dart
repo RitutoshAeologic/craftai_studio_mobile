@@ -201,7 +201,7 @@ class _ImageDetailsBottomSheetState extends State<ImageDetailsBottomSheet> {
                     child: Text(
                       widget.card.category,
                       style: AppTextStyles.captionBold.copyWith(
-                        color: AppColors.surface,
+                        color: Colors.white,
                         fontSize: 11.sp,
                       ),
                     ),
@@ -591,7 +591,7 @@ class _ImageDetailsBottomSheetState extends State<ImageDetailsBottomSheet> {
                 'Remix in Lab',
                 style: AppTextStyles.titleSmall.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: AppColors.surface,
+                  color: Colors.white,
                   fontSize: 15.sp,
                 ),
               ),

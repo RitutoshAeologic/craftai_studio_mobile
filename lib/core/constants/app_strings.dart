@@ -8,7 +8,7 @@ class AppStrings {
   static const String tabProfile = "Profile";
 
   // Studio & Creation
-  static const String studioTitle = "Studio";
+  static const String studioTitle = "Creation Studio";
   static const String quickStarterTemplates = "Quick Starter Templates";
   static const String promptInputHint = "Describe your scene or tap a starter template above...";
   static const String btnCopilot = "Copilot";
@@ -17,7 +17,7 @@ class AppStrings {
   static const String consistentCharacterTitle = "Consistent Character & References";
   static const String defaultCharacterName = "Aria Stark (3-Angle Face Lock)";
   static const String studioControls = "Studio Controls";
-  static const String aiModelTitle = "AI Generation Engine";
+  static const String aiModelTitle = "Image Model";
   static const String batchCount = "Batch Count";
   static const String seedLock = "Seed Lock";
   static const String seedLocked = "Locked (🔒)";
@@ -71,7 +71,7 @@ class AppStrings {
   // Delta Tags & Labels
   static const String addedPrefix = "Added:";
   static const String removedPrefix = "Removed:";
-  static const String toolAppliedSuccess = "Zero-token tool executed! Subject foreground locked with zero facial/character drift.";
+  static const String toolAppliedSuccess = "Tool applied! Subject foreground preserved.";
 
   // Reference Upload & Validation
   static const String addReferencePhoto = "Add Reference";

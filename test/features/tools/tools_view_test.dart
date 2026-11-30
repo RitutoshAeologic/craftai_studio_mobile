@@ -35,9 +35,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Creative Toolbox'), findsOneWidget);
-    expect(find.text('AI Background Remover'), findsWidgets);
-    expect(find.text('Get designs done fast with Skills'), findsOneWidget);
+    expect(find.text('AI Tools'), findsOneWidget);
+    expect(find.text('Remove Background'), findsOneWidget);
+    expect(find.text('Popular Tools'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Upscale 4K'),

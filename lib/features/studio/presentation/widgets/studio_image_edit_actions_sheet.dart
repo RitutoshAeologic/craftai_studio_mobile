@@ -108,7 +108,7 @@ class StudioImageEditActionsSheet extends StatelessWidget {
                 icon: Icons.content_cut_rounded,
                 iconColor: AppColors.textPrimary,
                 title: 'Remove Background',
-                subtitle: 'Zero-token local CPU transparent PNG cutout',
+                subtitle: 'Instant transparent PNG cutout',
                 onTap: () {
                   Navigator.of(context).pop();
                   WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -126,7 +126,7 @@ class StudioImageEditActionsSheet extends StatelessWidget {
                 iconColor: AppColors.accentWarning,
                 title: 'Magic Object Eraser',
                 subtitle: 'Erase unwanted people, text, or objects seamlessly',
-                badge: 'LaMa Neural',
+                badge: 'Smart Erase',
                 onTap: () {
                   Navigator.of(context).pop();
                   WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -143,8 +143,8 @@ class StudioImageEditActionsSheet extends StatelessWidget {
                 icon: Icons.color_lens_rounded,
                 iconColor: AppColors.accentSuccess,
                 title: 'Colorize Photo',
-                subtitle: 'Restore natural vibrant chromaticity to monochrome photo',
-                badge: 'DDColor',
+                subtitle: 'Restore natural vibrant colors to monochrome photo',
+                badge: 'Color Restore',
                 onTap: () {
                   Navigator.of(context).pop();
                   WidgetsBinding.instance.addPostFrameCallback((_) {

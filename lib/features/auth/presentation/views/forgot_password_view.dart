@@ -30,7 +30,6 @@ class ForgotPasswordView extends StatelessWidget {
                       IconButton(
                         onPressed: () {
                           ctrl.clearError();
-                          ctrl.emailCtrl.clear();
                           Get.back();
                         },
                         icon: Icon(
@@ -118,7 +117,6 @@ class ForgotPasswordView extends StatelessWidget {
                                 child: GestureDetector(
                                   onTap: () {
                                     ctrl.clearError();
-                                    ctrl.emailCtrl.clear();
                                     Get.back();
                                   },
                                   child: Text(

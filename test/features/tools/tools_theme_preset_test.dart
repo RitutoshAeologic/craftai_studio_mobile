@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
 import 'package:craftai_studio_mobile/core/theme/theme_controller.dart';
 import 'package:craftai_studio_mobile/features/shell/controllers/shell_controller.dart';
@@ -17,7 +18,9 @@ void main() {
   late ThemeController themeController;
 
   setUp(() {
+    SharedPreferences.setMockInitialValues({});
     Get.reset();
+    AppColors.applyPreset(AppThemePreset.luminousAurora);
     themeController = Get.put(ThemeController());
     Get.put<IStudioRepository>(MockStudioRepository());
     Get.put(ShellController());
@@ -26,6 +29,7 @@ void main() {
   });
 
   tearDown(() {
+    AppColors.applyPreset(AppThemePreset.luminousAurora);
     Get.reset();
   });
 
@@ -57,7 +61,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // 3. Verify section header and tools render
-      expect(find.text('Get designs done fast with Skills'), findsOneWidget);
+      expect(find.text('Popular Tools'), findsOneWidget);
       expect(find.text('Remove Background'), findsOneWidget);
 
       // 4. Find the card container decoration for Remove Background
