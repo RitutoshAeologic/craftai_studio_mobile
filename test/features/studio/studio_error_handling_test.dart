@@ -169,7 +169,7 @@ void main() {
 
       // 4. StudioErrorSheet modal was rendered
       expect(find.byType(StudioErrorSheet), findsOneWidget);
-      expect(find.text('Server Connection Failed'), findsOneWidget);
+      expect(find.text('Service Temporarily Unavailable'), findsOneWidget);
       expect(find.textContaining('adb reverse tcp:8000 tcp:8000'), findsOneWidget);
       expect(find.textContaining('Credits have been refunded'), findsOneWidget);
     });

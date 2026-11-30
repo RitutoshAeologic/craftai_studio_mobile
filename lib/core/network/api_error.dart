@@ -26,7 +26,7 @@ class NetworkTimeoutException extends AppNetworkException {
 /// Gateway Layer: Reverse proxy / tunnel dropped (502 Bad Gateway / 503 Tunnel Unavailable).
 class TunnelUnavailableException extends AppNetworkException {
   const TunnelUnavailableException([
-    super.message = 'Backend tunnel connection is temporarily unavailable. Attempting fallback connection...',
+    super.message = 'Our AI servers are temporarily busy or under maintenance. Please try again in a moment.',
     int? statusCode = 503,
   ]) : super(code: 'TUNNEL_UNAVAILABLE', statusCode: statusCode);
 }

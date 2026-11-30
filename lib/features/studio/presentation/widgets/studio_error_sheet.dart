@@ -118,7 +118,7 @@ class StudioErrorSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isConnectionError ? 'Server Connection Failed' : 'Generation Request Failed',
+                        isConnectionError ? 'Service Temporarily Unavailable' : 'Unable to Generate Image',
                         style: AppTextStyles.h3,
                       ),
                       SizedBox(height: AppDimens.vSpacingXxs),

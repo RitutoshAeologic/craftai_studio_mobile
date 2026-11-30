@@ -23,15 +23,18 @@ class ApiErrorHandler {
     final data = e.response?.data;
     final responseStr = data?.toString() ?? '';
 
-    // ── 1. Gateway / Tunnel Proxy Failures (502 / 503 / 504) ─────────────────
+    // ── 1. Gateway / Upstream Proxy Failures (502 / 503 / 504) ───────────────
     if (statusCode == 502 ||
         statusCode == 503 ||
         statusCode == 504 ||
         responseStr.contains('Tunnel Unavailable') ||
         responseStr.contains('503 Service Unavailable')) {
+      final code = statusCode ?? 503;
       return TunnelUnavailableException(
-        'Backend tunnel connection is currently unavailable. Please verify that your local backend or tunnel is running.',
-        statusCode ?? 503,
+        ApiConfig.isLocalHost
+            ? 'Local server is not responding. Please verify the backend service is running.'
+            : 'Our AI servers are temporarily busy or under maintenance. Please try again in a few moments.',
+        code,
       );
     }
 
