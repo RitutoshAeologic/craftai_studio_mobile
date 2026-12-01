@@ -37,7 +37,7 @@ class ApiConfig {
   static String? get fallbackUrl {
     const envFallback = String.fromEnvironment('FALLBACK_BACKEND_URL');
     if (envFallback.trim().isNotEmpty) return envFallback.trim();
-    return null;
+    return 'https://craftwork-gizmo-engraved.ngrok-free.dev/api/v1';
   }
 
   /// Whether the current configured backend targets a local machine loopback.

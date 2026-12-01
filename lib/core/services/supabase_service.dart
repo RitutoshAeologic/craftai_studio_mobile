@@ -27,13 +27,13 @@ class SupabaseService implements ISupabaseService {
 
   static const String _url = String.fromEnvironment(
     'SUPABASE_URL',
-    defaultValue: 'https://txiuwtrmfvceddqsjvhk.supabase.co',
+    defaultValue: 'https://naxvdlvlkysspvrpshln.supabase.co',
   );
 
   static const String _anonKey = String.fromEnvironment(
     'SUPABASE_ANON_KEY',
     defaultValue:
-        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR4aXV3dHJtZnZjZWRkcXNqdmhrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkwMzI3NDcsImV4cCI6MjEwNDYwODc0N30.ATPt_nmNNHfpZE8b5whkZaxTtnihk87_4ZUcsvLmbgE',
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5heHZkbHZsa3lzc3B2cnBzaGxuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMDcyMTIsImV4cCI6MjExMTY4MzIxMn0.OgG15N6ThvzACi5pK0ihXaAyG95Kp8tbZ4LvvRLfUV8',
   );
 
   /// Call once in [main()] before [runApp].

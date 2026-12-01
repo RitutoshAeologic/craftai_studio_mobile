@@ -156,17 +156,44 @@ class _CloudLibraryViewState extends State<CloudLibraryView>
         return _buildInitialSkeleton();
       }
 
-      // 2. Empty library state
+      // 2. Empty or error library state (wrapped in RefreshIndicator so user can pull-to-retry)
       if (_controller.myCreations.isEmpty) {
-        return AppEmptyState(
-          icon: Icons.photo_library_outlined,
-          title: 'No Creations Yet',
-          subtitle: 'Generate your first masterpiece in the Studio canvas.',
-          actionLabel: 'Create Now',
-          onAction: () {
-            HapticFeedback.lightImpact();
-            Get.find<ShellController>().switchTab(1);
-          },
+        final errorMsg = _controller.libraryError.value;
+        return RefreshIndicator(
+          color: AppColors.primary,
+          backgroundColor: AppColors.surface,
+          onRefresh: _controller.refreshCreations,
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics()),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: errorMsg != null
+                    ? AppEmptyState(
+                        icon: Icons.cloud_off_rounded,
+                        title: 'Could Not Load Creations',
+                        subtitle: errorMsg,
+                        actionLabel: 'Retry',
+                        onAction: () {
+                          HapticFeedback.lightImpact();
+                          _controller.refreshCreations();
+                        },
+                      )
+                    : AppEmptyState(
+                        icon: Icons.photo_library_outlined,
+                        title: 'No Creations Yet',
+                        subtitle:
+                            'Generate your first masterpiece in the Studio canvas.',
+                        actionLabel: 'Create Now',
+                        onAction: () {
+                          HapticFeedback.lightImpact();
+                          Get.find<ShellController>().switchTab(1);
+                        },
+                      ),
+              ),
+            ),
+          ),
         );
       }
 
