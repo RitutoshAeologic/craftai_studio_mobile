@@ -23,23 +23,9 @@ class TrendingTemplatesView extends StatefulWidget {
 }
 
 class _TrendingTemplatesViewState extends State<TrendingTemplatesView> {
-  final TextEditingController _searchController = TextEditingController();
-  final RxString _searchQuery = ''.obs;
-  final RxString _selectedCategory = 'All'.obs;
+  final RxInt _selectedTab = 0.obs; // 0 = Trending, 1 = Templates
   final RxBool _isRefreshing = false.obs;
   late final ExploreController _exploreCtrl;
-
-  static const List<String> _categories = [
-    'All',
-    'Cyberpunk',
-    'Photorealism',
-    'Anime',
-    'Architecture',
-    'Wildlife',
-    'Concept Art',
-    'Surrealism',
-    'Commercial',
-  ];
 
   @override
   void initState() {
@@ -58,7 +44,6 @@ class _TrendingTemplatesViewState extends State<TrendingTemplatesView> {
 
   @override
   void dispose() {
-    _searchController.dispose();
     super.dispose();
   }
 
@@ -143,6 +128,37 @@ class _TrendingTemplatesViewState extends State<TrendingTemplatesView> {
     );
   }
 
+  Widget _buildSegmentedTab({
+    required int index,
+    required String label,
+    required bool isSelected,
+  }) {
+    return GestureDetector(
+      onTap: () {
+        if (_selectedTab.value == index) return;
+        HapticFeedback.selectionClick();
+        _selectedTab.value = index;
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 7.h),
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.surfaceLight : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppDimens.radiusRound),
+          border: isSelected ? Border.all(color: AppColors.border) : null,
+        ),
+        child: Text(
+          label,
+          style: AppTextStyles.captionBold.copyWith(
+            fontSize: 13.sp,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+            color: isSelected ? AppColors.textPrimary : AppColors.textSecondary,
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ExploreController exploreCtrl = _exploreCtrl;
@@ -214,99 +230,28 @@ class _TrendingTemplatesViewState extends State<TrendingTemplatesView> {
                     ),
                   ),
 
-                  // Search Input Box
+                  // Minimal ChatGPT-style Tab Pills: Trending | Templates
                   Padding(
-                    padding: EdgeInsets.fromLTRB(16.w, 2.h, 16.w, 8.h),
-                    child: Container(
-                      height: 40.h,
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceLight,
-                        borderRadius: BorderRadius.circular(AppDimens.radiusMd),
-                        border: Border.all(color: AppColors.border),
-                      ),
-                      child: TextField(
-                        controller: _searchController,
-                        onChanged: (val) => _searchQuery.value = val.trim(),
-                        style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textPrimary),
-                        decoration: InputDecoration(
-                          hintText: 'Search styles, themes, prompts...',
-                          hintStyle: AppTextStyles.caption.copyWith(color: AppColors.textMuted),
-                          prefixIcon: Icon(Icons.search_rounded, color: AppColors.textMuted, size: 20.sp),
-                          suffixIcon: Obx(() {
-                            if (_searchQuery.value.isEmpty) return const SizedBox.shrink();
-                            return IconButton(
-                              icon: Icon(Icons.cancel_rounded, size: 18.sp, color: AppColors.textMuted),
-                              onPressed: () {
-                                _searchController.clear();
-                                _searchQuery.value = '';
-                              },
-                            );
-                          }),
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.symmetric(vertical: 8.h),
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // Categories Horizontal Filter Bar (dynamically derived from loaded templates)
-                  SizedBox(
-                    height: 34.h,
+                    padding: EdgeInsets.fromLTRB(16.w, 2.h, 16.w, 10.h),
                     child: Obx(() {
-                      final trendingCards = exploreCtrl.cards
-                          .where((c) => c.isTrending || c.id.startsWith('10000000-'))
-                          .toList();
-                      final sourceCards = trendingCards.isNotEmpty ? trendingCards : exploreCtrl.cards;
-                      final dynamicCats = <String>['All'];
-                      for (final card in sourceCards) {
-                        if (card.category.isNotEmpty && !dynamicCats.contains(card.category)) {
-                          dynamicCats.add(card.category);
-                        }
-                      }
-                      final categories = dynamicCats.length > 1 ? dynamicCats : _categories;
-
-                      return ListView.separated(
-                        padding: EdgeInsets.symmetric(horizontal: 16.w),
-                        scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
-                        itemCount: categories.length,
-                        separatorBuilder: (_, __) => SizedBox(width: 8.w),
-                        itemBuilder: (context, index) {
-                          final cat = categories[index];
-                          return Obx(() {
-                            final isSelected = _selectedCategory.value.toLowerCase() == cat.toLowerCase();
-                            return GestureDetector(
-                              onTap: () {
-                                HapticFeedback.selectionClick();
-                                _selectedCategory.value = cat;
-                              },
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 6.h),
-                                decoration: BoxDecoration(
-                                  color: isSelected ? AppColors.primary : AppColors.surfaceLight,
-                                  borderRadius: BorderRadius.circular(AppDimens.radiusRound),
-                                  border: Border.all(
-                                    color: isSelected ? AppColors.primary : AppColors.border,
-                                  ),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    cat,
-                                    style: AppTextStyles.caption.copyWith(
-                                      color: isSelected ? Colors.white : AppColors.textSecondary,
-                                      fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          });
-                        },
+                      final tab = _selectedTab.value;
+                      return Row(
+                        children: [
+                          _buildSegmentedTab(
+                            index: 0,
+                            label: 'Trending',
+                            isSelected: tab == 0,
+                          ),
+                          SizedBox(width: 6.w),
+                          _buildSegmentedTab(
+                            index: 1,
+                            label: 'Templates',
+                            isSelected: tab == 1,
+                          ),
+                        ],
                       );
                     }),
                   ),
-                  SizedBox(height: 10.h),
                   Obx(() {
                     final busy = _isRefreshing.value || exploreCtrl.isInitialLoading.value;
                     if (busy) {
@@ -326,28 +271,22 @@ class _TrendingTemplatesViewState extends State<TrendingTemplatesView> {
           ),
           Expanded(
             child: Obx(() {
-              final query = _searchQuery.value.toLowerCase();
-              final selectedCat = _selectedCategory.value.toLowerCase();
+              final isTrendingTab = _selectedTab.value == 0;
 
-              // 1. Gather all curated trending templates
+              // Separate Trending (viral/hot styles) vs Templates (curated style catalog)
               final trendingCards = exploreCtrl.cards
                   .where((c) => c.isTrending || c.id.startsWith('10000000-'))
+                  .toList()
+                ..sort((a, b) => b.remixesCount.compareTo(a.remixesCount));
+              final templateCards = exploreCtrl.cards
+                  .where((c) => !c.isTrending && !c.id.startsWith('10000000-'))
                   .toList();
-              final baseList = trendingCards.isNotEmpty ? trendingCards : exploreCtrl.cards.toList();
 
-              // 2. Filter by Category and Search Query
-              final filteredList = baseList.where((card) {
-                final matchesCategory = selectedCat == 'all' ||
-                    card.category.toLowerCase() == selectedCat;
-                final matchesSearch = query.isEmpty ||
-                    card.title.toLowerCase().contains(query) ||
-                    card.fullPrompt.toLowerCase().contains(query) ||
-                    card.maskedSummary.toLowerCase().contains(query) ||
-                    card.tags.any((t) => t.toLowerCase().contains(query));
-                return matchesCategory && matchesSearch;
-              }).toList();
+              final filteredList = isTrendingTab
+                  ? (trendingCards.isNotEmpty ? trendingCards : exploreCtrl.cards.toList())
+                  : (templateCards.isNotEmpty ? templateCards : exploreCtrl.cards.toList());
 
-              if (exploreCtrl.isInitialLoading.value && baseList.isEmpty) {
+              if (exploreCtrl.isInitialLoading.value && filteredList.isEmpty) {
                 return Center(
                   child: CircularProgressIndicator(color: AppColors.primary),
                 );
@@ -368,9 +307,7 @@ class _TrendingTemplatesViewState extends State<TrendingTemplatesView> {
                         ),
                         SizedBox(height: 6.h),
                         Text(
-                          query.isNotEmpty
-                              ? 'Try searching with a different keyword or category'
-                              : 'Tap refresh to sync latest templates',
+                          'Tap refresh to sync latest templates',
                           textAlign: TextAlign.center,
                           style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
                         ),
@@ -384,14 +321,9 @@ class _TrendingTemplatesViewState extends State<TrendingTemplatesView> {
                               borderRadius: BorderRadius.circular(AppDimens.radiusRound),
                             ),
                           ),
-                          onPressed: () {
-                            _searchController.clear();
-                            _searchQuery.value = '';
-                            _selectedCategory.value = 'All';
-                            _handleRefresh();
-                          },
+                          onPressed: _handleRefresh,
                           icon: const Icon(Icons.refresh_rounded, size: 18),
-                          label: const Text('Reset Filters'),
+                          label: const Text('Refresh'),
                         ),
                       ],
                     ),
@@ -411,7 +343,7 @@ class _TrendingTemplatesViewState extends State<TrendingTemplatesView> {
                     crossAxisCount: 2,
                     crossAxisSpacing: 12.w,
                     mainAxisSpacing: 12.h,
-                    childAspectRatio: 0.68,
+                    childAspectRatio: 0.78,
                   ),
                   itemCount: filteredList.length,
                   itemBuilder: (context, index) {
@@ -441,17 +373,8 @@ class _FullScreenTemplateCard extends StatelessWidget {
 
   const _FullScreenTemplateCard({required this.card, required this.onTap});
 
-  String get _resolvedPrompt {
-    if (card.fullPrompt.isNotEmpty && !card.fullPrompt.contains('[Secret Recipe Encrypted]')) {
-      return card.fullPrompt;
-    }
-    return card.maskedSummary.replaceAll(' • [Secret Recipe Encrypted]', '');
-  }
-
   @override
   Widget build(BuildContext context) {
-    final promptText = _resolvedPrompt;
-
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -484,7 +407,7 @@ class _FullScreenTemplateCard extends StatelessWidget {
               ),
             ),
 
-            // Deep Gradient Overlay for High Contrast
+            // Subtle bottom gradient for clean ChatGPT-style title readability
             Positioned.fill(
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -492,146 +415,31 @@ class _FullScreenTemplateCard extends StatelessWidget {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Colors.black.withValues(alpha: 0.05),
                       Colors.transparent,
-                      Colors.black.withValues(alpha: 0.75),
-                      Colors.black.withValues(alpha: 0.95),
+                      Colors.black.withValues(alpha: 0.55),
+                      Colors.black.withValues(alpha: 0.82),
                     ],
-                    stops: const [0.0, 0.40, 0.74, 1.0],
+                    stops: const [0.55, 0.84, 1.0],
                   ),
                 ),
               ),
             ),
 
-            // Top Badges Row (Category & Remix Count)
+            // Clean Bottom Title Only
             Positioned(
-              top: 8.h,
-              left: 8.w,
-              right: 8.w,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Flexible(
-                    child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.72),
-                        borderRadius: BorderRadius.circular(AppDimens.radiusRound),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.15), width: 0.5),
-                      ),
-                      child: Text(
-                        card.category,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.captionXs.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 10.sp,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 4.w),
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 3.h),
-                    decoration: BoxDecoration(
-                      color: AppColors.accentError.withValues(alpha: 0.85),
-                      borderRadius: BorderRadius.circular(AppDimens.radiusRound),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.local_fire_department, color: Colors.white, size: 11.sp),
-                        SizedBox(width: 2.w),
-                        Text(
-                          '${card.remixesCount}',
-                          style: AppTextStyles.captionXs.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 10.sp,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Bottom Content
-            Positioned(
-              bottom: 8.h,
-              left: 8.w,
-              right: 8.w,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    card.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.captionBold.copyWith(
-                      color: Colors.white,
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w800,
-                      height: 1.2,
-                    ),
-                  ),
-                  SizedBox(height: 3.h),
-                  Text(
-                    promptText,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.captionXs.copyWith(
-                      color: Colors.white.withValues(alpha: 0.75),
-                      fontSize: 10.sp,
-                      height: 1.2,
-                    ),
-                  ),
-                  SizedBox(height: 6.h),
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.symmetric(vertical: 4.h),
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColors.primary,
-                          AppColors.primary.withValues(alpha: 0.8),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(AppDimens.radiusSm),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.3),
-                          blurRadius: 4,
-                          offset: const Offset(0, 1),
-                        ),
-                      ],
-                    ),
-                    child: Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(Icons.auto_fix_high_rounded, color: Colors.white, size: 12.sp),
-                          SizedBox(width: 4.w),
-                          Flexible(
-                            child: Text(
-                              'Remix My Photo',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.captionXs.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 10.sp,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+              bottom: 10.h,
+              left: 10.w,
+              right: 10.w,
+              child: Text(
+                card.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.captionBold.copyWith(
+                  color: Colors.white,
+                  fontSize: 12.5.sp,
+                  fontWeight: FontWeight.w700,
+                  height: 1.2,
+                ),
               ),
             ),
           ],
