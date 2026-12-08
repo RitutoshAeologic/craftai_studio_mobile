@@ -1,500 +1,443 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter/physics.dart';
 import 'package:get/get.dart';
-import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
-import 'package:craftai_studio_mobile/core/constants/app_dimens.dart';
-import 'package:craftai_studio_mobile/core/constants/app_strings.dart';
-import 'package:craftai_studio_mobile/core/constants/app_text_styles.dart';
-import '../controllers/shell_controller.dart';
-import '../widgets/expandable_navigation_fab.dart';
-import '../../explore/views/trending_templates_view.dart';
-import '../../explore/views/explore_feed_view.dart';
-import '../../explore/controllers/explore_controller.dart';
-import '../../studio/presentation/views/creation_studio_view.dart';
-import '../../studio/presentation/controllers/studio_controller.dart';
-import '../../tools/views/ai_tools_view.dart';
-import '../../library/views/cloud_library_view.dart';
-import '../../profile/views/profile_view.dart';
-import '../../wallet/views/wallet_view.dart';
-import '../../../core/theme/theme_controller.dart';
-import '../../../shared/widgets/credit_cost_chip.dart';
-import '../../../shared/widgets/glass/luminous_mesh_canvas.dart';
-import '../../../shared/widgets/interactions/bouncy_tap.dart';
 
+import '../controllers/shell_controller.dart';
+import '../../explore/controllers/explore_controller.dart';
+import '../../library/controllers/library_controller.dart';
+import '../../studio/presentation/controllers/studio_controller.dart';
+import '../../tools/controllers/tools_controller.dart';
+import '../../wallet/controllers/wallet_controller.dart';
+
+import '../../../core/design/designer_catalog.dart';
+import '../../../core/design/craft_theme.dart';
+import '../../../shared/widgets/designer/bottom_bar.dart';
+import '../../../shared/widgets/designer/splash_gate.dart';
+import '../../studio/presentation/views/create_screen.dart';
+import '../../tools/views/tool_screen.dart';
+import '../../library/views/library_screen.dart';
+import '../../explore/views/explore_screen.dart';
+import '../../../shared/widgets/designer/top_notification.dart';
+
+/// Holds the Explore / Library tabs, the floating nav bar and the create menu.
 class HomeShellView extends StatefulWidget {
   const HomeShellView({super.key});
 
   @override
-  State<HomeShellView> createState() => _HomeShellViewState();
+  State<HomeShellView> createState() => _HomeShellState();
 }
 
-class _HomeShellViewState extends State<HomeShellView> {
-  late GlobalKey<ExpandableNavigationFabState> _fabKey;
+class _HomeShellState extends State<HomeShellView> with TickerProviderStateMixin {
+  HomeTab _tab = HomeTab.explore;
+  bool _menuOpen = false;
+
+  /// Create button visibility: 1 = shown (Explore), 0 = tucked behind the nav
+  /// pill (Library). Driven by springs so it moves elastically.
+  late final AnimationController _fab = AnimationController.unbounded(
+    vsync: this,
+    value: 1,
+  );
+
+  /// Create menu: 0 = closed, 1 = open. Same springs and jelly as the button.
+  late final AnimationController _menu = AnimationController.unbounded(
+    vsync: this,
+  );
+
+  /// True while the menu is open or still closing, so the button stays above
+  /// the dimmed backdrop until the close animation has finished.
+  bool _menuLayer = false;
+
+  /// Keeps one button (and its state) while it moves between layers: under
+  /// the nav pill normally, above the dimmed backdrop while the menu is open.
+  final _fabKey = GlobalKey();
+
+  // Slow, near-critically damped springs: the button glides with no bounce;
+  // the jelly feel comes from the deformation in [_createButton] instead.
+  static final _showSpring = SpringDescription.withDampingRatio(
+    mass: 1,
+    stiffness: 175,
+    ratio: 0.9,
+  );
+  static final _hideSpring = SpringDescription.withDampingRatio(
+    mass: 1,
+    stiffness: 200,
+    ratio: 0.95,
+  );
+
+  // Create menu: a lightly underdamped spring, so the panel eases just past
+  // full size (~1.5%) and settles with no visible bounce; ~0.35s in all.
+  static final _menuOpenSpring = SpringDescription.withDampingRatio(
+    mass: 1,
+    stiffness: 380,
+    ratio: 0.8,
+  );
+  // Closing is the open's elastic in reverse: the panel swells ~5% (the
+  // mirror of the open's overshoot), then squashes quickly back into the
+  // button. A back-in curve rather than a spring, which would dip below 0.
+  static const _menuCloseCurve = Cubic(0.4, 0, 0.7, -0.45);
+  static const _menuCloseDuration = Duration(milliseconds: 380);
+
+  /// Rows run on their own clock so their one-by-one entrance is visible:
+  /// the panel's spring reaches full size in ~0.16s, too quick to read as a
+  /// sequence. See [CreateMenu] for each row's slot.
+  late final AnimationController _rows = AnimationController(
+    vsync: this,
+    duration: CreateMenu.entranceDuration,
+    reverseDuration: const Duration(milliseconds: 300),
+  );
+
+  /// Signed jelly deformation for a speed in px/s: positive while the panel
+  /// grows, negative as it springs back — so it stretches tall, then squashes
+  /// wide, then settles. Kept subtle: soft-saturating at about ±7%.
+  static double _wobble(double speed) {
+    final x = speed / 500;
+    return 0.10 * x / (1 + x.abs());
+  }
 
   @override
   void initState() {
     super.initState();
-    _fabKey = GlobalKey<ExpandableNavigationFabState>();
+    if (!Get.isRegistered<ShellController>()) Get.put(ShellController());
+    if (!Get.isRegistered<ExploreController>()) Get.put(ExploreController());
+    if (!Get.isRegistered<StudioController>()) Get.put(StudioController());
+    if (!Get.isRegistered<WalletController>()) Get.put(WalletController());
+    if (!Get.isRegistered<LibraryController>()) Get.put(LibraryController());
+    if (!Get.isRegistered<ToolsController>()) Get.put(ToolsController());
   }
 
-  // Non-const list ensures child StatelessWidget tabs repaint when theme preset changes
-  // while keeping IndexedStack mounted and preserving element/tab state.
-  // ignore: prefer_const_constructors
-  List<Widget> _buildScreens() => [
-        // ignore: prefer_const_constructors
-        ExploreFeedView(),
-        // ignore: prefer_const_constructors
-        CreationStudioView(embeddedInShell: true),
-        // ignore: prefer_const_constructors
-        AiToolsView(embeddedInShell: true),
-        // ignore: prefer_const_constructors
-        CloudLibraryView(),
-        // ignore: prefer_const_constructors
-        ProfileView(embeddedInShell: true),
-      ];
+  @override
+  void dispose() {
+    _fab.dispose();
+    _menu.dispose();
+    _rows.dispose();
+    super.dispose();
+  }
+
+  void _setTab(HomeTab tab) {
+    if (tab == _tab) return;
+    setState(() => _tab = tab);
+    // Hidden on Library; it comes back only when Explore is chosen.
+    final target = tab == HomeTab.explore ? 1.0 : 0.0;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _fab.value = target;
+      return;
+    }
+    final spring = target == 1 ? _showSpring : _hideSpring;
+    _fab
+        .animateWith(
+          SpringSimulation(spring, _fab.value, target, _fab.velocity),
+        )
+        .then((_) {
+          if (mounted) _fab.value = target;
+        });
+  }
+
+  /// Liquid stretch amount for a speed in px/s: soft-saturating, ~15% peak.
+  static double _jelly(double speed) {
+    final x = speed.abs() / 420;
+    return 0.26 * x / (1 + x);
+  }
+
+  void _setMenu(bool open) {
+    if (open == _menuOpen) return;
+    setState(() {
+      _menuOpen = open;
+      if (open) _menuLayer = true;
+    });
+    final target = open ? 1.0 : 0.0;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _menu.value = target;
+      _rows.value = target;
+      if (!open) setState(() => _menuLayer = false);
+      return;
+    }
+    // Rows enter bottom-up after the panel starts; they leave top-down
+    // (the same timeline reversed) and are gone just before the panel is.
+    open ? _rows.forward() : _rows.reverse();
+    final TickerFuture run = open
+        ? _menu.animateWith(
+            SpringSimulation(
+              _menuOpenSpring,
+              _menu.value,
+              target,
+              _menu.velocity,
+            ),
+          )
+        : _menu.animateTo(
+            target,
+            duration: _menuCloseDuration * _menu.value.clamp(0.3, 1.0),
+            curve: _menuCloseCurve,
+          );
+    run.then((_) {
+      if (!mounted) return;
+      _menu.value = target;
+      if (!open) setState(() => _menuLayer = false);
+    });
+  }
+
+  Widget _createButton(double navBottom) {
+    return Positioned(
+      key: _fabKey,
+      right: 19,
+      bottom: navBottom + 7,
+      child: AnimatedBuilder(
+        animation: Listenable.merge([_fab, _menu]),
+        builder: (context, child) {
+          final v = _fab.value;
+          // Slide left until the button's centre sits ~50px inside the pill's
+          // right edge (18px gap + half the 65px button + 50).
+          const travel = 18 + 32.5 + 50;
+          final dx = (1 - v) * -travel;
+          final hidden = v < 0.6;
+
+          // Liquid squash & stretch from speed: elongate along the direction
+          // of travel and thin out vertically (area stays roughly constant).
+          // Anchored at the trailing edge so the front looks pulled forward.
+          final speed = _fab.velocity * travel; // px per second, + = rightwards
+          // Soft saturation (x / (1 + x)) instead of a hard cap, so the
+          // stretch swells and relaxes smoothly; peaks around 15%.
+          final stretch = _jelly(speed);
+          // As the menu pours out of (or back into) the button, the button
+          // squashes softly upward — half the menu's stretch.
+          final push = _jelly(_menu.velocity * _menuTravel) * 0.5;
+          final sx = (1 + stretch) / (1 + push * 0.85);
+          final sy = (1 + push) / (1 + stretch * 0.85);
+          final base = (0.55 + 0.45 * v).clamp(0.45, 1.0);
+
+          return IgnorePointer(
+            ignoring: hidden,
+            child: ExcludeSemantics(
+              excluding: hidden,
+              child: Opacity(
+                // Fades out before it is fully tucked in, and in only once it
+                // has started to emerge.
+                opacity: ((v - 0.15) / 0.85).clamp(0.0, 1.0),
+                child: Transform.translate(
+                  offset: Offset(dx, 0),
+                  child: Transform(
+                    alignment: push > stretch
+                        ? Alignment.bottomCenter
+                        : speed < 0
+                        ? Alignment
+                              .centerRight // moving left: trail is right
+                        : Alignment.centerLeft,
+                    transform: Matrix4.diagonal3Values(base * sx, base * sy, 1),
+                    child: child,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+        child: CreateFab(open: _menuOpen, onTap: _toggleMenu),
+      ),
+    );
+  }
+
+  void _toggleMenu() => _setMenu(!_menuOpen);
+
+  /// The Explore/Library pill. While the create menu opens it tucks in
+  /// beside the button — the mirror of the button hiding behind the pill on
+  /// Library: it slides right (under the button, which is drawn on top),
+  /// shrinks towards it and fades, with the same liquid stretch. It runs on
+  /// the menu's own animation, so it starts the moment the popup does, and
+  /// comes back out as the popup closes.
+  Widget _navPill(double navBottom) {
+    return Positioned(
+      right: 19 + 65 + 18, // pill ends where the FAB begins
+      bottom: navBottom,
+      child: AnimatedBuilder(
+        animation: _menu,
+        builder: (context, child) {
+          final raw = _menu.value;
+          final h = raw.clamp(0.0, 1.0); // 1 = tucked in
+          // Same travel as the button's, mirrored: the pill's right end
+          // slides ~50px past the button's centre.
+          const travel = 18 + 32.5 + 50;
+          // Stretch only while actually moving (not during the popup's
+          // small overshoot/swell past fully open).
+          final moving = raw > 0 && raw < 1;
+          final stretch = moving ? _jelly(_menu.velocity * travel) : 0.0;
+          final base = 1 - 0.45 * h;
+          return IgnorePointer(
+            ignoring: h > 0.4,
+            child: ExcludeSemantics(
+              excluding: h > 0.4,
+              child: Transform.translate(
+                offset: Offset(h * travel, 0),
+                child: Transform(
+                  // Pulled into the button: anchored at the end nearest it,
+                  // so the stretch trails behind.
+                  alignment: Alignment.centerRight,
+                  transform: Matrix4.diagonal3Values(
+                    base * (1 + stretch),
+                    base / (1 + stretch * 0.85),
+                    1,
+                  ),
+                  child: NavPill(
+                    tab: _tab,
+                    onChanged: _setTab,
+                    // Gone just before it is fully tucked in.
+                    fade: ((1 - h - 0.15) / 0.85).clamp(0.0, 1.0),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  /// How far (px) the menu's motion is treated as travelling, for its speed.
+  static const _menuTravel = 260.0;
+
+  Widget _menuPanel(double navBottom) {
+    return Positioned(
+      right: 19,
+      bottom: 110 - 23 + navBottom,
+      child: IgnorePointer(
+        ignoring: !_menuOpen,
+        child: AnimatedBuilder(
+          animation: Listenable.merge([_menu, _rows]),
+          builder: (context, child) {
+            final v = _menu.value;
+            final speed = _menu.velocity * _menuTravel; // + = growing
+            // Grows out of the button's corner and rises into place; the
+            // spring's small overshoot makes it swell just past full size.
+            final base = (0.3 + 0.7 * v).clamp(0.25, 1.02);
+            final dy = (1 - v).clamp(0.0, 1.0) * 36;
+            // Jelly: taller and narrower while growing, shorter and wider as
+            // it springs back, keeping its area roughly constant.
+            final w = _wobble(speed);
+            final sx = base / (1 + w * 0.85);
+            final sy = base * (1 + w);
+            // Faded via CreateMenu's tint/blur, not Opacity (see GlassBox).
+            final fade = ((v - 0.02) / 0.5).clamp(0.0, 1.0);
+            return Visibility(
+              visible: v > 0.001,
+              maintainState: true,
+              child: Transform.translate(
+                offset: Offset(0, dy),
+                child: Transform(
+                  // Always anchored at the corner beside the button, so the
+                  // panel pours out of it and collapses back into it.
+                  alignment: Alignment.bottomRight,
+                  transform: Matrix4.diagonal3Values(sx, sy, 1),
+                  child: CreateMenu(
+                    progress: _rows.value,
+                    opacity: fade,
+                    onSelect: _openTool,
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  void _openTool(CreateTool tool) {
+    _setMenu(false);
+    if (tool.label == 'AI Generation') {
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const CreateScreen()));
+    } else {
+      final t = AppTool.byLabel(tool.label);
+      if (t == null) {
+        TopNotification.info(context, '${tool.label} is coming soon');
+        return;
+      }
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => ToolScreen(tool: t)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final ShellController controller = Get.put(ShellController());
-    final ThemeController themeController = Get.isRegistered<ThemeController>()
-        ? Get.find<ThemeController>()
-        : Get.put(ThemeController());
-
-    if (!Get.isRegistered<ExploreController>()) {
-      Get.put(ExploreController());
-    }
+    final safeBottom = MediaQuery.paddingOf(context).bottom;
+    // Design: nav pill sits 23px above the bottom, 19px from the right.
+    final navBottom = 23 + safeBottom;
 
     return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (bool didPop, dynamic result) async {
-        if (didPop) return;
-
-        // 0. Collapse Expandable FAB if open
-        if (_fabKey.currentState?.isExpanded == true) {
-          _fabKey.currentState?.collapse();
-          return;
-        }
-
-        // 1. Back Navigation During Image Generation Check
-        if (Get.isRegistered<StudioController>()) {
-          final studioController = Get.find<StudioController>();
-          if (studioController.isGenerating.value) {
-            _showGenerationWarningDialog(context);
-            return;
-          }
-        }
-
-        // 2. Non-Explore tabs (Studio, AI Tools, Library) navigate to Explore (Tab 0)
-        if (controller.currentIndex.value != 0) {
-          controller.switchTab(0);
-          return;
-        }
-
-        // 3. Explore screen: Pressing back exits the application
-        SystemNavigator.pop();
+      canPop: !_menuOpen,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _menuOpen) _setMenu(false);
       },
-      child: Obx(() {
-        // Subscribe to active preset so themed surfaces repaint without destroying IndexedStack state
-        themeController.currentPreset.value;
-
-        final topPadding = MediaQuery.paddingOf(context).top;
-        final bottomPadding = MediaQuery.paddingOf(context).bottom;
-
-        return Scaffold(
-          extendBody: true,
-          backgroundColor: AppColors.background,
-          appBar: PreferredSize(
-            preferredSize: Size.fromHeight(56.h + topPadding),
-            child: ClipRect(
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                child: Container(
-                  height: 56.h + topPadding,
-                  padding: EdgeInsets.only(
-                    top: topPadding,
-                    left: 16.w,
-                    right: 16.w,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.background.withValues(alpha: 0.88),
-                    border: Border(
-                      bottom: BorderSide(
-                        color: AppColors.borderSubtle,
-                        width: 0.8.w,
-                      ),
-                    ),
-                  ),
-                  child: Align(
-                    alignment: Alignment.center,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Container(
-                                width: 34.w,
-                                height: 34.w,
-                                decoration: BoxDecoration(
-                                  gradient: AppColors.aiCosmicGradient,
-                                  borderRadius: BorderRadius.circular(10.r),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: AppColors.primary
-                                          .withValues(alpha: 0.35),
-                                      blurRadius: 10.r,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    'C',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w900,
-                                      fontSize: 18.sp,
-                                      letterSpacing: -0.5,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 10.w),
-                              Flexible(
-                                child: RichText(
-                                  overflow: TextOverflow.ellipsis,
-                                  text: TextSpan(
-                                    text: 'CraftAI ',
-                                    style: TextStyle(
-                                      fontSize: 18.sp,
-                                      fontWeight: FontWeight.w800,
-                                      color: AppColors.textPrimary,
-                                      letterSpacing: -0.3,
-                                    ),
-                                    children: [
-                                      TextSpan(
-                                        text: 'Studio',
-                                        style: TextStyle(
-                                          color: AppColors.textSecondary,
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            CreditCostChip(
-                              creditsRx: controller.userCredits,
-                              onTap: () => Get.to(() => const WalletView()),
-                              isHighlighted: true,
-                            ),
-                            SizedBox(width: 8.w),
-                            Tooltip(
-                              message: 'Profile',
-                              child: BouncyTap(
-                                onTap: () {
-                                  HapticFeedback.lightImpact();
-                                  Get.to(() => const ProfileView());
-                                },
-                                child: Container(
-                                  width: 32.w,
-                                  height: 32.w,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    gradient: AppColors.aiCosmicGradient,
-                                    border: Border.all(
-                                      color: AppColors.glassBorderSubtle,
-                                      width: 1.2.w,
-                                    ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: AppColors.primary
-                                            .withValues(alpha: 0.25),
-                                        blurRadius: 8.r,
-                                        offset: const Offset(0, 2),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Center(
-                                    child: Icon(
-                                      Icons.person_rounded,
-                                      size: 17.sp,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          body: Stack(
-            fit: StackFit.expand,
-            children: [
-              LuminousMeshCanvas(
-                showOrbs: AppColors.showAuroraOrbs,
-                child: IndexedStack(
-                  index: controller.currentIndex.value,
-                  children: _buildScreens(),
-                ),
-              ),
-              ExpandableNavigationFab(
-                key: _fabKey,
-                bottomOffset:
-                    (bottomPadding > 0 ? bottomPadding + 8.h : 14.h) +
-                        58.h +
-                        12.h,
-                rightOffset: 16.w,
-                items: [
-                  FabMenuItem(
-                    title: 'Trending Templates',
-                    subtitle: 'Pick a style & remix your photo',
-                    icon: Icons.local_fire_department_rounded,
-                    accentColor: const Color(0xFFEF4444),
-                    onTap: () {
-                      HapticFeedback.lightImpact();
-                      Get.to(
-                        () => const TrendingTemplatesView(),
-                        transition: Transition.cupertino,
-                      );
-                    },
-                  ),
-                  FabMenuItem(
-                    title: 'Creation Studio',
-                    subtitle: 'Create AI images with prompts & styles',
-                    icon: Icons.auto_awesome_rounded,
-                    accentColor: AppColors.primary,
-                    onTap: () {
-                      HapticFeedback.lightImpact();
-                      controller.switchTab(1);
-                    },
-                  ),
-                  FabMenuItem(
-                    title: 'AI Tools',
-                    subtitle: 'Remove backgrounds, upscale & edit photos',
-                    icon: Icons.auto_fix_high_rounded,
-                    accentColor: const Color(0xFFA855F7),
-                    onTap: () {
-                      HapticFeedback.lightImpact();
-                      controller.switchTab(2);
-                    },
-                  ),
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        // No field of its own: the Search page's keyboard must not resize
+        // (and relayout) Home on every frame while it rises.
+        resizeToAvoidBottomInset: false,
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: IndexedStack(
+                index: _tab.index,
+                children: [
+                  ExploreScreen(bottomInset: 76 + navBottom + 24),
+                  LibraryScreen(bottomInset: 76 + navBottom + 24),
                 ],
               ),
-            ],
-          ),
-          bottomNavigationBar: Align(
-            alignment: Alignment.bottomCenter,
-            heightFactor: 1.0,
-            child: Container(
-              margin: EdgeInsets.only(
-                bottom: bottomPadding > 0 ? bottomPadding + 8.h : 14.h,
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(28.r),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                  child: Container(
-                    height: 58.h,
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
-                    decoration: BoxDecoration(
-                      color: AppColors.glassSurface.withValues(alpha: 0.70),
-                      borderRadius: BorderRadius.circular(28.r),
-                      border: Border.all(
-                        color: AppColors.glassBorder,
-                        width: 1.2.w,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
-                          blurRadius: 16.r,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+            ),
+            // Fade to black behind the nav bar (133px in the design).
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 133 + safeBottom,
+              child: const IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x00000000), Colors.black],
                     ),
-                    child: Obx(() {
-                      final currentIndex = controller.currentIndex.value;
-                      final isExploreSelected = currentIndex == 0;
-                      final isLibrarySelected = currentIndex == 3;
-
-                      return Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _buildNavItem(
-                            isSelected: isExploreSelected,
-                            selectedIcon: Icons.explore,
-                            unselectedIcon: Icons.explore_outlined,
-                            label: AppStrings.tabExplore,
-                            onTap: () => controller.switchTab(0),
-                          ),
-                          SizedBox(width: 6.w),
-                          _buildNavItem(
-                            isSelected: isLibrarySelected,
-                            selectedIcon: Icons.folder,
-                            unselectedIcon: Icons.folder_outlined,
-                            label: AppStrings.tabLibrary,
-                            onTap: () => controller.switchTab(3),
-                          ),
-                        ],
-                      );
-                    }),
                   ),
                 ),
               ),
             ),
-          ),
-        );
-      }),
-    );
-  }
-
-  Widget _buildNavItem({
-    required bool isSelected,
-    required IconData selectedIcon,
-    required IconData unselectedIcon,
-    required String label,
-    required VoidCallback onTap,
-  }) {
-    return BouncyTap(
-      onTap: () {
-        HapticFeedback.lightImpact();
-        onTap();
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 260),
-        curve: Curves.easeInOutCubic,
-        padding: EdgeInsets.symmetric(
-          horizontal: isSelected ? 12.w : 8.w,
-          vertical: 6.h,
-        ),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.primary.withValues(alpha: 0.88)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(22.r),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.35),
-                    blurRadius: 10.r,
-                    offset: const Offset(0, 2),
+            // Drawn before the pill so it can hide behind it. Both rise in
+            // last after the splash (no fade: they're frosted glass).
+            Positioned.fill(
+              child: SplashEntrance(
+                order: 6,
+                fade: false,
+                child: Stack(
+                  children: [
+                    if (!_menuLayer) _createButton(navBottom),
+                    _navPill(navBottom),
+                  ],
+                ),
+              ),
+            ),
+            // Dimmed backdrop + menu.
+            Positioned.fill(
+              child: IgnorePointer(
+                ignoring: !_menuOpen,
+                child: AnimatedBuilder(
+                  animation: _menu,
+                  builder: (context, child) => Opacity(
+                    opacity: _menu.value.clamp(0.0, 1.0),
+                    child: child,
                   ),
-                ]
-              : null,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              isSelected ? selectedIcon : unselectedIcon,
-              color: isSelected ? Colors.white : AppColors.textSecondary,
-              size: 20.sp,
+                  child: GestureDetector(
+                    onTap: _toggleMenu,
+                    child: const ColoredBox(color: Color(0xCC000000)),
+                  ),
+                ),
+              ),
             ),
-            AnimatedSize(
-              duration: const Duration(milliseconds: 240),
-              curve: Curves.easeInOutCubic,
-              child: !isSelected
-                  ? Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(width: 5.w),
-                        Text(
-                          label,
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 11.5.sp,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                      ],
-                    )
-                  : const SizedBox.shrink(),
-            ),
+            _menuPanel(navBottom),
+            // While the menu is open it sits above the backdrop as the ✕.
+            if (_menuLayer) _createButton(navBottom),
           ],
         ),
       ),
-    );
-  }
-
-  void _showGenerationWarningDialog(BuildContext context) {
-    Get.dialog(
-      Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusLg),
-        ),
-        backgroundColor: AppColors.surface,
-        child: Padding(
-          padding: EdgeInsets.all(AppDimens.spacingLg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: EdgeInsets.all(12.r),
-                decoration: BoxDecoration(
-                  color: AppColors.accentWarning.withValues(alpha: 0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.hourglass_top_rounded,
-                  color: AppColors.accentWarning,
-                  size: 32.sp,
-                ),
-              ),
-              SizedBox(height: AppDimens.vSpacingMd),
-              Text(
-                'Generation in Progress',
-                style: AppTextStyles.h3.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 8.h),
-              Text(
-                'An image is currently being generated. You cannot navigate back while image generation is in progress. Please wait for it to complete.',
-                style: AppTextStyles.bodyMedium.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: AppDimens.vSpacingLg),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Get.back(),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: AppColors.white,
-                    padding: EdgeInsets.symmetric(vertical: 12.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(AppDimens.radiusMd),
-                    ),
-                  ),
-                  child: Text('Understood', style: AppTextStyles.buttonSmall),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-      barrierDismissible: false,
     );
   }
 }
