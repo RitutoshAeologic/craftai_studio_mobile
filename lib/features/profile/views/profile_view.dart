@@ -381,7 +381,7 @@ class ProfileView extends StatelessWidget {
                   case AppThemePreset.warmCashmere:
                     return const Color(0xFFD97706);
                   case AppThemePreset.coolPlatinum:
-                    return const Color(0xFF06B6D4);
+                    return const Color(0xFFE87DB3);
                   case AppThemePreset.deepObsidian:
                     return const Color(0xFFA855F7);
                 }

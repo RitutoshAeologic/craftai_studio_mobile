@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../data/models/explore_card_model.dart';
 
 enum ImageJob { create, edit, identity, stylize, scene, poster, detail, cutout }
 
@@ -148,6 +149,9 @@ class FeedPost {
     this.width = 1376,
     this.height = 768,
     this.seed = 0,
+    this.remixFee = 4.0,
+    this.creatorRoyaltyCut = 1.6,
+    this.sourceCard,
   });
 
   final String image;
@@ -169,6 +173,9 @@ class FeedPost {
   final int views;
   final int daysAgo;
   final int width, height, seed;
+  final double remixFee;
+  final double creatorRoyaltyCut;
+  final ExploreCardModel? sourceCard;
 
   String get aspect {
     int gcd(int a, int b) => b == 0 ? a : gcd(b, a % b);

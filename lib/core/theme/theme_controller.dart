@@ -9,7 +9,7 @@ class ThemeController extends GetxController {
 
   static const String _themePrefKey = 'craftai_theme_preset';
 
-  final Rx<AppThemePreset> currentPreset = AppThemePreset.luminousAurora.obs;
+  final Rx<AppThemePreset> currentPreset = AppThemePreset.deepObsidian.obs;
 
   @override
   void onInit() {

@@ -12,7 +12,7 @@ enum AppThemePreset {
 class AppColors {
   AppColors._();
 
-  static AppThemePreset currentPreset = AppThemePreset.luminousAurora;
+  static AppThemePreset currentPreset = AppThemePreset.deepObsidian;
 
   // ===========================================================================
   // DYNAMIC STUDIO CANVAS & SURFACES
@@ -44,38 +44,38 @@ class AppColors {
 
   static bool get showAuroraOrbs => _showAuroraOrbs;
 
-  // Private mutable backing fields (Default: Luminous Aurora)
-  static Color _background = const Color(0xFFF8FAFC);
-  static Color _backgroundElevated = const Color(0xFFFFFFFF);
-  static Color _surface = const Color(0xFFFFFFFF);
-  static Color _surfaceLight = const Color(0xFFF1F5F9);
-  static Color _card = const Color(0xFFFFFFFF);
-  static Color _border = const Color(0xFFE2E8F0);
-  static Color _borderSubtle = const Color(0xFFEEF2F6);
+  // Private mutable backing fields (Default: CraftAI Pure Black)
+  static Color _background = const Color(0xFF000000);
+  static Color _backgroundElevated = const Color(0xFF0E0E0E);
+  static Color _surface = const Color(0xFF0E0E0E);
+  static Color _surfaceLight = const Color(0xFF161616);
+  static Color _card = const Color(0xFF0E0E0E);
+  static Color _border = const Color(0xFF1C1C1C);
+  static Color _borderSubtle = const Color(0xFF1C1C1C);
 
-  static Color _glassSurface = const Color(0xBAFFFFFF);
-  static Color _glassSurfaceElevated = const Color(0xE6FFFFFF);
-  static Color _glassDarkSurface = const Color(0xD9FFFFFF);
-  static Color _glassBorder = const Color(0x336366F1);
-  static Color _glassBorderSubtle = const Color(0x1F94A3B8);
+  static Color _glassSurface = const Color(0xCC0E0E0E);
+  static Color _glassSurfaceElevated = const Color(0x26FFFFFF);
+  static Color _glassDarkSurface = const Color(0xB3000000);
+  static Color _glassBorder = const Color(0x2EFFFFFF);
+  static Color _glassBorderSubtle = const Color(0x14FFFFFF);
 
-  static Color _textPrimary = const Color(0xFF0F172A);
-  static Color _textSecondary = const Color(0xFF475569);
-  static Color _textMuted = const Color(0xFF64748B);
-  static Color _textTertiary = const Color(0xFF94A3B8);
+  static Color _textPrimary = const Color(0xFFFFFFFF);
+  static Color _textSecondary = const Color(0xFFDDDDDD);
+  static Color _textMuted = const Color(0xFFAAAAAA);
+  static Color _textTertiary = const Color(0xFF777777);
   static bool _showAuroraOrbs = true;
 
   // ===========================================================================
   // CONSTANT BRAND ACCENTS (Shared across themes)
   // ===========================================================================
-  static const Color primary = Color(0xFF6366F1); // Cosmic Indigo
-  static const Color secondary = Color(0xFF8B5CF6); // Cyber Violet
-  static const Color vip = Color(0xFFA855F7);
-  static const Color copilotPurple = Color(0xFF6366F1);
-  static const Color copilotAccent = Color(0xFF8B5CF6);
-  static const Color orangeAccent = Color(0xFFF59E0B);
-  static const Color purpleAccent = Color(0xFF8B5CF6);
-  static const Color cyanAccent = Color(0xFF06B6D4);
+  static const Color primary = Color(0xFFE87DB3); // Brand Pink
+  static const Color secondary = Color(0xFF946DF0); // Brand Violet
+  static const Color vip = Color(0xFFF3B178); // Brand Peach
+  static const Color copilotPurple = Color(0xFF946DF0);
+  static const Color copilotAccent = Color(0xFFE87DB3);
+  static const Color orangeAccent = Color(0xFFF3B178);
+  static const Color purpleAccent = Color(0xFF946DF0);
+  static const Color cyanAccent = Color(0xFFF3B178);
   static const Color emeraldAccent = Color(0xFF10B981);
 
   // ===========================================================================
@@ -97,12 +97,12 @@ class AppColors {
   // AI GRADIENT RAMPS
   // ===========================================================================
   static const LinearGradient aiCosmicGradient = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
     colors: [
-      Color(0xFF8B5CF6),
-      Color(0xFF6366F1),
-      Color(0xFF06B6D4),
+      Color(0xFF946DF0),
+      Color(0xFFE87DB3),
+      Color(0xFFF3B178),
     ],
   );
 
@@ -110,8 +110,8 @@ class AppColors {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Color(0x80FFFFFF),
-      Color(0x1A6366F1),
+      Color(0x33FFFFFF),
+      Color(0x1AE87DB3),
     ],
   );
 
@@ -186,22 +186,22 @@ class AppColors {
         _showAuroraOrbs = false;
         break;
       case AppThemePreset.deepObsidian:
-        _background = const Color(0xFF0B0D14);
-        _backgroundElevated = const Color(0xFF121622);
-        _surface = const Color(0xFF161B26);
-        _surfaceLight = const Color(0xFF1F2636);
-        _card = const Color(0xFF161B26);
-        _border = const Color(0xFF283245);
-        _borderSubtle = const Color(0xFF1C2230);
-        _glassSurface = const Color(0xCC161B26);
+        _background = const Color(0xFF000000);
+        _backgroundElevated = const Color(0xFF0E0E0E);
+        _surface = const Color(0xFF0E0E0E);
+        _surfaceLight = const Color(0xFF161616);
+        _card = const Color(0xFF0E0E0E);
+        _border = const Color(0xFF1C1C1C);
+        _borderSubtle = const Color(0xFF1C1C1C);
+        _glassSurface = const Color(0xCC0E0E0E);
         _glassSurfaceElevated = const Color(0x26FFFFFF);
-        _glassDarkSurface = const Color(0xB30B0D14);
+        _glassDarkSurface = const Color(0xB3000000);
         _glassBorder = const Color(0x2EFFFFFF);
         _glassBorderSubtle = const Color(0x14FFFFFF);
-        _textPrimary = const Color(0xFFF8FAFC);
-        _textSecondary = const Color(0xFF94A3B8);
-        _textMuted = const Color(0xFF64748B);
-        _textTertiary = const Color(0xFF475569);
+        _textPrimary = const Color(0xFFFFFFFF);
+        _textSecondary = const Color(0xFFDDDDDD);
+        _textMuted = const Color(0xFFAAAAAA);
+        _textTertiary = const Color(0xFF777777);
         _showAuroraOrbs = true;
         break;
     }

@@ -1,13 +1,21 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gal/gal.dart';
+import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../core/design/designer_catalog.dart';
-import '../../../core/design/saved_posts.dart';
 import '../../../core/design/craft_theme.dart';
+import '../../../core/utils/permission_helper.dart';
+import '../../../data/models/explore_card_model.dart';
+import '../../library/controllers/collection_controller.dart';
+import '../../remix/views/remix_chat_view.dart';
+import '../../studio/presentation/controllers/studio_controller.dart';
+import '../../studio/presentation/views/create_screen.dart';
 import '../../../shared/widgets/designer/common.dart';
 import '../../../shared/widgets/designer/feed_card.dart';
 import '../../../shared/widgets/designer/top_notification.dart';
@@ -218,6 +226,7 @@ class PostDetailsScreen extends StatelessWidget {
       _Header(post: post),
       _Stats(item: item),
       _Actions(item: item, onAction: onAction),
+      _MonetizationAndRemix(item: item),
       _PromptCard(prompt: post.prompt),
       _InfoGrid(post: post),
     ];
@@ -473,38 +482,37 @@ class _Actions extends StatelessWidget {
         },
       ),
       const SizedBox(width: 10),
-      ListenableBuilder(
-        listenable: SavedPosts.instance,
-        builder: (context, _) {
-          final on = SavedPosts.instance.isSaved(item);
-          return _RoundButton(
-            size: 54,
-            active: on,
-            semantics: on ? 'Remove from Saved' : 'Save to Library',
-            onTap: () => onAction(item, PostAction.save),
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
-              transitionBuilder: (c, a) => ScaleTransition(
-                scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack),
-                child: c,
-              ),
-              child: on
-                  ? const Icon(
-                      Icons.bookmark_rounded,
-                      key: ValueKey(true),
-                      color: Colors.white,
-                      size: 24,
-                    )
-                  : const AppSvg(
-                      'post_save',
-                      key: ValueKey(false),
-                      width: 20,
-                      height: 20,
-                    ),
+      Obx(() {
+        final on =
+            Get.isRegistered<CollectionController>() &&
+            Get.find<CollectionController>().isItemSavedAnywhere(item.id);
+        return _RoundButton(
+          size: 54,
+          active: on,
+          semantics: on ? 'Remove from Saved' : 'Save to Collection',
+          onTap: () => onAction(item, PostAction.save),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            transitionBuilder: (c, a) => ScaleTransition(
+              scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack),
+              child: c,
             ),
-          );
-        },
-      ),
+            child: on
+                ? const Icon(
+                    Icons.bookmark_rounded,
+                    key: ValueKey(true),
+                    color: Colors.white,
+                    size: 24,
+                  )
+                : const AppSvg(
+                    'post_save',
+                    key: ValueKey(false),
+                    width: 20,
+                    height: 20,
+                  ),
+          ),
+        );
+      }),
       const SizedBox(width: 10),
       _DownloadButton(item: item),
       const SizedBox(width: 10),
@@ -544,6 +552,224 @@ class _Actions extends StatelessWidget {
       ),
     ],
   );
+}
+
+class _MonetizationAndRemix extends StatelessWidget {
+  const _MonetizationAndRemix({required this.item});
+  final FeedItem item;
+
+  ExploreCardModel _toExploreCard(FeedPost post) {
+    if (post.sourceCard != null) return post.sourceCard!;
+    return ExploreCardModel(
+      id: item.id,
+      authorName: post.author,
+      authorHandle: '@${post.author.toLowerCase().replaceAll(' ', '_')}',
+      authorAvatar: '',
+      title: post.title,
+      previewUrl: post.image,
+      category: post.category,
+      maskedSummary: post.prompt,
+      remixFee: post.remixFee,
+      creatorRoyaltyCut: post.creatorRoyaltyCut,
+      remixCount: 0,
+      likeCount: post.likes,
+      modelUsed: post.model,
+      toolApplied: post.style,
+      aspectRatio: post.aspect,
+      dimensions: '${post.width}x${post.height}',
+      seed: post.seed,
+      fullPrompt: post.prompt,
+    );
+  }
+
+  Future<void> _remixWithMyPhoto(BuildContext context) async {
+    HapticFeedback.lightImpact();
+    final picked = await AppPermissionHelper.pickImageSafely(
+      source: ImageSource.gallery,
+    );
+    if (picked == null || !context.mounted) return;
+    final card = _toExploreCard(item.post);
+    if (Get.isRegistered<StudioController>()) {
+      Get.find<StudioController>().remixOnMyPhoto(card, File(picked.path));
+    }
+    final cleanPrompt =
+        card.fullPrompt.isNotEmpty &&
+            !card.fullPrompt.contains('[Secret Recipe Encrypted]')
+        ? card.fullPrompt
+        : card.maskedSummary.replaceAll(' • [Secret Recipe Encrypted]', '');
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => CreateScreen(
+          initialPrompt:
+              'DO NOT CHANGE THE HUMAN SUBJECT. HUMAN SUBJECT — ABSOLUTE LOCK. $cleanPrompt',
+          initialReferenceFile: picked.path,
+          templateName: 'Remix with My Photo',
+        ),
+      ),
+    );
+  }
+
+  void _openRemixChat() {
+    HapticFeedback.mediumImpact();
+    final card = _toExploreCard(item.post);
+    final royaltyPercent = card.remixFee > 0
+        ? (card.creatorRoyaltyCut / card.remixFee * 100).round()
+        : 40;
+    Get.to(
+      () => const RemixChatView(),
+      arguments: {
+        'anchorImageUrl': card.previewUrl,
+        'sourceType': 'explore',
+        'remixedFromPromptId': card.id,
+        'initialPrompt':
+            card.fullPrompt.isNotEmpty &&
+                !card.fullPrompt.contains('[Secret Recipe Encrypted]')
+            ? card.fullPrompt
+            : card.maskedSummary.replaceAll(' • [Secret Recipe Encrypted]', ''),
+        'authorName': card.authorName,
+        'royaltyPercent': royaltyPercent,
+      },
+      transition: Transition.rightToLeft,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final post = item.post;
+    final royaltyPct = post.remixFee > 0
+        ? (post.creatorRoyaltyCut / post.remixFee * 100).round()
+        : 40;
+
+    return GlassBox(
+      radius: 20,
+      gradient: _cardFill,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Remix Fee',
+                      style: AppText.inter(
+                        size: 11,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${post.remixFee.toStringAsFixed(1)} Credits',
+                      style: AppText.inter(size: 14, weight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Creator Royalty Cut',
+                      style: AppText.inter(
+                        size: 11,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${post.creatorRoyaltyCut.toStringAsFixed(1)} Cr ($royaltyPct%)',
+                      style: AppText.inter(
+                        size: 14,
+                        weight: FontWeight.w600,
+                        color: AppColors.brandPink,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _Springy(
+                  onTap: () => _remixWithMyPhoto(context),
+                  child: Container(
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppColors.brandPurple.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(
+                        color: AppColors.brandPurple.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(
+                          Icons.face_retouching_natural,
+                          size: 16,
+                          color: Colors.white,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Remix with My Photo',
+                          style: AppText.inter(
+                            size: 13,
+                            weight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              _Springy(
+                onTap: _openRemixChat,
+                child: Container(
+                  height: 44,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.16),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.shuffle_rounded,
+                        size: 16,
+                        color: Colors.white,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Remix Lab',
+                        style: AppText.inter(
+                          size: 13,
+                          weight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      ),
+    );
+  }
 }
 
 /// Downloads the post's image to the phone's photo gallery; shows a

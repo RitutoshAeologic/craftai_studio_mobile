@@ -6,19 +6,16 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:get/get.dart';
 
 import '../../../data/models/explore_card_model.dart';
-import '../widgets/filter_bottom_sheet.dart';
 import '../../library/controllers/collection_controller.dart';
 import '../../library/widgets/save_to_collection_sheet.dart';
 import '../controllers/explore_controller.dart';
 
 import '../../../core/design/designer_ai_facade.dart';
 import '../../../core/design/designer_catalog.dart';
-import '../../../core/design/saved_posts.dart';
 import '../../../core/design/craft_theme.dart';
 import '../../../shared/widgets/designer/common.dart';
 import '../../../shared/widgets/designer/dropdown_menu.dart';
 import '../../../shared/widgets/designer/feed_card.dart';
-import '../../../shared/widgets/designer/top_notification.dart';
 import '../../../features/studio/presentation/views/create_screen.dart';
 import '../../../features/explore/views/template_screen.dart';
 import '../../../features/explore/views/post_details_screen.dart';
@@ -573,6 +570,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
           likes: c.likeCount,
           views: c.remixCount * 12,
           daysAgo: 1,
+          seed: c.seed,
+          remixFee: c.remixFee,
+          creatorRoyaltyCut: c.creatorRoyaltyCut,
+          sourceCard: c,
         ),
         h,
       );
@@ -662,22 +663,6 @@ class _SearchRow extends StatelessWidget {
                           ),
                   ),
                 ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 5),
-          _CircleButton(
-            semanticLabel: 'Filters',
-            onTap: () => FilterBottomSheet.show(context),
-            child: const SizedBox(
-              width: 48,
-              height: 48,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  AppSvg('filter_circle', width: 48, height: 48),
-                  AppSvg('filter', width: 24, height: 24),
-                ],
               ),
             ),
           ),
@@ -1030,19 +1015,14 @@ Future<void> handlePostAction(
       );
     case PostAction.save:
       HapticFeedback.lightImpact();
-      final saved = SavedPosts.instance.toggle(item);
-      if (Get.isRegistered<CollectionController>()) {
-        SaveToCollectionSheet.show(
-          context,
-          itemId: item.id,
-          imageUrl: item.image,
-        );
-      } else if (context.mounted) {
-        TopNotification.success(
-          context,
-          saved ? 'Saved to your Library' : 'Removed from Saved',
-        );
+      if (!Get.isRegistered<CollectionController>()) {
+        Get.put(CollectionController());
       }
+      SaveToCollectionSheet.show(
+        context,
+        itemId: item.id,
+        imageUrl: item.image,
+      );
   }
 }
 

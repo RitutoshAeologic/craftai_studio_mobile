@@ -7,11 +7,12 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
 
 import '../../../core/design/designer_catalog.dart';
-import '../../../core/design/saved_posts.dart';
 import '../../../features/explore/views/post_details_screen.dart' show PostHero;
 import '../../../core/design/craft_theme.dart';
+import '../../../features/library/controllers/collection_controller.dart';
 import 'common.dart';
 
 /// Posts the user has liked (card ids), shared by the feed and its popup.
@@ -177,8 +178,12 @@ class _Finger extends ChangeNotifier {
   }
 }
 
+bool _isItemInCollection(String itemId) =>
+    Get.isRegistered<CollectionController>() &&
+    Get.find<CollectionController>().isItemSavedAnywhere(itemId);
+
 String _actionLabel(PostAction a, FeedItem item) => switch (a) {
-  PostAction.save => SavedPosts.instance.isSaved(item) ? 'Unsave' : 'Save',
+  PostAction.save => _isItemInCollection(item.id) ? 'Saved' : 'Save',
   PostAction.like => feedLikes.value.contains(item.id) ? 'Unlike' : 'Like',
   PostAction.generate => 'Generate',
 };
@@ -665,11 +670,14 @@ class _PostMenuState extends State<_PostMenu> with TickerProviderStateMixin {
     final action = PostAction.values[i];
     final liked = feedLikes.value.contains(widget.item.id);
     final visual = switch (action) {
-      PostAction.save => _GlassCircle(
-        child: SavedPosts.instance.isSaved(widget.item)
-            ? const Icon(Icons.bookmark_rounded, color: Colors.white, size: 24)
-            : const _Icon('assets/icons/post_save.svg', 20.62),
-      ),
+      PostAction.save => Obx(() {
+        final saved = _isItemInCollection(widget.item.id);
+        return _GlassCircle(
+          child: saved
+              ? const Icon(Icons.bookmark_rounded, color: Colors.white, size: 24)
+              : const _Icon('assets/icons/post_save.svg', 20.62),
+        );
+      }),
       PostAction.like => _GlassCircle(
         child: _Icon(
           liked

@@ -8,12 +8,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/design/designer_ai_facade.dart';
-import '../../../../core/design/designer_ai_facade.dart';
-import '../../../../core/design/designer_ai_facade.dart';
-import '../../../../core/design/designer_ai_facade.dart';
-import '../../../../core/design/designer_ai_facade.dart';
-import '../../../../core/design/designer_ai_facade.dart';
-import '../../../../core/design/designer_ai_facade.dart';
 import '../../../../shared/widgets/designer/dropdown_menu.dart';
 import '../../../../core/design/craft_theme.dart';
 import '../../../../shared/widgets/designer/common.dart';
@@ -21,7 +15,6 @@ import '../../../../features/studio/presentation/views/result_screen.dart';
 import '../../../../shared/widgets/designer/polish_border.dart';
 import '../../../../shared/widgets/designer/polish_text.dart';
 import '../../../../shared/widgets/designer/top_notification.dart';
-import '../../../../core/design/designer_ai_facade.dart';
 
 enum CreateMode { image, video }
 
@@ -31,6 +24,7 @@ class CreateScreen extends StatefulWidget {
     super.key,
     this.initialPrompt,
     this.initialReferenceAsset,
+    this.initialReferenceFile,
     this.templateName,
   });
 
@@ -39,6 +33,9 @@ class CreateScreen extends StatefulWidget {
 
   /// Bundled image to attach as the reference (a Trending Ideas template).
   final String? initialReferenceAsset;
+
+  /// Local file path to attach as the reference (e.g. "Remix with My Photo").
+  final String? initialReferenceFile;
 
   /// Template being used, named in the confirmation toast.
   final String? templateName;
@@ -124,6 +121,8 @@ class _CreateScreenState extends State<CreateScreen> {
     if (widget.initialPrompt != null) _prompt.text = widget.initialPrompt!;
     if (widget.initialReferenceAsset != null) {
       _attachAsset(widget.initialReferenceAsset!);
+    } else if (widget.initialReferenceFile != null) {
+      _referencePath = widget.initialReferenceFile;
     }
     CloudKeys.instance.load();
     _prompt.addListener(_onPromptChanged);

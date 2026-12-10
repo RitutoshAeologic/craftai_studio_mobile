@@ -286,12 +286,12 @@ class ToolResultPreviewSheet extends StatelessWidget {
                         height: 48.h,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF8B5CF6), Color(0xFF6366F1)],
+                            colors: [Color(0xFF946DF0), Color(0xFFE87DB3), Color(0xFFF3B178)],
                           ),
                           borderRadius: BorderRadius.circular(AppDimens.radiusMd),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF8B5CF6).withValues(alpha: 0.35),
+                              color: const Color(0xFFE87DB3).withValues(alpha: 0.35),
                               blurRadius: 14,
                               offset: const Offset(0, 4),
                             ),

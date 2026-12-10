@@ -2,23 +2,25 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import '../../../features/tools/views/tool_screen.dart' show CheckerboardPainter;
-import '../../../shared/widgets/designer/before_after.dart';
 import 'package:flutter/services.dart';
 import 'package:gal/gal.dart';
+import 'package:get/get.dart';
 
 import '../../../core/design/designer_ai_facade.dart';
-import '../../../core/design/designer_ai_facade.dart';
-import '../../../core/design/designer_catalog.dart';
-import '../../../core/design/saved_posts.dart';
-import '../../../shared/widgets/designer/feed_card.dart';
-import '../../../features/explore/views/explore_screen.dart' show handlePostAction;
-import '../../../features/explore/views/post_details_screen.dart';
 import '../../../core/design/craft_theme.dart';
-import '../../../shared/widgets/designer/common.dart';
+import '../../../data/models/collection_model.dart';
+import '../../../data/models/job_model.dart';
 import '../../../features/studio/presentation/views/result_screen.dart';
+import '../../../features/tools/views/tool_screen.dart' show CheckerboardPainter;
+import '../../../shared/widgets/designer/before_after.dart';
+import '../../../shared/widgets/designer/common.dart';
 import '../../../shared/widgets/designer/top_notification.dart';
 import '../../../shared/widgets/designer/video_view.dart';
+import '../controllers/collection_controller.dart';
+import '../controllers/library_controller.dart';
+import '../widgets/download_paywall_sheet.dart';
+import '../widgets/publish_creation_sheet.dart';
+import 'collection_gallery_view.dart';
 
 /// The user's creations, newest first, with any running generation on top.
 class LibraryScreen extends StatefulWidget {
@@ -35,55 +37,227 @@ class _LibraryScreenState extends State<LibraryScreen> {
   /// 0: the user's creations; 1: posts saved from Home.
   int _tab = 0;
 
+  late final CollectionController _collections;
+
   @override
   void initState() {
     super.initState();
+    _collections = Get.isRegistered<CollectionController>()
+        ? Get.find<CollectionController>()
+        : Get.put(CollectionController());
     LibraryStore.instance.load();
-    SavedPosts.instance.load();
+    _collections.fetchCollections();
   }
 
-  void _openSaved(FeedItem item) {
-    // This screen's context, not the tile's: the tile goes away if the
-    // post is unsaved on its details page.
-    void act(FeedItem i, PostAction a) => handlePostAction(context, i, a);
-    openPostDetails(context, item, onAction: act, heroTag: _savedTag(item));
-  }
-
-  Widget _empty(String text) => SliverFillRemaining(
-    hasScrollBody: false,
-    child: Padding(
-      padding: EdgeInsets.only(bottom: widget.bottomInset),
-      child: Center(
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: AppText.inter(size: 16, color: AppColors.textMuted),
+  Future<void> _showCreateCollectionDialog() async {
+    final nameController = TextEditingController();
+    final descController = TextEditingController();
+    final created = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: const Color(0xFF1C1C1C),
+        title: Text('New Collection', style: AppText.inter(size: 18)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameController,
+              autofocus: true,
+              style: AppText.inter(size: 14),
+              decoration: InputDecoration(
+                hintText: 'Collection name',
+                hintStyle: AppText.inter(size: 14, color: AppColors.textMuted),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: descController,
+              style: AppText.inter(size: 14),
+              decoration: InputDecoration(
+                hintText: 'Description (optional)',
+                hintStyle: AppText.inter(size: 14, color: AppColors.textMuted),
+              ),
+            ),
+          ],
         ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Create'),
+          ),
+        ],
       ),
-    ),
-  );
+    );
+    if (created == true && nameController.text.trim().isNotEmpty) {
+      await _collections.createCollection(
+        name: nameController.text.trim(),
+        description: descController.text.trim().isEmpty
+            ? null
+            : descController.text.trim(),
+      );
+    }
+    nameController.dispose();
+    descController.dispose();
+  }
+
+  Future<void> _confirmDeleteCollection(CollectionModel col) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: const Color(0xFF1C1C1C),
+        title: Text('Delete Collection?', style: AppText.inter(size: 18)),
+        content: Text(
+          'Are you sure you want to delete "${col.name}"? Saved artwork will remain in Supabase.',
+          style: AppText.inter(size: 14, color: AppColors.textMuted),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await _collections.deleteCollection(col.id);
+    }
+  }
 
   List<Widget> _savedSlivers() {
-    final saved = SavedPosts.instance.items;
-    if (saved.isEmpty) {
-      return [_empty('Posts you save from Home\nwill appear here')];
+    if (_collections.isLoading.value && _collections.collections.isEmpty) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: widget.bottomInset),
+            child: const Center(
+              child: CircularProgressIndicator(color: AppColors.brandPink),
+            ),
+          ),
+        ),
+      ];
+    }
+    final cols = _collections.collections;
+    if (cols.isEmpty) {
+      return [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: widget.bottomInset),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'No collections yet.\nSave posts from Explore to organize them here.',
+                    textAlign: TextAlign.center,
+                    style: AppText.inter(size: 15, color: AppColors.textMuted),
+                  ),
+                  const SizedBox(height: 16),
+                  GestureDetector(
+                    onTap: _showCreateCollectionDialog,
+                    child: SizedBox(
+                      height: 44,
+                      width: 180,
+                      child: BrandPill(
+                        child: Center(
+                          child: Text(
+                            'Create Collection',
+                            style: AppText.inter(
+                              size: 14,
+                              weight: FontWeight.w600,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ];
     }
     return [
       SliverPadding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+        sliver: SliverToBoxAdapter(
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '${cols.length} Collections',
+                style: AppText.inter(size: 13, color: AppColors.textMuted),
+              ),
+              GestureDetector(
+                onTap: _showCreateCollectionDialog,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.brandPink.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: AppColors.brandPink.withValues(alpha: 0.4),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.add_rounded,
+                        size: 16,
+                        color: AppColors.brandPink,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'New Collection',
+                        style: AppText.inter(
+                          size: 12.5,
+                          weight: FontWeight.w600,
+                          color: AppColors.brandPink,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      SliverPadding(
         padding: EdgeInsets.fromLTRB(16, 0, 16, widget.bottomInset),
-        sliver: SliverGrid.builder(
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            mainAxisSpacing: 10,
-            crossAxisSpacing: 10,
-            childAspectRatio: 0.74,
-          ),
-          itemCount: saved.length,
-          itemBuilder: (context, i) => _SavedTile(
-            key: ValueKey(saved[i].id),
-            item: saved[i],
-            onTap: () => _openSaved(saved[i]),
-          ),
+        sliver: SliverList.separated(
+          itemCount: cols.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 12),
+          itemBuilder: (context, i) {
+            final col = cols[i];
+            final colItems = _collections.getCollectionItems(col.id);
+            final count = colItems.isNotEmpty ? colItems.length : col.itemCount;
+            final thumb = colItems.isNotEmpty
+                ? colItems.first['image_url']?.toString()
+                : col.coverImageUrl;
+            return _CollectionFolderCard(
+              collection: col,
+              itemCount: count,
+              thumbUrl: thumb,
+              onTap: () => Get.to(() => CollectionGalleryView(collection: col)),
+              onDelete: () => _confirmDeleteCollection(col),
+            );
+          },
         ),
       ),
     ];
@@ -102,13 +276,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
             listenable: Listenable.merge([
               LibraryStore.instance,
               GenerationService.instance,
-              SavedPosts.instance,
             ]),
-            builder: (context, _) {
+            builder: (context, _) => Obx(() {
               final items = LibraryStore.instance.items;
               final job = GenerationService.instance.current;
               final showJob =
                   job != null && (job.active || job.status == JobStatus.failed);
+              final colCount = _collections.collections.length;
               return CustomScrollView(
                 slivers: [
                   SliverPadding(
@@ -127,7 +301,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         index: _tab,
                         labels: [
                           'Creations',
-                          'Saved${SavedPosts.instance.items.isEmpty ? '' : ' · ${SavedPosts.instance.items.length}'}',
+                          'Collections${colCount == 0 ? '' : ' · $colCount'}',
                         ],
                         onChanged: (i) => setState(() => _tab = i),
                       ),
@@ -181,7 +355,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   ],
                 ],
               );
-            },
+            }),
           ),
         ),
       ],
@@ -189,7 +363,88 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 }
 
-String _savedTag(FeedItem item) => 'saved-${item.id}';
+class _CollectionFolderCard extends StatelessWidget {
+  const _CollectionFolderCard({
+    required this.collection,
+    required this.itemCount,
+    required this.thumbUrl,
+    required this.onTap,
+    required this.onDelete,
+  });
+
+  final CollectionModel collection;
+  final int itemCount;
+  final String? thumbUrl;
+  final VoidCallback onTap;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        ),
+        child: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: SizedBox(
+                width: 60,
+                height: 60,
+                child: thumbUrl != null && thumbUrl!.startsWith('http')
+                    ? FeedPostImage(thumbUrl!, fit: BoxFit.cover)
+                    : Container(
+                        color: AppColors.brandPink.withValues(alpha: 0.14),
+                        child: const Icon(
+                          Icons.folder_open_rounded,
+                          color: AppColors.brandPink,
+                          size: 26,
+                        ),
+                      ),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    collection.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.inter(size: 15, weight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '$itemCount ${itemCount == 1 ? 'item' : 'items'}',
+                    style: AppText.inter(
+                      size: 12.5,
+                      color: AppColors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: 'Delete collection',
+              onPressed: onDelete,
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                size: 20,
+                color: AppColors.textMuted,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 /// Creations | Saved: a frosted pill with the chosen side lit.
 class _Tabs extends StatelessWidget {
@@ -265,29 +520,7 @@ class _Tabs extends StatelessWidget {
   );
 }
 
-/// A post saved from Home, drawn like its feed card (image, title and
-/// author); opens the post's details.
-class _SavedTile extends StatelessWidget {
-  const _SavedTile({super.key, required this.item, required this.onTap});
-  final FeedItem item;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: '${item.post.title}, by ${item.post.author}',
-    child: GestureDetector(
-      onTap: onTap,
-      child: LayoutBuilder(
-        builder: (context, box) => PostHero(
-          item: item,
-          tag: _savedTag(item),
-          child: PostImage(item: item, height: box.maxHeight),
-        ),
-      ),
-    ),
-  );
-}
+// Removed local _SavedTile; collections use _CollectionFolderCard + CollectionGalleryView.
 
 class _JobCard extends StatelessWidget {
   const _JobCard({required this.job});
@@ -466,6 +699,29 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
     }
   }
 
+  JobModel _resolveJob(LibraryItem item) {
+    if (Get.isRegistered<LibraryController>()) {
+      final found = Get.find<LibraryController>().myCreations.firstWhereOrNull(
+        (j) => j.jobId == item.id,
+      );
+      if (found != null) return found;
+    }
+    return JobModel(
+      jobId: item.id,
+      type: item.isVideo ? 'video' : 'image',
+      status: 'completed',
+      prompt: item.prompt,
+      previewUrl: item.thumbPath,
+      masterUrl: item.imagePath,
+      creditsDeducted: 2.0,
+      toolApplied: item.model,
+      aspectRatio: item.aspect,
+      dimensions: '${item.width}x${item.height}',
+      seed: item.seed,
+      createdAt: item.createdAt,
+    );
+  }
+
   Future<void> _delete() async {
     final ok = await showDialog<bool>(
       context: context,
@@ -549,6 +805,14 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
                     ),
                   ),
                   const Spacer(),
+                  IconButton(
+                    tooltip: 'Publish to Explore',
+                    onPressed: () {
+                      final job = _resolveJob(item);
+                      PublishCreationSheet.show(context, job);
+                    },
+                    icon: const Icon(Icons.publish_rounded),
+                  ),
                   IconButton(
                     tooltip: 'Delete',
                     onPressed: _delete,
@@ -662,6 +926,28 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
                     ),
                     const SizedBox(width: 10),
                     Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          final job = _resolveJob(item);
+                          Get.bottomSheet(
+                            DownloadPaywallSheet(job: job),
+                            isScrollControlled: true,
+                          ).then((_) {
+                            if (mounted) setState(() {});
+                          });
+                        },
+                        icon: const Icon(Icons.hd_outlined, size: 18),
+                        label: const Text('4K Unlock'),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size.fromHeight(52),
+                          side: const BorderSide(color: Colors.white24),
+                          shape: const StadiumBorder(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
                       child: GestureDetector(
                         onTap: _saved ? null : _save,
                         child: SizedBox(
@@ -669,7 +955,7 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
                           child: BrandPill(
                             child: Center(
                               child: Text(
-                                _saved ? 'In gallery' : 'Save to gallery',
+                                _saved ? 'In gallery' : 'Save',
                                 style: AppText.inter(
                                   size: 15,
                                   weight: FontWeight.w600,
