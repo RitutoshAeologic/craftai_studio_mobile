@@ -729,6 +729,12 @@ class GenerationService extends ChangeNotifier {
       notifyListeners();
 
       await studio.generateVisual();
+      // Wait for async WebSocket/polling completion if still generating.
+      var waited = 0;
+      while (studio.isGenerating.value && waited < 90000) {
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+        waited += 250;
+      }
       final url = studio.lastGeneratedImageUrl.value;
       if (url != null && url.isNotEmpty) {
         final localPath = await ToolEngine.downloadToTemp(url);

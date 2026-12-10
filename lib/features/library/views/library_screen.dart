@@ -445,10 +445,13 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
   Future<void> _save() async {
     try {
       if (!await Gal.hasPermission()) await Gal.requestPermission();
+      final localPath = widget.item.imagePath.startsWith('http')
+          ? await ToolEngine.downloadToTemp(widget.item.imagePath)
+          : widget.item.imagePath;
       if (widget.item.isVideo) {
-        await Gal.putVideo(widget.item.imagePath);
+        await Gal.putVideo(localPath);
       } else {
-        await Gal.putImage(widget.item.imagePath);
+        await Gal.putImage(localPath);
       }
       if (!mounted) return;
       setState(() => _saved = true);

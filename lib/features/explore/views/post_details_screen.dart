@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gal/gal.dart';
@@ -564,9 +565,20 @@ class _DownloadButtonState extends State<_DownloadButton> {
     setState(() => _busy = true);
     try {
       if (!await Gal.hasPermission()) await Gal.requestPermission();
-      final data = await rootBundle.load(widget.item.image);
+      final Uint8List bytes;
+      if (widget.item.image.startsWith('http://') ||
+          widget.item.image.startsWith('https://')) {
+        final res = await Dio().get<List<int>>(
+          widget.item.image,
+          options: Options(responseType: ResponseType.bytes),
+        );
+        bytes = Uint8List.fromList(res.data ?? const []);
+      } else {
+        final data = await rootBundle.load(widget.item.image);
+        bytes = data.buffer.asUint8List();
+      }
       await Gal.putImageBytes(
-        data.buffer.asUint8List(),
+        bytes,
         name:
             'craftai_${widget.item.post.title.toLowerCase().replaceAll(' ', '_')}',
       );

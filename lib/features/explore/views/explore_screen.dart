@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:get/get.dart';
 
 import '../../../data/models/explore_card_model.dart';
+import '../widgets/filter_bottom_sheet.dart';
 import '../../library/controllers/collection_controller.dart';
 import '../../library/widgets/save_to_collection_sheet.dart';
 import '../controllers/explore_controller.dart';
@@ -667,7 +668,7 @@ class _SearchRow extends StatelessWidget {
           const SizedBox(width: 5),
           _CircleButton(
             semanticLabel: 'Filters',
-            onTap: () {},
+            onTap: () => FilterBottomSheet.show(context),
             child: const SizedBox(
               width: 48,
               height: 48,

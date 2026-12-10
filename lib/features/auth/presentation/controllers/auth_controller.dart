@@ -256,7 +256,6 @@ class AuthController extends GetxController {
       AppLogger.e('Sign-in failed for "$email": [${result.failure.runtimeType}] $msg', tag: 'AUTH_UI');
     } else {
       currentUser.value = result.user;
-      _clearFields();
       AppLogger.s('User authenticated: ${result.user?.email} -> Navigating to Home', tag: 'AUTH_UI');
       Get.offAllNamed(AppRoutes.home);
     }
