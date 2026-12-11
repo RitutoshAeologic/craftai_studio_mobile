@@ -570,6 +570,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
           likes: c.likeCount,
           views: c.remixCount * 12,
           daysAgo: 1,
+          downloads: c.downloadCount,
           seed: c.seed,
           remixFee: c.remixFee,
           creatorRoyaltyCut: c.creatorRoyaltyCut,
@@ -1003,10 +1004,19 @@ Future<void> handlePostAction(
 ) async {
   switch (action) {
     case PostAction.like:
-      toggleFeedLike(item.id);
       if (Get.isRegistered<ExploreController>()) {
-        Get.find<ExploreController>().toggleLike(item.id);
+        final ctrl = Get.find<ExploreController>();
+        final idx = ctrl.cards.indexWhere((c) => c.id == item.id);
+        if (idx != -1) {
+          ctrl.toggleLike(item.id);
+          final nowLiked = ctrl.cards[idx].isLiked;
+          final next = {...feedLikes.value};
+          nowLiked ? next.add(item.id) : next.remove(item.id);
+          feedLikes.value = next;
+          break;
+        }
       }
+      toggleFeedLike(item.id);
     case PostAction.generate:
       await Navigator.of(context).push(
         MaterialPageRoute(

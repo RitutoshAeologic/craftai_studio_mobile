@@ -41,6 +41,8 @@
 	<string>CraftAI Studio needs access to your microphone to let you speak prompt ideas in your language.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>CraftAI Studio requires access to your photo library to select reference photos and save generated artwork.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>CraftAI Studio requires permission to save generated images and videos to your photo library.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>CraftAI Studio uses speech recognition to convert your spoken words into high-detail AI prompts.</string>
 	<key>UIApplicationSceneManifest</key>

@@ -146,6 +146,7 @@ class FeedPost {
     required this.likes,
     required this.views,
     required this.daysAgo,
+    this.downloads = 0,
     this.width = 1376,
     this.height = 768,
     this.seed = 0,
@@ -172,6 +173,7 @@ class FeedPost {
   /// Recent views; drives "Trending now".
   final int views;
   final int daysAgo;
+  final int downloads;
   final int width, height, seed;
   final double remixFee;
   final double creatorRoyaltyCut;

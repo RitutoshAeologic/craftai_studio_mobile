@@ -60,6 +60,9 @@ class _FakeExploreRepository implements IExploreRepository {
 
   @override
   Future<bool> toggleLike(String cardId, bool isLiked) async => isLiked;
+
+  @override
+  Future<bool> trackDownload(String cardId) async => true;
 }
 
 class _FakeCategoryRepository implements ICategoryRepository {

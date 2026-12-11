@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:gal/gal.dart';
 import 'package:get/get.dart';
 
+import '../../../core/constants/app_dimens.dart';
+import '../../../core/constants/app_strings.dart';
 import '../../../core/design/designer_ai_facade.dart';
 import '../../../core/design/craft_theme.dart';
 import '../../../data/models/collection_model.dart';
@@ -55,8 +57,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final created = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF1C1C1C),
-        title: Text('New Collection', style: AppText.inter(size: 18)),
+        backgroundColor: AppColors.dialogSurface,
+        title: Text(AppStrings.newCollection, style: AppText.inter(size: 18)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -108,7 +110,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF1C1C1C),
+        backgroundColor: AppColors.dialogSurface,
         title: Text('Delete Collection?', style: AppText.inter(size: 18)),
         content: Text(
           'Are you sure you want to delete "${col.name}"? Saved artwork will remain in Supabase.',
@@ -157,7 +159,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'No collections yet.\nSave posts from Explore to organize them here.',
+                    AppStrings.noCollectionsSubtitle,
                     textAlign: TextAlign.center,
                     style: AppText.inter(size: 15, color: AppColors.textMuted),
                   ),
@@ -165,12 +167,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   GestureDetector(
                     onTap: _showCreateCollectionDialog,
                     child: SizedBox(
-                      height: 44,
+                      height: AppDimens.designerButtonHeight,
                       width: 180,
                       child: BrandPill(
                         child: Center(
                           child: Text(
-                            'Create Collection',
+                            AppStrings.createCollection,
                             style: AppText.inter(
                               size: 14,
                               weight: FontWeight.w600,
@@ -223,7 +225,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        'New Collection',
+                        AppStrings.newCollection,
                         style: AppText.inter(
                           size: 12.5,
                           weight: FontWeight.w600,
@@ -300,8 +302,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       child: _Tabs(
                         index: _tab,
                         labels: [
-                          'Creations',
-                          'Collections${colCount == 0 ? '' : ' · $colCount'}',
+                          AppStrings.libraryCreationsTab,
+                          '${AppStrings.libraryCollectionsTab}${colCount == 0 ? '' : ' · $colCount'}',
                         ],
                         onChanged: (i) => setState(() => _tab = i),
                       ),
@@ -674,12 +676,25 @@ class LibraryDetailScreen extends StatefulWidget {
 
 class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
   bool _saved = false;
+  bool _saving = false;
+  bool _deleting = false;
 
   Future<void> _save() async {
+    if (_saving || _saved) return;
+    _saving = true;
     try {
-      if (!await Gal.hasPermission()) await Gal.requestPermission();
+      final granted = await Gal.hasPermission() || await Gal.requestPermission();
+      if (!granted) {
+        if (mounted) {
+          TopNotification.error(context, AppStrings.photoPermissionRequired);
+        }
+        return;
+      }
       final localPath = widget.item.imagePath.startsWith('http')
-          ? await ToolEngine.downloadToTemp(widget.item.imagePath)
+          ? await ToolEngine.downloadToTemp(
+              widget.item.imagePath,
+              ext: widget.item.isVideo ? 'mp4' : 'png',
+            )
           : widget.item.imagePath;
       if (widget.item.isVideo) {
         await Gal.putVideo(localPath);
@@ -688,7 +703,7 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
       }
       if (!mounted) return;
       setState(() => _saved = true);
-      TopNotification.success(context, 'Saved to your gallery');
+      TopNotification.success(context, AppStrings.savedToGallerySuccess);
     } on GalException catch (e) {
       if (mounted) {
         TopNotification.error(
@@ -696,6 +711,12 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
           'Couldn’t save to the gallery: ${e.type.message}',
         );
       }
+    } catch (_) {
+      if (mounted) {
+        TopNotification.error(context, AppStrings.downloadDataError);
+      }
+    } finally {
+      _saving = false;
     }
   }
 
@@ -723,30 +744,36 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
   }
 
   Future<void> _delete() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF1C1C1C),
-        title: Text('Delete this image?', style: AppText.inter(size: 18)),
-        content: Text(
-          'It will be removed from your Library. Copies saved to the gallery stay.',
-          style: AppText.inter(size: 14, color: AppColors.textMuted),
+    if (_deleting) return;
+    _deleting = true;
+    try {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          backgroundColor: AppColors.dialogSurface,
+          title: Text('Delete this image?', style: AppText.inter(size: 18)),
+          content: Text(
+            'It will be removed from your Library. Copies saved to the gallery stay.',
+            style: AppText.inter(size: 14, color: AppColors.textMuted),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: const Text('Delete'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
-    await LibraryStore.instance.delete(widget.item);
-    if (mounted) Navigator.of(context).pop();
+      );
+      if (ok != true) return;
+      await LibraryStore.instance.delete(widget.item);
+      if (mounted) Navigator.of(context).pop();
+    } finally {
+      _deleting = false;
+    }
   }
 
   @override
@@ -806,7 +833,7 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
                   ),
                   const Spacer(),
                   IconButton(
-                    tooltip: 'Publish to Explore',
+                    tooltip: AppStrings.publishToExplore,
                     onPressed: () {
                       final job = _resolveJob(item);
                       PublishCreationSheet.show(context, job);
@@ -937,10 +964,10 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
                           });
                         },
                         icon: const Icon(Icons.hd_outlined, size: 18),
-                        label: const Text('4K Unlock'),
+                        label: const Text(AppStrings.unlock4kLabel),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.white,
-                          minimumSize: const Size.fromHeight(52),
+                          minimumSize: const Size.fromHeight(AppDimens.designerActionHeight),
                           side: const BorderSide(color: Colors.white24),
                           shape: const StadiumBorder(),
                         ),
@@ -951,7 +978,7 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
                       child: GestureDetector(
                         onTap: _saved ? null : _save,
                         child: SizedBox(
-                          height: 52,
+                          height: AppDimens.designerActionHeight,
                           child: BrandPill(
                             child: Center(
                               child: Text(

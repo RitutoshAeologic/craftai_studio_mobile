@@ -45,8 +45,41 @@ class ExploreRemoteDataSource {
         .order('created_at', ascending: false)
         .range(from, to);
 
+    final rows = (res as List)
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
+
+    final uid = _supabase.currentUser?.id;
+    if (uid != null && rows.isNotEmpty) {
+      try {
+        final ids = rows
+            .map((r) => r['id']?.toString() ?? '')
+            .where((id) => id.isNotEmpty)
+            .toList();
+        if (ids.isNotEmpty) {
+          final likedRows = await _supabase
+              .from('prompt_likes')
+              .select('prompt_id')
+              .eq('user_id', uid)
+              .inFilter('prompt_id', ids);
+          final likedIds = (likedRows as List)
+              .map((r) => r['prompt_id']?.toString() ?? '')
+              .where((id) => id.isNotEmpty)
+              .toSet();
+          for (final row in rows) {
+            final id = row['id']?.toString() ?? '';
+            if (likedIds.contains(id)) {
+              row['is_liked'] = true;
+            }
+          }
+        }
+      } catch (e) {
+        AppLogger.d('Per-user prompt_likes hydration skipped: $e', tag: 'EXPLORE_DS');
+      }
+    }
+
     return await AsyncWorker.parseList(
-      res as List,
+      rows,
       (json) => ExploreCardModel.fromJson(json),
     );
   }
@@ -94,6 +127,35 @@ class ExploreRemoteDataSource {
         }
       } catch (e) {
         AppLogger.d('Cloud like sync fallback skipped: $e', tag: 'EXPLORE_DS');
+      }
+      return false;
+    }
+  }
+
+  /// Increments download counter in Supabase via atomic RPC or safe increment fallback.
+  Future<bool> trackDownload(String cardId) async {
+    try {
+      await _supabase.rpc('increment_prompt_download', params: {
+        'prompt_id': cardId,
+      });
+      return true;
+    } catch (_) {
+      try {
+        final row = await _supabase
+            .from('explore_prompts')
+            .select('downloads_count')
+            .eq('id', cardId)
+            .maybeSingle();
+        if (row != null) {
+          final current = (row['downloads_count'] as num?)?.toInt() ?? 0;
+          await _supabase
+              .from('explore_prompts')
+              .update({'downloads_count': current + 1})
+              .eq('id', cardId);
+          return true;
+        }
+      } catch (e) {
+        AppLogger.d('Cloud download sync fallback skipped: $e', tag: 'EXPLORE_DS');
       }
       return false;
     }

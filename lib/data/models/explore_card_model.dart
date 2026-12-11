@@ -14,6 +14,7 @@ class ExploreCardModel {
   /// Alias for parity with web/sql column aliases
   int get remixesCount => remixCount;
   final int likeCount;
+  final int downloadCount;
   final bool isLiked;
   final bool isBookmarked;
 
@@ -42,6 +43,7 @@ class ExploreCardModel {
     required this.creatorRoyaltyCut,
     required this.remixCount,
     required this.likeCount,
+    this.downloadCount = 0,
     this.isLiked = false,
     this.isBookmarked = false,
     this.modelUsed = 'FLUX.1 Pro',
@@ -61,6 +63,7 @@ class ExploreCardModel {
     bool? isLiked,
     bool? isBookmarked,
     int? likeCount,
+    int? downloadCount,
     String? modelUsed,
     String? toolApplied,
     String? aspectRatio,
@@ -86,6 +89,7 @@ class ExploreCardModel {
       creatorRoyaltyCut: creatorRoyaltyCut,
       remixCount: remixCount,
       likeCount: likeCount ?? this.likeCount,
+      downloadCount: downloadCount ?? this.downloadCount,
       isLiked: isLiked ?? this.isLiked,
       isBookmarked: isBookmarked ?? this.isBookmarked,
       modelUsed: modelUsed ?? this.modelUsed,
@@ -130,6 +134,9 @@ class ExploreCardModel {
       likeCount: (json['likes_count'] as num?)?.toInt() ??
           (json['like_count'] as num?)?.toInt() ??
           0,
+      downloadCount: (json['downloads_count'] as num?)?.toInt() ??
+          (json['download_count'] as num?)?.toInt() ??
+          0,
       isLiked: json['is_liked'] as bool? ?? false,
       isBookmarked: json['is_bookmarked'] as bool? ?? false,
       modelUsed: json['model_used'] as String? ?? json['model'] as String? ?? json['model_name'] as String? ?? 'FLUX.1 Schnell',
@@ -173,6 +180,8 @@ class ExploreCardModel {
       'remix_count': remixCount,
       'likes_count': likeCount,
       'like_count': likeCount,
+      'downloads_count': downloadCount,
+      'download_count': downloadCount,
       'is_liked': isLiked,
       'is_bookmarked': isBookmarked,
       'model_used': modelUsed,

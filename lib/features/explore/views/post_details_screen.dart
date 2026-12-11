@@ -8,10 +8,13 @@ import 'package:gal/gal.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/constants/app_dimens.dart';
+import '../../../core/constants/app_strings.dart';
 import '../../../core/design/designer_catalog.dart';
 import '../../../core/design/craft_theme.dart';
 import '../../../core/utils/permission_helper.dart';
 import '../../../data/models/explore_card_model.dart';
+import '../../explore/controllers/explore_controller.dart';
 import '../../library/controllers/collection_controller.dart';
 import '../../remix/views/remix_chat_view.dart';
 import '../../studio/presentation/controllers/studio_controller.dart';
@@ -386,8 +389,18 @@ class _Stats extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<Set<String>>(
     valueListenable: feedLikes,
-    builder: (context, liked, _) {
-      final likes = item.post.likes + (liked.contains(item.id) ? 1 : 0);
+    builder: (context, liked, _) => Obx(() {
+      final remoteCard = Get.isRegistered<ExploreController>()
+          ? Get.find<ExploreController>().cards.firstWhereOrNull(
+              (c) => c.id == item.id,
+            )
+          : null;
+      final likes = remoteCard != null
+          ? remoteCard.likeCount
+          : item.post.likes + (liked.contains(item.id) ? 1 : 0);
+      final downloads = remoteCard != null
+          ? remoteCard.downloadCount
+          : item.post.downloads;
       Widget stat(IconData icon, String value, String label) => Expanded(
         child: GlassBox(
           radius: 18,
@@ -418,22 +431,18 @@ class _Stats extends StatelessWidget {
       );
       return Row(
         children: [
-          stat(Icons.favorite_rounded, compactCount(likes), 'Likes'),
+          stat(Icons.favorite_rounded, compactCount(likes), AppStrings.likesStatLabel),
           const SizedBox(width: 10),
-          stat(
-            Icons.visibility_rounded,
-            compactCount(item.post.views),
-            'Views',
-          ),
+          stat(Icons.download_rounded, compactCount(downloads), AppStrings.downloadsStatLabel),
           const SizedBox(width: 10),
           stat(
             Icons.local_fire_department_rounded,
             '#${_trendRank(item.post)}',
-            'Trending',
+            AppStrings.trendingStatLabel,
           ),
         ],
       );
-    },
+    }),
   );
 }
 
@@ -455,8 +464,15 @@ class _Actions extends StatelessWidget {
     children: [
       ValueListenableBuilder<Set<String>>(
         valueListenable: feedLikes,
-        builder: (context, liked, _) {
-          final on = liked.contains(item.id);
+        builder: (context, liked, _) => Obx(() {
+          final remoteCard = Get.isRegistered<ExploreController>()
+              ? Get.find<ExploreController>().cards.firstWhereOrNull(
+                  (c) => c.id == item.id,
+                )
+              : null;
+          final on = remoteCard != null
+              ? remoteCard.isLiked
+              : liked.contains(item.id);
           return _RoundButton(
             size: 54,
             active: on,
@@ -479,7 +495,7 @@ class _Actions extends StatelessWidget {
               ),
             ),
           );
-        },
+        }),
       ),
       const SizedBox(width: 10),
       Obx(() {
@@ -641,85 +657,123 @@ class _MonetizationAndRemix extends StatelessWidget {
         : 40;
 
     return GlassBox(
-      radius: 20,
+      radius: AppDimens.designerCardRadius,
       gradient: _cardFill,
       child: Padding(
         padding: const EdgeInsets.all(14),
         child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Remix Fee',
-                      style: AppText.inter(
-                        size: 11,
-                        color: AppColors.textMuted,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppStrings.remixFeeLabel,
+                        style: AppText.inter(
+                          size: 11,
+                          color: AppColors.textMuted,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${post.remixFee.toStringAsFixed(1)} Credits',
-                      style: AppText.inter(size: 14, weight: FontWeight.w600),
-                    ),
-                  ],
+                      const SizedBox(height: 2),
+                      Text(
+                        '${post.remixFee.toStringAsFixed(1)} ${AppStrings.credits}',
+                        style: AppText.inter(size: 14, weight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Creator Royalty Cut',
-                      style: AppText.inter(
-                        size: 11,
-                        color: AppColors.textMuted,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        AppStrings.creatorRoyaltyCutLabel,
+                        style: AppText.inter(
+                          size: 11,
+                          color: AppColors.textMuted,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${post.creatorRoyaltyCut.toStringAsFixed(1)} Cr ($royaltyPct%)',
-                      style: AppText.inter(
-                        size: 14,
-                        weight: FontWeight.w600,
-                        color: AppColors.brandPink,
+                      const SizedBox(height: 2),
+                      Text(
+                        '${post.creatorRoyaltyCut.toStringAsFixed(1)} ${AppStrings.cr} ($royaltyPct%)',
+                        style: AppText.inter(
+                          size: 14,
+                          weight: FontWeight.w600,
+                          color: AppColors.brandPink,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _Springy(
-                  onTap: () => _remixWithMyPhoto(context),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: _Springy(
+                    onTap: () => _remixWithMyPhoto(context),
+                    child: Container(
+                      height: AppDimens.designerButtonHeight,
+                      decoration: BoxDecoration(
+                        color: AppColors.brandPurple.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(
+                          AppDimens.designerPillRadius,
+                        ),
+                        border: Border.all(
+                          color: AppColors.brandPurple.withValues(alpha: 0.45),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.face_retouching_natural,
+                            size: 16,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            AppStrings.remixWithMyPhotoLabel,
+                            style: AppText.inter(
+                              size: 13,
+                              weight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                _Springy(
+                  onTap: _openRemixChat,
                   child: Container(
-                    height: 44,
+                    height: AppDimens.designerButtonHeight,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
                     decoration: BoxDecoration(
-                      color: AppColors.brandPurple.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(22),
+                      color: Colors.white.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(
+                        AppDimens.designerPillRadius,
+                      ),
                       border: Border.all(
-                        color: AppColors.brandPurple.withValues(alpha: 0.45),
+                        color: Colors.white.withValues(alpha: 0.16),
                       ),
                     ),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(
-                          Icons.face_retouching_natural,
+                          Icons.shuffle_rounded,
                           size: 16,
                           color: Colors.white,
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          'Remix with My Photo',
+                          AppStrings.remixLabLabel,
                           style: AppText.inter(
                             size: 13,
                             weight: FontWeight.w600,
@@ -729,44 +783,10 @@ class _MonetizationAndRemix extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              _Springy(
-                onTap: _openRemixChat,
-                child: Container(
-                  height: 44,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(22),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.16),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.shuffle_rounded,
-                        size: 16,
-                        color: Colors.white,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Remix Lab',
-                        style: AppText.inter(
-                          size: 13,
-                          weight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -790,7 +810,13 @@ class _DownloadButtonState extends State<_DownloadButton> {
     HapticFeedback.lightImpact();
     setState(() => _busy = true);
     try {
-      if (!await Gal.hasPermission()) await Gal.requestPermission();
+      final granted = await Gal.hasPermission() || await Gal.requestPermission();
+      if (!granted) {
+        if (mounted) {
+          TopNotification.error(context, AppStrings.photoPermissionRequired);
+        }
+        return;
+      }
       final Uint8List bytes;
       if (widget.item.image.startsWith('http://') ||
           widget.item.image.startsWith('https://')) {
@@ -803,20 +829,33 @@ class _DownloadButtonState extends State<_DownloadButton> {
         final data = await rootBundle.load(widget.item.image);
         bytes = data.buffer.asUint8List();
       }
+      if (bytes.isEmpty) {
+        if (mounted) {
+          TopNotification.error(context, AppStrings.downloadDataError);
+        }
+        return;
+      }
       await Gal.putImageBytes(
         bytes,
         name:
             'craftai_${widget.item.post.title.toLowerCase().replaceAll(' ', '_')}',
       );
+      if (Get.isRegistered<ExploreController>()) {
+        Get.find<ExploreController>().incrementDownload(widget.item.id);
+      }
       if (!mounted) return;
       setState(() => _done = true);
-      TopNotification.success(context, 'Downloaded to your gallery');
+      TopNotification.success(context, AppStrings.downloadedToGallerySuccess);
     } on GalException catch (e) {
       if (mounted) {
         TopNotification.error(
           context,
           'Couldn’t save to the gallery: ${e.type.message}',
         );
+      }
+    } catch (_) {
+      if (mounted) {
+        TopNotification.error(context, AppStrings.downloadDataError);
       }
     } finally {
       if (mounted) setState(() => _busy = false);

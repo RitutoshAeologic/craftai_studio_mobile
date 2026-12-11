@@ -491,11 +491,11 @@ abstract final class ToolEngine {
     return Uint8List.fromList(bytes);
   }
 
-  static Future<String> downloadToTemp(String url) async {
+  static Future<String> downloadToTemp(String url, {String ext = 'png'}) async {
     final bytes = await _downloadBytes(url);
     final dir = await getTemporaryDirectory();
     final f = File(
-      '${dir.path}/craftai_${DateTime.now().millisecondsSinceEpoch}.png',
+      '${dir.path}/craftai_${DateTime.now().millisecondsSinceEpoch}.$ext',
     );
     await f.writeAsBytes(bytes);
     return f.path;

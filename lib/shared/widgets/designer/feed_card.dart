@@ -10,6 +10,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
 import '../../../core/design/designer_catalog.dart';
+import '../../../features/explore/controllers/explore_controller.dart';
 import '../../../features/explore/views/post_details_screen.dart' show PostHero;
 import '../../../core/design/craft_theme.dart';
 import '../../../features/library/controllers/collection_controller.dart';
@@ -178,13 +179,23 @@ class _Finger extends ChangeNotifier {
   }
 }
 
+bool _isItemLiked(String itemId) {
+  if (Get.isRegistered<ExploreController>()) {
+    final card = Get.find<ExploreController>().cards.firstWhereOrNull(
+      (c) => c.id == itemId,
+    );
+    if (card != null) return card.isLiked;
+  }
+  return feedLikes.value.contains(itemId);
+}
+
 bool _isItemInCollection(String itemId) =>
     Get.isRegistered<CollectionController>() &&
     Get.find<CollectionController>().isItemSavedAnywhere(itemId);
 
 String _actionLabel(PostAction a, FeedItem item) => switch (a) {
   PostAction.save => _isItemInCollection(item.id) ? 'Saved' : 'Save',
-  PostAction.like => feedLikes.value.contains(item.id) ? 'Unlike' : 'Like',
+  PostAction.like => _isItemLiked(item.id) ? 'Unlike' : 'Like',
   PostAction.generate => 'Generate',
 };
 
@@ -228,8 +239,9 @@ class PostImage extends StatelessWidget {
               right: 8,
               child: ValueListenableBuilder<Set<String>>(
                 valueListenable: feedLikes,
-                builder: (context, liked, _) =>
-                    _LikedBadge(visible: liked.contains(item.id)),
+                builder: (context, liked, _) => Obx(
+                  () => _LikedBadge(visible: _isItemLiked(item.id)),
+                ),
               ),
             ),
           ],
@@ -668,7 +680,6 @@ class _PostMenuState extends State<_PostMenu> with TickerProviderStateMixin {
     final dimmed = _hovered >= 0 && _hovered < 3 && _hovered != i;
     final scale = b * (1 - e) * (1 + 0.22 * h);
     final action = PostAction.values[i];
-    final liked = feedLikes.value.contains(widget.item.id);
     final visual = switch (action) {
       PostAction.save => Obx(() {
         final saved = _isItemInCollection(widget.item.id);
@@ -678,14 +689,17 @@ class _PostMenuState extends State<_PostMenu> with TickerProviderStateMixin {
               : const _Icon('assets/icons/post_save.svg', 20.62),
         );
       }),
-      PostAction.like => _GlassCircle(
-        child: _Icon(
-          liked
-              ? 'assets/icons/post_heart_bold.svg'
-              : 'assets/icons/post_heart.svg',
-          22,
-        ),
-      ),
+      PostAction.like => Obx(() {
+        final isLiked = _isItemLiked(widget.item.id);
+        return _GlassCircle(
+          child: _Icon(
+            isLiked
+                ? 'assets/icons/post_heart_bold.svg'
+                : 'assets/icons/post_heart.svg',
+            22,
+          ),
+        );
+      }),
       PostAction.generate => const _BrandCircle(),
     };
     const hit = 52.0;

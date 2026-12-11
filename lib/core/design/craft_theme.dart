@@ -15,6 +15,7 @@ abstract final class AppColors {
   static const chipBorderPinned = Color(0xFFEAEAEA);
   static const chipIdleFill = Color(0xFF0E0E0E);
   static const chipIdleBorder = Color(0xFF1C1C1C);
+  static const dialogSurface = Color(0xFF1C1C1C);
 
   static const brandPurple = Color(0xFF946DF0);
   static const brandPink = Color(0xFFE87DB3);

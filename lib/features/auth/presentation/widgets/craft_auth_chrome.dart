@@ -38,16 +38,15 @@ class CraftAuthBrandHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 4,
           children: [
             GradientText(
               'CraftAI',
               gradient: AppGradients.wordmark,
               style: AppText.inter(size: 32, weight: FontWeight.w800),
             ),
-            const SizedBox(width: 4),
             Text(
               'Studio',
               style: AppText.inter(

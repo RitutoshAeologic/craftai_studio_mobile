@@ -51,6 +51,7 @@ CREATE TABLE IF NOT EXISTS public.explore_prompts (
     total_remixes INT DEFAULT 0,
     remixes_count INT DEFAULT 0,
     likes_count INT DEFAULT 0,
+    downloads_count INT NOT NULL DEFAULT 0,
     is_marketplace_public BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -77,6 +78,7 @@ ALTER TABLE public.explore_prompts
     ADD COLUMN IF NOT EXISTS remix_fee NUMERIC(10, 2) DEFAULT 4.00,
     ADD COLUMN IF NOT EXISTS author_royalty_cut NUMERIC(10, 2) DEFAULT 1.60,
     ADD COLUMN IF NOT EXISTS creator_royalty_cut NUMERIC(10, 2) DEFAULT 1.60,
+    ADD COLUMN IF NOT EXISTS downloads_count INT NOT NULL DEFAULT 0,
     ADD COLUMN IF NOT EXISTS metadata JSONB NOT NULL DEFAULT '{}'::jsonb;
 
 -- CRITICAL: Allow system/curated starter templates (author_id & user_id may be null for platform templates)
@@ -123,19 +125,95 @@ CREATE POLICY "Public prompts viewable by all" ON public.explore_prompts
 GRANT ALL ON public.explore_prompts TO anon, authenticated, service_role;
 
 -- Atomic like counter toggle RPC function (prevents overwriting like counts with 1/0)
+CREATE TABLE IF NOT EXISTS public.prompt_likes (
+    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+    prompt_id UUID NOT NULL REFERENCES public.explore_prompts(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (user_id, prompt_id)
+);
+CREATE INDEX IF NOT EXISTS idx_prompt_likes_prompt_id ON public.prompt_likes (prompt_id);
+ALTER TABLE public.prompt_likes ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Public can view prompt likes" ON public.prompt_likes;
+CREATE POLICY "Public can view prompt likes" ON public.prompt_likes FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Authenticated users manage own likes" ON public.prompt_likes;
+CREATE POLICY "Authenticated users manage own likes" ON public.prompt_likes
+    FOR ALL USING ((SELECT auth.uid()) = user_id) WITH CHECK ((SELECT auth.uid()) = user_id);
+GRANT SELECT ON public.prompt_likes TO anon, authenticated;
+GRANT INSERT, DELETE ON public.prompt_likes TO authenticated;
+GRANT ALL ON public.prompt_likes TO service_role;
+
 CREATE OR REPLACE FUNCTION public.toggle_prompt_like(prompt_id UUID, is_liked BOOLEAN)
 RETURNS INT AS $$
 DECLARE
+    v_uid UUID := auth.uid();
+    v_changed BOOLEAN := FALSE;
     new_count INT;
 BEGIN
-    UPDATE public.explore_prompts
-    SET likes_count = GREATEST(0, COALESCE(likes_count, 0) + (CASE WHEN is_liked THEN 1 ELSE -1 END))
-    WHERE id = prompt_id
-    RETURNING likes_count INTO new_count;
+    IF v_uid IS NOT NULL THEN
+        IF is_liked THEN
+            INSERT INTO public.prompt_likes (user_id, prompt_id)
+            VALUES (v_uid, toggle_prompt_like.prompt_id)
+            ON CONFLICT (user_id, prompt_id) DO NOTHING;
+            v_changed := FOUND;
+        ELSE
+            DELETE FROM public.prompt_likes
+            WHERE user_id = v_uid AND prompt_likes.prompt_id = toggle_prompt_like.prompt_id;
+            v_changed := FOUND;
+        END IF;
+
+        IF v_changed THEN
+            UPDATE public.explore_prompts
+            SET likes_count = GREATEST(0, COALESCE(likes_count, 0) + (CASE WHEN is_liked THEN 1 ELSE -1 END))
+            WHERE id = toggle_prompt_like.prompt_id
+            RETURNING likes_count INTO new_count;
+        ELSE
+            SELECT COALESCE(likes_count, 0) INTO new_count
+            FROM public.explore_prompts
+            WHERE id = toggle_prompt_like.prompt_id;
+        END IF;
+    ELSE
+        UPDATE public.explore_prompts
+        SET likes_count = GREATEST(0, COALESCE(likes_count, 0) + (CASE WHEN is_liked THEN 1 ELSE -1 END))
+        WHERE id = toggle_prompt_like.prompt_id
+        RETURNING likes_count INTO new_count;
+    END IF;
     RETURN COALESCE(new_count, 0);
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 GRANT EXECUTE ON FUNCTION public.toggle_prompt_like TO anon, authenticated, service_role;
+
+CREATE TABLE IF NOT EXISTS public.prompt_downloads (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+    prompt_id UUID NOT NULL REFERENCES public.explore_prompts(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_prompt_downloads_prompt_id ON public.prompt_downloads (prompt_id);
+ALTER TABLE public.prompt_downloads ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Users view own prompt downloads" ON public.prompt_downloads;
+CREATE POLICY "Users view own prompt downloads" ON public.prompt_downloads FOR SELECT USING ((SELECT auth.uid()) = user_id);
+DROP POLICY IF EXISTS "Authenticated users log own downloads" ON public.prompt_downloads;
+CREATE POLICY "Authenticated users log own downloads" ON public.prompt_downloads FOR INSERT WITH CHECK ((SELECT auth.uid()) = user_id OR user_id IS NULL);
+GRANT SELECT, INSERT ON public.prompt_downloads TO authenticated;
+GRANT ALL ON public.prompt_downloads TO service_role;
+
+CREATE OR REPLACE FUNCTION public.increment_prompt_download(prompt_id UUID)
+RETURNS INT AS $$
+DECLARE
+    v_uid UUID := auth.uid();
+    new_count INT;
+BEGIN
+    INSERT INTO public.prompt_downloads (user_id, prompt_id)
+    VALUES (v_uid, increment_prompt_download.prompt_id);
+
+    UPDATE public.explore_prompts
+    SET downloads_count = COALESCE(downloads_count, 0) + 1
+    WHERE id = increment_prompt_download.prompt_id
+    RETURNING downloads_count INTO new_count;
+    RETURN COALESCE(new_count, 0);
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
+GRANT EXECUTE ON FUNCTION public.increment_prompt_download TO anon, authenticated, service_role;
 
 -- ====================================================================
 -- 3. JOBS TABLE (Generations, Pay-to-Download, & Cloud Library Ledger)

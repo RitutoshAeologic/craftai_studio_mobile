@@ -20,5 +20,8 @@ abstract class IExploreRepository {
 
   /// Toggles like status on a card in the remote datastore.
   Future<bool> toggleLike(String cardId, bool isLiked);
+
+  /// Increments download count on a card in the remote datastore.
+  Future<bool> trackDownload(String cardId);
 }
 

@@ -4,11 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/design/designer_ai_facade.dart';
-import '../../../core/design/designer_ai_facade.dart';
-import '../../../core/design/designer_ai_facade.dart';
 import '../../../core/design/craft_theme.dart';
-import '../../../core/design/designer_ai_facade.dart';
-import '../../../core/design/designer_ai_facade.dart';
 import '../../../shared/widgets/designer/common.dart';
 import '../../../shared/widgets/designer/dropdown_menu.dart';
 import '../../../shared/widgets/designer/top_notification.dart';

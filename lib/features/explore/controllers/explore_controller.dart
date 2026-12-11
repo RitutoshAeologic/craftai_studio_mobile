@@ -527,17 +527,37 @@ class ExploreController extends GetxController {
   }
 
   /// Toggles like state and increments/decrements like counter on a card.
+  final Set<String> _likingInFlight = <String>{};
+  final Set<String> _downloadingInFlight = <String>{};
+
   void toggleLike(String id) {
+    if (_likingInFlight.contains(id)) return;
     final idx = cards.indexWhere((c) => c.id == id);
     if (idx != -1) {
+      _likingInFlight.add(id);
       final card = cards[idx];
       final newLiked = !card.isLiked;
       cards[idx] = card.copyWith(
         isLiked: newLiked,
-        likeCount: newLiked ? card.likeCount + 1 : card.likeCount - 1,
+        likeCount: (newLiked ? card.likeCount + 1 : card.likeCount - 1).clamp(0, 9999999),
       );
-      _repository.toggleLike(id, newLiked);
+      _repository.toggleLike(id, newLiked).whenComplete(() {
+        _likingInFlight.remove(id);
+      });
     }
+  }
+
+  void incrementDownload(String id) {
+    if (_downloadingInFlight.contains(id)) return;
+    _downloadingInFlight.add(id);
+    final idx = cards.indexWhere((c) => c.id == id);
+    if (idx != -1) {
+      final card = cards[idx];
+      cards[idx] = card.copyWith(downloadCount: card.downloadCount + 1);
+    }
+    _repository.trackDownload(id).whenComplete(() {
+      _downloadingInFlight.remove(id);
+    });
   }
 
   /// Copies the card's prompt into the Creation Studio and navigates to the Studio tab.

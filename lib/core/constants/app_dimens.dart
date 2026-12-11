@@ -27,6 +27,10 @@ class AppDimens {
   static double get radiusXl => 14.r;
   static double get radiusXxl => 16.r;
   static double get radiusRound => 20.r;
+  static const double designerCardRadius = 20.0;
+  static const double designerPillRadius = 22.0;
+  static const double designerButtonHeight = 44.0;
+  static const double designerActionHeight = 52.0;
 
   // Icon Sizes
   static double get iconSm => 14.sp;

@@ -121,8 +121,9 @@ class LoginView extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 26),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
                   'New to CraftAI? ',

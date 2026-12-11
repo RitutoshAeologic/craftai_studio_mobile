@@ -96,5 +96,30 @@ class AppStrings {
   static const String promptEngineGeminiDesc = "Creative & multimodal";
   static const String promptEngineClaudeDesc = "Photoreal master prompter";
   static const String promptEngineGptDesc = "Balanced diffusion syntax";
+
+  // Explore Details, Monetization & Downloads
+  static const String remixFeeLabel = "Remix Fee";
+  static const String creatorRoyaltyCutLabel = "Creator Royalty Cut";
+  static const String remixWithMyPhotoLabel = "Remix with My Photo";
+  static const String remixLabLabel = "Remix Lab";
+  static const String likesStatLabel = "Likes";
+  static const String downloadsStatLabel = "Downloads";
+  static const String trendingStatLabel = "Trending";
+  static const String photoPermissionRequired =
+      "Photo library permission is required to save to gallery.";
+  static const String downloadDataError = "Could not download image data.";
+  static const String savedToGallerySuccess = "Saved to your gallery";
+  static const String downloadedToGallerySuccess = "Downloaded to your gallery";
+  static const String saveToGalleryError = "Couldn't save to the gallery. Please try again.";
+
+  // Library & Collections
+  static const String libraryCollectionsTab = "Collections";
+  static const String libraryCreationsTab = "Creations";
+  static const String newCollection = "New Collection";
+  static const String createCollection = "Create Collection";
+  static const String noCollectionsSubtitle =
+      "No collections yet.\nSave posts from Explore to organize them here.";
+  static const String publishToExplore = "Publish to Explore";
+  static const String unlock4kLabel = "4K Unlock";
 }
 

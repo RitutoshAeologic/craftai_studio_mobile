@@ -55,5 +55,15 @@ class ExploreRepositoryImpl implements IExploreRepository {
       return false;
     }
   }
+
+  @override
+  Future<bool> trackDownload(String cardId) async {
+    try {
+      return await _remoteDataSource.trackDownload(cardId);
+    } catch (e) {
+      AppLogger.w('ExploreRepositoryImpl trackDownload error: $e', tag: 'EXPLORE_REPO');
+      return false;
+    }
+  }
 }
 
