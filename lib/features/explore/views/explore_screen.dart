@@ -415,7 +415,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 final ctrl = Get.find<ExploreController>();
                 final remote = ctrl.filteredCards;
                 if (remote.isNotEmpty || ctrl.cards.isNotEmpty) {
-                  final items = _mapRemoteCards(remote);
+                  final items = _mapRemoteCards(_sortRemoteCards(remote));
                   return MasonryFeed(items: items, onClear: _clearFilters);
                 }
               }
@@ -546,6 +546,39 @@ class _ExploreScreenState extends State<ExploreScreen> {
     setState(() => _query = query);
     if (Get.isRegistered<ExploreController>()) {
       Get.find<ExploreController>().setSearchQuery(query);
+    }
+  }
+
+  List<ExploreCardModel> _sortRemoteCards(List<ExploreCardModel> source) {
+    final list = List<ExploreCardModel>.from(source);
+    switch (_sort) {
+      case FeedSort.forYou:
+        return list;
+      case FeedSort.trending:
+        double score(ExploreCardModel c) {
+          final engagement =
+              (c.likeCount * 2.0) +
+              (c.remixCount * 4.0) +
+              (c.downloadCount * 1.5) +
+              (c.isTrending ? 50.0 : 0.0);
+          final dt = DateTime.tryParse(c.createdAt);
+          final ageHours = dt == null
+              ? 24.0
+              : DateTime.now().difference(dt).inHours.clamp(0, 720).toDouble();
+          return engagement / math.pow(ageHours + 2.0, 1.5);
+        }
+        list.sort((a, b) => score(b).compareTo(score(a)));
+        return list;
+      case FeedSort.liked:
+        list.sort((a, b) => b.likeCount.compareTo(a.likeCount));
+        return list;
+      case FeedSort.newest:
+        list.sort((a, b) {
+          final da = DateTime.tryParse(a.createdAt) ?? DateTime(2000);
+          final db = DateTime.tryParse(b.createdAt) ?? DateTime(2000);
+          return db.compareTo(da);
+        });
+        return list;
     }
   }
 

@@ -40,6 +40,14 @@ class ExploreRemoteDataSource {
     if (model != null && model.isNotEmpty && model != 'All Models') {
       query = query.eq('model_used', model);
     }
+    if (aspectRatios != null &&
+        aspectRatios.isNotEmpty &&
+        !aspectRatios.contains('All')) {
+      query = query.inFilter('aspect_ratio', aspectRatios.toList());
+    }
+    if (searchQuery != null && searchQuery.trim().isNotEmpty) {
+      query = query.ilike('title', '%${searchQuery.trim()}%');
+    }
 
     final res = await query
         .order('created_at', ascending: false)
