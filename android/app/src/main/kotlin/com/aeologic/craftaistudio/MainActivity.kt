@@ -1,4 +1,4 @@
-package com.aeologic.adhoc.craftaistudio
+package com.aeologic.craftaistudio
 
 import io.flutter.embedding.android.FlutterActivity
 
