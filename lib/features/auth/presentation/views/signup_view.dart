@@ -27,9 +27,7 @@ class SignupView extends StatelessWidget {
                   gradient: AppGradients.glass(from: 0.16, to: 0.06),
                   child: IconButton(
                     onPressed: () {
-                      ctrl.clearError();
-                      ctrl.passwordCtrl.clear();
-                      ctrl.confirmPasswordCtrl.clear();
+                      ctrl.clearFormFields();
                       Get.back();
                     },
                     icon: const Icon(
@@ -187,7 +185,7 @@ class SignupView extends StatelessWidget {
                       ),
                       GestureDetector(
                         onTap: () {
-                          ctrl.clearError();
+                          ctrl.clearFormFields();
                           Get.back();
                         },
                         child: Text(

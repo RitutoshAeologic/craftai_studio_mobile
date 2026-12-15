@@ -10,6 +10,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../core/constants/app_dimens.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/utils/permission_helper.dart';
 import '../../../core/design/designer_catalog.dart';
 import '../../../core/design/craft_theme.dart';
 import '../../../core/utils/permission_helper.dart';
@@ -810,11 +811,9 @@ class _DownloadButtonState extends State<_DownloadButton> {
     HapticFeedback.lightImpact();
     setState(() => _busy = true);
     try {
-      final granted = await Gal.hasPermission() || await Gal.requestPermission();
-      if (!granted) {
-        if (mounted) {
-          TopNotification.error(context, AppStrings.photoPermissionRequired);
-        }
+      if (!await AppPermissionHelper.ensureGallerySavePermission(
+        context: context,
+      )) {
         return;
       }
       final Uint8List bytes;

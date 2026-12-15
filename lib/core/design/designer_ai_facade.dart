@@ -453,10 +453,13 @@ abstract final class PromptPolish {
         : Get.put(StudioController());
     studio.promptController.text = raw.trim();
     studio.userTypedPrompt.value = raw.trim();
+    studio.geminiRefinedPrompt.value = '';
     await studio.enhancePrompt();
     final refined = studio.geminiRefinedPrompt.value.trim();
     if (refined.isNotEmpty) return refined;
-    return raw.trim();
+    throw const CloudException(
+      'This prompt could not be processed. Please revise your wording and try again.',
+    );
   }
 }
 

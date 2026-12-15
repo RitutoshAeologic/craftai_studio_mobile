@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../../core/utils/permission_helper.dart';
+
 import '../../../core/design/designer_ai_facade.dart';
 import '../../../core/design/craft_theme.dart';
 import '../../../shared/widgets/designer/common.dart';
@@ -122,11 +124,10 @@ class _ToolScreenState extends State<ToolScreen> {
   Future<void> _pickImage() async {
     FocusScope.of(context).unfocus();
     try {
-      // Android's system photo picker: no storage permission needed. Upscale
-      // keeps more pixels; other tools work best around 2K.
       final max = tool == AppTool.upscale ? 4096.0 : 2048.0;
-      final file = await ImagePicker().pickImage(
+      final file = await AppPermissionHelper.pickImageSafely(
         source: ImageSource.gallery,
+        context: context,
         maxWidth: max,
         maxHeight: max,
         imageQuality: 95,

@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:gal/gal.dart';
 
 import '../../../../core/constants/app_strings.dart';
+import '../../../../core/utils/permission_helper.dart';
 import '../../../../core/design/designer_ai_facade.dart';
 import '../../../../core/design/craft_theme.dart';
 import '../../../../shared/widgets/designer/common.dart';
@@ -145,11 +146,9 @@ class _JobViewState extends State<_JobView>
     if (_saving) return;
     setState(() => _saving = true);
     try {
-      final granted = await Gal.hasPermission() || await Gal.requestPermission();
-      if (!granted) {
-        if (mounted) {
-          TopNotification.error(context, AppStrings.photoPermissionRequired);
-        }
+      if (!await AppPermissionHelper.ensureGallerySavePermission(
+        context: context,
+      )) {
         return;
       }
       if (item.isVideo) {

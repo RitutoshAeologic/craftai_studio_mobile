@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../../../core/utils/permission_helper.dart';
+
 import '../../../../core/design/designer_ai_facade.dart';
 import '../../../../shared/widgets/designer/dropdown_menu.dart';
 import '../../../../core/design/craft_theme.dart';
@@ -209,9 +211,9 @@ class _CreateScreenState extends State<CreateScreen> {
 
   Future<void> _pickReference() async {
     try {
-      // Android's system photo picker: no storage permission needed.
-      final file = await ImagePicker().pickImage(
+      final file = await AppPermissionHelper.pickImageSafely(
         source: ImageSource.gallery,
+        context: context,
         maxWidth: 2048,
         maxHeight: 2048,
         imageQuality: 95,

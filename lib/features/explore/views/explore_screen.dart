@@ -590,6 +590,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
         '16:9' => 184.0,
         _ => (i.isEven ? 236.0 : 210.0),
       };
+      final created = DateTime.tryParse(c.createdAt);
+      final daysAgo = created == null
+          ? 0
+          : DateTime.now().difference(created).inDays.clamp(0, 3650);
       return FeedItem(
         c.id,
         FeedPost(
@@ -602,7 +606,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
           style: c.toolApplied,
           likes: c.likeCount,
           views: c.remixCount * 12,
-          daysAgo: 1,
+          daysAgo: daysAgo,
           downloads: c.downloadCount,
           seed: c.seed,
           remixFee: c.remixFee,

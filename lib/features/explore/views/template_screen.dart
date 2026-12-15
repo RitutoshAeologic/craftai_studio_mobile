@@ -1,7 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+
+import '../../../core/utils/permission_helper.dart';
 
 import '../../../core/design/designer_ai_facade.dart';
 import '../../../core/design/designer_catalog.dart';
@@ -91,20 +94,36 @@ class _TemplateScreenState extends State<TemplateScreen> {
       if (fake != null) {
         files = [for (final p in await fake(room)) XFile(p)];
       } else if (room == 1) {
-        final f = await picker.pickImage(
+        final f = await AppPermissionHelper.pickImageSafely(
           source: ImageSource.gallery,
+          context: context,
           maxWidth: 2048,
           maxHeight: 2048,
           imageQuality: 95,
         );
         files = [?f];
       } else {
-        files = await picker.pickMultiImage(
-          maxWidth: 2048,
-          maxHeight: 2048,
-          imageQuality: 95,
-          limit: room,
-        );
+        try {
+          files = await picker.pickMultiImage(
+            maxWidth: 2048,
+            maxHeight: 2048,
+            imageQuality: 95,
+            limit: room,
+          );
+        } on PlatformException catch (e) {
+          final code = e.code.toLowerCase();
+          if ((code.contains('photo') || code.contains('access_denied')) &&
+              mounted) {
+            AppPermissionHelper.showPermissionBlockedDialog(
+              context: context,
+              title: 'Photo Library Permission Blocked',
+              message:
+                  'Photo library access is disabled for CraftAI Studio. Please enable Photos access in Settings.',
+              icon: Icons.photo_library_outlined,
+            );
+          }
+          return;
+        }
       }
       if (files.isEmpty || !mounted) return;
       final kept = [

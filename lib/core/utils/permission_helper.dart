@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:gal/gal.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -63,6 +64,29 @@ class AppPermissionHelper {
       AppLogger.w('Camera permission check fallback: $e', tag: 'PERMISSION');
       // On some platforms or test environments, allow image_picker to handle system fallback
       return true;
+    }
+  }
+
+  /// Ensures gallery save permission (via `Gal`) and shows an "Open Settings"
+  /// dialog if access was previously denied on iOS/Android.
+  static Future<bool> ensureGallerySavePermission({
+    BuildContext? context,
+  }) async {
+    try {
+      if (await Gal.hasPermission()) return true;
+      if (await Gal.requestPermission()) return true;
+      if (context != null && !context.mounted) return false;
+      showPermissionBlockedDialog(
+        context: context,
+        title: 'Photos Permission Required',
+        message:
+            'Photos access is currently disabled for CraftAI Studio. Please enable Photos access in Settings to download images and videos.',
+        icon: Icons.photo_library_outlined,
+      );
+      return false;
+    } catch (e) {
+      AppLogger.w('Gallery save permission check fallback: $e', tag: 'PERMISSION');
+      return false;
     }
   }
 

@@ -133,6 +133,15 @@ class AuthController extends GetxController {
     loginFormKey.currentState?.reset();
   }
 
+  /// Clears all auth form fields and validation errors when switching screens.
+  void clearFormFields() {
+    clearError();
+    _clearFields();
+    resetLoginForm();
+    signupFormKey.currentState?.reset();
+    forgotFormKey.currentState?.reset();
+  }
+
   void _onAuthStateChange(AuthState state) {
     switch (state.event) {
       case AuthChangeEvent.signedIn:
@@ -411,6 +420,7 @@ class AuthController extends GetxController {
       }
 
       AppLogger.s('User signed out -> Navigating to Login', tag: 'AUTH_UI');
+      clearFormFields();
       Get.offAllNamed(AppRoutes.login);
     } catch (e, st) {
       AppLogger.e('Sign-out error: $e', tag: 'AUTH_UI', error: e, stackTrace: st);

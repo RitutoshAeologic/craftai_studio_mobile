@@ -8,6 +8,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_dimens.dart';
 import '../../../core/constants/app_strings.dart';
+import '../../../core/utils/permission_helper.dart';
 import '../../../core/design/designer_ai_facade.dart';
 import '../../../core/design/craft_theme.dart';
 import '../../../data/models/collection_model.dart';
@@ -683,11 +684,9 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
     if (_saving || _saved) return;
     _saving = true;
     try {
-      final granted = await Gal.hasPermission() || await Gal.requestPermission();
-      if (!granted) {
-        if (mounted) {
-          TopNotification.error(context, AppStrings.photoPermissionRequired);
-        }
+      if (!await AppPermissionHelper.ensureGallerySavePermission(
+        context: context,
+      )) {
         return;
       }
       final localPath = widget.item.imagePath.startsWith('http')

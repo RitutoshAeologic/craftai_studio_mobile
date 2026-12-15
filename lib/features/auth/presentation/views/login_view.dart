@@ -131,7 +131,7 @@ class LoginView extends StatelessWidget {
                 ),
                 GestureDetector(
                   onTap: () {
-                    ctrl.clearError();
+                    ctrl.clearFormFields();
                     Get.toNamed(AppRoutes.signup);
                   },
                   child: Text(
