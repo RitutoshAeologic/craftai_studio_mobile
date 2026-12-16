@@ -341,7 +341,7 @@ class ProfileRoute extends PageRoute<void> {
     final mq = MediaQuery.of(context);
     final offset = scroll.hasClients ? scroll.offset : 0.0;
     final top = ProfileScreen.avatarTop(mq.padding) - offset;
-    const size = ProfileScreen.avatarSize;
+    final size = ProfileScreen.avatarSize;
     return Rect.fromLTWH((mq.size.width - size) / 2, top, size, size);
   }
 }

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'core/design/craft_theme.dart';
 import 'core/design/design_scale.dart';
+import 'core/localization/app_translations.dart';
 import 'core/routes/app_pages.dart';
 import 'core/routes/app_routes.dart';
 import 'core/constants/app_strings.dart';
@@ -15,6 +15,7 @@ import 'features/auth/presentation/controllers/auth_controller.dart';
 import 'features/explore/controllers/explore_controller.dart';
 import 'features/library/controllers/collection_controller.dart';
 import 'features/library/controllers/library_controller.dart';
+import 'features/onboarding/controllers/onboarding_controller.dart';
 import 'features/profile/controllers/profile_controller.dart';
 import 'features/shell/controllers/shell_controller.dart';
 import 'features/studio/data/repositories/studio_repository_impl.dart';
@@ -22,7 +23,6 @@ import 'features/studio/domain/repositories/i_studio_repository.dart';
 import 'features/studio/presentation/controllers/studio_controller.dart';
 import 'features/tools/controllers/tools_controller.dart';
 import 'features/wallet/controllers/wallet_controller.dart';
-import 'shared/widgets/designer/splash_gate.dart';
 import 'shared/widgets/offline_banner.dart';
 
 void main() async {
@@ -47,6 +47,8 @@ void main() async {
   );
   final themeController = Get.put(ThemeController(), permanent: true);
   await themeController.loadSavedTheme();
+  final onboardingController = Get.put(OnboardingController(), permanent: true);
+  await onboardingController.loadSavedPreferences();
 
   // Register core repositories & controllers in dependency order so no
   // Get.find<T>() anywhere in the app can ever throw "T not found".
@@ -61,10 +63,6 @@ void main() async {
   Get.put(ProfileController(), permanent: true);
   Get.put(AuthController(), permanent: true);
 
-  // Preload the splash video right before runApp so its timeout isn't eaten
-  // by async service initialization.
-  SplashGate.preload();
-
   runApp(const CraftAIStudioApp());
 }
 
@@ -78,9 +76,13 @@ class CraftAIStudioApp extends StatelessWidget {
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (context, child) {
+        final savedLang = Get.find<OnboardingController>().language.value?.code;
         return GetMaterialApp(
           title: AppStrings.appName,
           debugShowCheckedModeBanner: false,
+          translations: AppTranslations(),
+          locale: Locale(savedLang ?? 'en'),
+          fallbackLocale: const Locale('en'),
           theme: buildAppTheme(),
           darkTheme: buildAppTheme(),
           themeMode: ThemeMode.dark,

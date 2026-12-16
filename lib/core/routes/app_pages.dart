@@ -4,7 +4,7 @@ import '../../features/auth/presentation/views/splash_view.dart';
 import '../../features/auth/presentation/views/login_view.dart';
 import '../../features/auth/presentation/views/signup_view.dart';
 import '../../features/auth/presentation/views/forgot_password_view.dart';
-import '../../features/shell/views/home_shell_view.dart';
+import '../../features/onboarding/views/onboarding_flow_view.dart';
 import '../../features/profile/views/profile_view.dart';
 import '../../features/wallet/views/wallet_view.dart';
 import '../../features/explore/views/explore_image_detail_view.dart';
@@ -45,7 +45,7 @@ class AppPages {
     ),
     GetPage(
       name: AppRoutes.home,
-      page: () => const HomeShellView(),
+      page: () => const OnboardingFlowView(),
       transition: Transition.fadeIn,
       transitionDuration: const Duration(milliseconds: 300),
       // Re-register AuthController binding for home so Get.find() works there too.

@@ -16,6 +16,10 @@ abstract final class AppColors {
   static const chipIdleFill = Color(0xFF0E0E0E);
   static const chipIdleBorder = Color(0xFF1C1C1C);
   static const dialogSurface = Color(0xFF1C1C1C);
+  static const sheetSurface = Color(0xFF161616);
+  static const shareWhatsApp = Color(0xFF25D366);
+  static const shareFacebook = Color(0xFF1877F2);
+  static const shareMoreBg = Color(0xFF2C2C2E);
 
   static const brandPurple = Color(0xFF946DF0);
   static const brandPink = Color(0xFFE87DB3);

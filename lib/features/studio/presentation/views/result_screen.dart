@@ -14,6 +14,7 @@ import '../../../../core/utils/permission_helper.dart';
 import '../../../../core/design/designer_ai_facade.dart';
 import '../../../../core/design/craft_theme.dart';
 import '../../../../shared/widgets/designer/common.dart';
+import '../../../../shared/widgets/designer/share_sheet.dart';
 import '../../../../shared/widgets/designer/top_notification.dart';
 import '../../../../shared/widgets/designer/video_view.dart';
 
@@ -236,7 +237,14 @@ class _JobViewState extends State<_JobView>
                         ),
                       ),
                     ),
-                    const SizedBox(width: 48),
+                    if (done)
+                      IconButton(
+                        tooltip: AppStrings.shareLabel,
+                        onPressed: () => showShareSheet(context, item),
+                        icon: const Icon(Icons.share_rounded, size: 20),
+                      )
+                    else
+                      const SizedBox(width: 48),
                   ],
                 ),
                 const SizedBox(height: 16),

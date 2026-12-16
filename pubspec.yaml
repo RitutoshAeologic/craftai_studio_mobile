@@ -42,6 +42,10 @@ flutter:
   assets:
     - assets/icon/
     - assets/images/
+    - assets/images/basic/
+    - assets/images/mode/
+    - assets/images/onboarding/
+    - assets/images/religion/
     - assets/icons/
     - assets/google_fonts/
     - assets/videos/

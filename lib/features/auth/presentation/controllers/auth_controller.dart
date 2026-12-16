@@ -13,6 +13,7 @@ import '../../../../core/services/supabase_service.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../../../library/controllers/library_controller.dart';
 import '../../../library/controllers/collection_controller.dart';
+import '../../../onboarding/controllers/onboarding_controller.dart';
 import '../../../shell/controllers/shell_controller.dart';
 import '../../../studio/presentation/controllers/studio_controller.dart';
 
@@ -265,6 +266,9 @@ class AuthController extends GetxController {
       AppLogger.e('Sign-in failed for "$email": [${result.failure.runtimeType}] $msg', tag: 'AUTH_UI');
     } else {
       currentUser.value = result.user;
+      if (Get.isRegistered<OnboardingController>()) {
+        Get.find<OnboardingController>().resetModeForSignIn();
+      }
       AppLogger.s('User authenticated: ${result.user?.email} -> Navigating to Home', tag: 'AUTH_UI');
       Get.offAllNamed(AppRoutes.home);
     }
@@ -326,6 +330,9 @@ class AuthController extends GetxController {
     } else {
       currentUser.value = result.user;
       _clearFields();
+      if (Get.isRegistered<OnboardingController>()) {
+        Get.find<OnboardingController>().resetModeForSignIn();
+      }
       AppLogger.s('User registered & signed in: ${result.user?.email} -> Navigating to Home', tag: 'AUTH_UI');
       Get.offAllNamed(AppRoutes.home);
     }
@@ -417,6 +424,9 @@ class AuthController extends GetxController {
       }
       if (Get.isRegistered<StudioController>()) {
         Get.find<StudioController>().clearSession();
+      }
+      if (Get.isRegistered<OnboardingController>()) {
+        Get.find<OnboardingController>().resetModeForSignIn();
       }
 
       AppLogger.s('User signed out -> Navigating to Login', tag: 'AUTH_UI');

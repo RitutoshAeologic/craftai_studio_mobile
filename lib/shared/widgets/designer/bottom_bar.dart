@@ -4,8 +4,10 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 
 import '../../../core/design/craft_theme.dart';
+import '../../../core/constants/app_strings.dart';
 import '../../../core/design/designer_catalog.dart';
 import 'common.dart';
 
@@ -522,6 +524,193 @@ class _HighlightOverlays extends StatelessWidget {
     return const DecoratedBox(
       decoration: BoxDecoration(gradient: _radial),
       child: DecoratedBox(decoration: BoxDecoration(gradient: _shade)),
+    );
+  }
+}
+
+/// Basic Mode tabs.
+enum BasicTab { home, library }
+
+/// Basic Mode floating navigation pill (Home + Library, no Create button).
+class BasicNavPill extends StatefulWidget {
+  const BasicNavPill({super.key, required this.tab, required this.onChanged});
+
+  final BasicTab tab;
+  final ValueChanged<BasicTab> onChanged;
+
+  static const _pad = 5.0;
+  static const _selW = 106.0;
+  static const _idleW = 52.0;
+  static const _h = 50.0;
+  static const height = _h + _pad * 2;
+  static const width = _selW + _idleW + _pad * 2;
+
+  static const _tabs = [
+    (BasicTab.home, AppStrings.basicHomeTab, 'nav_home_alt', 'nav_home'),
+    (BasicTab.library, AppStrings.basicLibraryTab, 'nav_library_alt', 'nav_library'),
+  ];
+
+  @override
+  State<BasicNavPill> createState() => _BasicNavPillState();
+}
+
+class _BasicNavPillState extends State<BasicNavPill>
+    with TickerProviderStateMixin {
+  static const _selW = BasicNavPill._selW;
+  static const _idleW = BasicNavPill._idleW;
+  static const _h = BasicNavPill._h;
+  static const _icon = 20.0;
+
+  static final _lead = _NavPillState._lead;
+  static final _trail = _NavPillState._trail;
+
+  late final _left = AnimationController.unbounded(vsync: this, value: _target);
+  late final _right = AnimationController.unbounded(
+    vsync: this,
+    value: _target,
+  );
+
+  double get _target => widget.tab.index.toDouble();
+
+  @override
+  void didUpdateWidget(BasicNavPill old) {
+    super.didUpdateWidget(old);
+    if (old.tab == widget.tab) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _left.value = _target;
+      _right.value = _target;
+      return;
+    }
+    final toRight = widget.tab.index > old.tab.index;
+    _spring(_left, toRight ? _trail : _lead);
+    _spring(_right, toRight ? _lead : _trail);
+  }
+
+  void _spring(AnimationController c, SpringDescription d) {
+    final target = _target;
+    c.animateWith(SpringSimulation(d, c.value, target, c.velocity)).then((_) {
+      if (mounted) c.value = target;
+    });
+  }
+
+  @override
+  void dispose() {
+    _left.dispose();
+    _right.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GlassBox(
+      width: BasicNavPill.width,
+      height: BasicNavPill.height,
+      radius: BasicNavPill.height / 2,
+      gradient: NavPill._background,
+      child: Padding(
+        padding: const EdgeInsets.all(BasicNavPill._pad),
+        child: AnimatedBuilder(
+          animation: Listenable.merge([_left, _right]),
+          builder: (context, _) {
+            var left = _left.value * _idleW;
+            var right = _right.value * _idleW + _selW;
+            left = left.clamp(-5.0, _idleW + 5);
+            right = right.clamp(_selW - 5, _selW + _idleW + 5);
+            final width = math.max(right - left, _selW - 10);
+            final stretch = (width - _selW).clamp(0.0, _idleW);
+            final height = _h - stretch * 0.07;
+            final c = (_left.value + _right.value) / 2;
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  left: left,
+                  top: (_h - height) / 2,
+                  width: width,
+                  height: height,
+                  child: const ClipRRect(
+                    borderRadius: BorderRadius.all(Radius.circular(25)),
+                    child: ColoredBox(
+                      color: Color(0x339E9E9E),
+                      child: _HighlightOverlays(),
+                    ),
+                  ),
+                ),
+                for (final (i, t) in BasicNavPill._tabs.indexed)
+                  _tab(i, t.$2, t.$3, t.$4, c),
+                for (final (i, t) in BasicNavPill._tabs.indexed)
+                  Positioned(
+                    left: i == 0 ? 0 : (widget.tab.index == 0 ? _selW : _idleW),
+                    top: 0,
+                    bottom: 0,
+                    width: i == widget.tab.index ? _selW : _idleW,
+                    child: _TapTarget(
+                      label: t.$2,
+                      selected: widget.tab == t.$1,
+                      onTap: () {
+                        if (t.$1 == widget.tab) return;
+                        HapticFeedback.selectionClick();
+                        widget.onChanged(t.$1);
+                      },
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  double _tabLeft(int i, double c) {
+    final t = c.clamp(0.0, 1.0);
+    final center = i == 0
+        ? lerpDouble(_selW / 2, _idleW / 2, t)!
+        : lerpDouble(_selW + _idleW / 2, _idleW + _selW / 2, t)!;
+    return center - _selW / 2;
+  }
+
+  Widget _tab(
+    int i,
+    String label,
+    String activeIcon,
+    String idleIcon,
+    double c,
+  ) {
+    final sel = (1 - (c - i).abs()).clamp(0.0, 1.0);
+    final left = _tabLeft(i, c);
+    return Positioned(
+      left: left,
+      top: 0,
+      bottom: 0,
+      width: _selW,
+      child: IgnorePointer(
+        child: Center(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppSvg(
+                sel > 0.5 ? activeIcon : idleIcon,
+                width: _icon,
+                height: _icon,
+              ),
+              if (sel > 0.2) ...[
+                const SizedBox(width: 7),
+                Opacity(
+                  opacity: sel,
+                  child: Text(
+                    label.tr,
+                    style: AppText.inter(
+                      size: 13,
+                      weight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

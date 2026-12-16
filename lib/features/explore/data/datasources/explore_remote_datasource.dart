@@ -18,6 +18,9 @@ class ExploreRemoteDataSource {
   })  : _supabase = supabase ?? SupabaseService.instance,
         _apiClient = apiClient ?? ApiClient.instance;
 
+  static const String _exploreSelectColumns =
+      'id,author_name,author_handle,author_avatar,title,preview_url,preview_image_url,image_url,category,masked_summary,masked_prompt_summary,base_remix_fee,remix_fee,author_royalty_cut,creator_royalty_cut,total_remixes,remixes_count,likes_count,downloads_count,trending_score,model_used,model,tool_applied,aspect_ratio,dimensions,seed,prompt,negative_prompt,tags,is_trending,created_at';
+
   /// Fetches a paginated slice of community creations from Supabase `explore_prompts`
   /// with server-side filtering and background isolate deserialization.
   Future<List<ExploreCardModel>> fetchExploreCards({
@@ -31,7 +34,7 @@ class ExploreRemoteDataSource {
     final from = page * pageSize;
     final to = from + pageSize - 1;
 
-    var query = _supabase.from('explore_prompts').select('*');
+    var query = _supabase.from('explore_prompts').select(_exploreSelectColumns);
 
     // Server-side filter matching (case-insensitive)
     if (category != null && category.isNotEmpty && category.toLowerCase() != 'all') {

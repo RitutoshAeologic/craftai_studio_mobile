@@ -25,6 +25,14 @@ class AppSvg extends StatelessWidget {
       SvgPicture.asset('assets/icons/$name.svg', width: width, height: height);
 }
 
+/// The avatar emoji decoded at an appropriate dp slot size.
+ImageProvider avatarEmoji(double width) => ResizeImage(
+  const AssetImage('assets/images/avatar_emoji.png'),
+  width: (width * 4).ceil(),
+  policy: ResizeImagePolicy.fit,
+  height: (width * 8).ceil(),
+);
+
 /// Renders either a network image (via [CachedNetworkImage]) or a bundled asset.
 class FeedPostImage extends StatelessWidget {
   const FeedPostImage(this.src, {super.key, this.fit = BoxFit.cover});

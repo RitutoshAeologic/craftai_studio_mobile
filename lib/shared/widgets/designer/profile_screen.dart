@@ -2,30 +2,31 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../../core/constants/app_dimens.dart';
+import '../../../core/constants/app_strings.dart';
 import '../../../core/design/craft_theme.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../features/auth/presentation/controllers/auth_controller.dart';
+import '../../../features/onboarding/controllers/onboarding_controller.dart';
 import '../../../features/wallet/controllers/wallet_controller.dart';
 import 'common.dart';
-import 'top_notification.dart';
 import 'profile_route.dart';
+import 'top_notification.dart';
 
-/// Profile page (Figma "Profile", node 130:1426): avatar, name, email and
-/// plan; the credits & billing card; the settings list; and Sign Out.
-///
-/// Opened from the avatar in [AppHeader] through [ProfileRoute], which flies
-/// the avatar here; the rest rises in, bottom first.
+/// Non-scrolling responsive Profile page scaled with `flutter_screenutil`
+/// so all sections fit cleanly on every mobile viewport without scrolling.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
     super.key,
     this.avatarKey,
     this.pillKey,
     this.scroll,
-    this.name = 'Tony Stark',
-    this.email = 'tonystark21@gmail.com',
-    this.plan = 'Basic Plan',
+    this.name = 'Creator',
+    this.email = '',
+    this.plan = AppStrings.profileBasicPlan,
     this.credits = 240,
   });
 
@@ -34,11 +35,10 @@ class ProfileScreen extends StatelessWidget {
   final String plan;
   final int credits;
 
-  /// Set by [ProfileRoute], to measure the big avatar and the scroll.
+  /// Set by [ProfileRoute] to measure the big avatar.
   final GlobalKey? avatarKey;
 
-  /// Set when the header's credits pill morphs into this page's pill: it
-  /// then stays hidden until the morph lands on it (otherwise it fades in).
+  /// Set when the header's credits pill morphs into this page's pill.
   final GlobalKey? pillKey;
   final ScrollController? scroll;
 
@@ -57,8 +57,8 @@ class ProfileScreen extends StatelessWidget {
 
   String get _resolvedEmail {
     if (Get.isRegistered<AuthController>()) {
-      final email = Get.find<AuthController>().currentUser.value?.email;
-      if (email != null && email.isNotEmpty) return email;
+      final userEmail = Get.find<AuthController>().currentUser.value?.email;
+      if (userEmail != null && userEmail.isNotEmpty) return userEmail;
     }
     return email;
   }
@@ -74,40 +74,36 @@ class ProfileScreen extends StatelessWidget {
     return credits;
   }
 
-  static const avatarSize = 167.0;
-  static const pillWidth = 93.0;
+  static double get avatarSize => AppDimens.profileAvatarLarge.r;
+  static double get pillWidth => AppDimens.profilePillWidth.w;
 
-  /// The big avatar's top: back button 10px above the header row, the
-  /// 59px top bar (the credits pill sits 10px lower), then 25px.
   static double avatarTop(EdgeInsets padding) =>
-      math.max(0, padding.top + 8 - 10) + 59 + 25;
+      math.max(0.0, padding.top + 6.h) +
+      AppDimens.profileBackButtonSize.r +
+      10.h;
 
-  /// The settings rows, top to bottom.
-  static const items = [
-    'Profile',
-    'General',
-    'Terms of Service',
-    'Privacy Policy',
-    'Refund',
+  static const List<String> items = [
+    AppStrings.profileMenuProfile,
+    AppStrings.profileMenuGeneral,
+    AppStrings.profileMenuTerms,
+    AppStrings.profileMenuPrivacy,
+    AppStrings.profileMenuRefund,
   ];
 
-  // Accounts and billing are not built yet: say so instead of doing nothing.
-  void _soon(BuildContext context, String what) =>
-      TopNotification.info(context, '$what is coming soon');
+  void _soon(BuildContext context, String what) => TopNotification.info(
+    context,
+    '${what.tr}${AppStrings.profileComingSoonSuffix.tr}',
+  );
 
   @override
   Widget build(BuildContext context) {
     final padding = MediaQuery.paddingOf(context);
-    // Same place as every screen's header (design: header row at y 49).
-    final headerTop = padding.top + 8;
-    // Drives every entrance (and, backwards, every exit) on this page.
+    final headerTop = padding.top + 8.h;
     final anim = ModalRoute.of(context)?.animation ?? kAlwaysCompleteAnimation;
     Widget reveal(int order, Widget child) =>
         ProfileReveal(animation: anim, order: order, child: child);
+
     return Scaffold(
-      // Transparent while it animates: the black and the glow cover the
-      // page below early on, so the avatar flies over a clean backdrop and
-      // the two pages never show jumbled together.
       backgroundColor: Colors.transparent,
       body: Stack(
         children: [
@@ -123,45 +119,34 @@ class ProfileScreen extends StatelessWidget {
                   const Positioned.fill(
                     child: ColoredBox(color: AppColors.background),
                   ),
-                  GlowBackground(dy: headerTop - 49),
+                  GlowBackground(dy: headerTop - 49.h),
                 ],
               ),
             ),
           ),
-          Positioned.fill(
-            child: LayoutBuilder(
-              builder: (context, constraints) => SingleChildScrollView(
-                controller: scroll,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: IntrinsicHeight(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // Back button top at y 39, 10px above the header row.
-                        SizedBox(height: math.max(0, headerTop - 10)),
-                        // Order: bottom first, rising up the page.
-                        _topBar(context, anim),
-                        const SizedBox(height: 25),
-                        Center(child: _bigAvatar(anim)),
-                        const SizedBox(height: 14),
-                        reveal(5, _name()),
-                        const SizedBox(height: 4.3),
-                        reveal(4, _email()),
-                        const SizedBox(height: 7.2),
-                        reveal(3, _plan()),
-                        const SizedBox(height: 28),
-                        reveal(2, _billingCard(context)),
-                        const SizedBox(height: 8),
-                        reveal(1, _menuCard(context)),
-                        const Spacer(),
-                        const SizedBox(height: 28),
-                        reveal(0, _signOut(context)),
-                        SizedBox(height: 32 + padding.bottom),
-                      ],
-                    ),
-                  ),
-                ),
+          SafeArea(
+            child: Padding(
+              padding: EdgeInsets.only(top: 6.h, bottom: 12.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _topBar(context, anim),
+                  SizedBox(height: 10.h),
+                  Center(child: _bigAvatar(anim)),
+                  SizedBox(height: 10.h),
+                  reveal(5, _name()),
+                  SizedBox(height: 3.h),
+                  reveal(4, _email()),
+                  SizedBox(height: 6.h),
+                  reveal(3, _plan()),
+                  SizedBox(height: 14.h),
+                  reveal(2, _billingCard(context)),
+                  SizedBox(height: 8.h),
+                  reveal(1, _menuCard(context)),
+                  const Spacer(),
+                  SizedBox(height: 10.h),
+                  reveal(0, _signOut(context)),
+                ],
               ),
             ),
           ),
@@ -170,72 +155,64 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  /// Back button (57px frosted circle) and the credits pill.
-  Widget _topBar(BuildContext context, Animation<double> anim) => Padding(
-    padding: const EdgeInsets.only(left: 23, right: 24),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Fades in and out where it stands (no rise).
-        ProfileReveal(
-          animation: anim,
-          order: 6,
-          rise: 0,
-          child: Semantics(
-            button: true,
-            label: 'Back',
-            child: GestureDetector(
-              onTap: () => Navigator.of(context).maybePop(),
-              child: SizedBox(
-                width: 57,
-                height: 57,
-                child: Stack(
-                  children: [
-                    // The SVG's background blur (a foreignObject) is not drawn
-                    // by flutter_svg, so it is applied here.
-                    ClipOval(
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
-                        child: const AppSvg(
-                          'back_circle',
-                          width: 57,
-                          height: 57,
+  Widget _topBar(BuildContext context, Animation<double> anim) {
+    final backSize = AppDimens.profileBackButtonSize.r;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 20.w),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          ProfileReveal(
+            animation: anim,
+            order: 6,
+            rise: 0,
+            child: Semantics(
+              button: true,
+              label: AppStrings.backLabel,
+              child: GestureDetector(
+                onTap: () => Navigator.of(context).maybePop(),
+                child: SizedBox(
+                  width: backSize,
+                  height: backSize,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      ClipOval(
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
+                          child: AppSvg(
+                            'back_circle',
+                            width: backSize,
+                            height: backSize,
+                          ),
                         ),
                       ),
-                    ),
-                    const Positioned(
-                      left: 19,
-                      top: 21,
-                      child: AppSvg(
+                      AppSvg(
                         'back_arrow',
-                        width: 18.5558,
-                        height: 15.1823,
+                        width: 17.w,
+                        height: 14.h,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        const Spacer(),
-        Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: Semantics(
+          const Spacer(),
+          Semantics(
             label: '$_resolvedCredits credits',
             child: _pill(anim),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
+  }
 
-  /// The compact credits pill: sparkle 12px in, count at 45.
   Widget _pill(Animation<double> anim) {
     final pill = SizedBox(
       key: pillKey,
       width: pillWidth,
-      height: 49,
+      height: AppDimens.profilePillHeight.h,
       child: CreditsPill(credits: _resolvedCredits, compact: 1),
     );
     if (pillKey == null) {
@@ -251,8 +228,6 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
-  /// The big avatar: hidden while [ProfileRoute] flies its copy here (or
-  /// home), so the hand-over happens in place, in one frame.
   Widget _bigAvatar(Animation<double> anim) => AnimatedBuilder(
     animation: anim,
     builder: (context, child) => Opacity(
@@ -263,39 +238,52 @@ class ProfileScreen extends StatelessWidget {
       key: avatarKey,
       width: avatarSize,
       height: avatarSize,
-      child: const ProfileAvatar.big(),
+      child: const FittedBox(child: ProfileAvatar.big()),
     ),
   );
 
-  Widget _name() => Text(
-    _resolvedName,
-    textAlign: TextAlign.center,
-    // Figma uses Hellix Bold; Inter ExtraBold is the bundled match.
-    style: AppText.inter(size: 26, weight: FontWeight.w800, height: 1.105),
+  Widget _name() => Padding(
+    padding: EdgeInsets.symmetric(horizontal: 20.w),
+    child: Text(
+      _resolvedName,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      style: AppText.inter(
+        size: 22.sp,
+        weight: FontWeight.w800,
+        height: 1.12,
+      ),
+    ),
   );
 
-  Widget _email() => Text(
-    _resolvedEmail,
-    textAlign: TextAlign.center,
-    style: AppText.inter(
-      size: 16,
-      color: AppColors.textHint,
-      letterSpacing: AppText.track(16),
-      height: 19.8 / 16,
+  Widget _email() => Padding(
+    padding: EdgeInsets.symmetric(horizontal: 20.w),
+    child: Text(
+      _resolvedEmail,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      style: AppText.inter(
+        size: 13.5.sp,
+        color: AppColors.textHint,
+        letterSpacing: AppText.track(13.5),
+        height: 1.25,
+      ),
     ),
   );
 
   Widget _plan() => Center(
     child: SizedBox(
-      width: 113,
-      height: 29,
+      width: 108.w,
+      height: 26.h,
       child: BrandPill(
-        radius: 77.119,
+        radius: 77.r,
         child: Center(
           child: Text(
-            plan,
+            plan.tr,
             style: AppText.inter(
-              size: 14,
+              size: 12.5.sp,
               weight: FontWeight.w600,
               color: Colors.black,
             ),
@@ -305,39 +293,43 @@ class ProfileScreen extends StatelessWidget {
     ),
   );
 
-  /// "Craft AI Credits & Billing" with the Recharge pill.
   Widget _billingCard(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16),
+    padding: EdgeInsets.symmetric(horizontal: 16.w),
     child: Container(
-      height: 66,
-      padding: const EdgeInsets.only(left: 28, right: 10),
+      height: AppDimens.profileBillingHeight.h,
+      padding: EdgeInsets.only(left: 20.w, right: 10.w),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(32),
+        borderRadius: BorderRadius.circular(AppDimens.profileCardRadius.r),
       ),
       child: Row(
         children: [
           Expanded(
             child: Text(
-              'Craft AI Credits & Billing',
+              AppStrings.profileCreditsBilling.tr,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: AppText.inter(size: 16),
+              style: AppText.inter(size: 14.5.sp),
             ),
           ),
+          SizedBox(width: 8.w),
           _Tappable(
-            label: 'Recharge',
-            radius: 32,
+            label: AppStrings.profileRecharge,
+            radius: AppDimens.profileCardRadius.r,
             onTap: () => Get.toNamed(AppRoutes.wallet),
             child: Container(
-              width: 137,
-              height: 37,
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 7.h),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(32),
+                color: AppColors.dialogSurface,
+                borderRadius: BorderRadius.circular(
+                  AppDimens.profileCardRadius.r,
+                ),
               ),
-              child: Text('Recharge', style: AppText.inter(size: 16)),
+              child: Text(
+                AppStrings.profileRecharge.tr,
+                style: AppText.inter(size: 13.5.sp, weight: FontWeight.w600),
+              ),
             ),
           ),
         ],
@@ -345,65 +337,98 @@ class ProfileScreen extends StatelessWidget {
     ),
   );
 
-  /// The settings list: 5 rows, 1px #333 dividers between them.
-  Widget _menuCard(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16),
-    child: Container(
-      padding: const EdgeInsets.only(top: 15, bottom: 16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(32),
-      ),
-      child: Column(
-        children: [
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0)
+  Widget _menuCard(BuildContext context) {
+    final onboarding = Get.isRegistered<OnboardingController>()
+        ? Get.find<OnboardingController>()
+        : null;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: Container(
+        padding: EdgeInsets.symmetric(vertical: 6.h),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppDimens.profileCardRadius.r),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (onboarding != null) ...[
+              Obx(() {
+                final isBasic = onboarding.mode.value == AppMode.basic;
+                final label = isBasic
+                    ? AppStrings.profileSwitchToProMode.tr
+                    : AppStrings.profileSwitchToBasicMode.tr;
+                return _MenuRow(
+                  label: label,
+                  onTap: () async {
+                    await onboarding.toggleMode();
+                    if (context.mounted) {
+                      Navigator.of(context).maybePop();
+                    }
+                  },
+                );
+              }),
               Padding(
-                padding: const EdgeInsets.only(left: 26, right: 31),
+                padding: EdgeInsets.symmetric(horizontal: 22.w),
                 child: AppSvg(
-                  i == 1 ? 'divider_first' : 'divider',
-                  width: 351,
+                  'divider_first',
+                  width: 340.w,
                   height: 1,
                 ),
               ),
-            _MenuRow(label: items[i], onTap: () => _soon(context, items[i])),
+            ],
+            for (var i = 0; i < items.length; i++) ...[
+              if (i > 0)
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 22.w),
+                  child: AppSvg(
+                    i == 1 && onboarding == null ? 'divider_first' : 'divider',
+                    width: 340.w,
+                    height: 1,
+                  ),
+                ),
+              _MenuRow(
+                label: items[i].tr,
+                onTap: () => _soon(context, items[i]),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _signOut(BuildContext context) {
     final auth = Get.isRegistered<AuthController>()
         ? Get.find<AuthController>()
         : null;
     Widget buildButton(bool signingOut) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 26),
+      padding: EdgeInsets.symmetric(horizontal: 20.w),
       child: _Tappable(
-        label: 'Sign Out',
-        radius: 100,
+        label: AppStrings.signOutLabel,
+        radius: 100.r,
         onTap: signingOut ? () {} : () => auth?.signOut(),
         child: SizedBox(
-          height: 66,
+          height: AppDimens.profileSignOutHeight.h,
           child: BrandPill(
             child: Center(
               child: signingOut
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
+                  ? SizedBox(
+                      width: 20.r,
+                      height: 20.r,
+                      child: const CircularProgressIndicator(
                         strokeWidth: 2.2,
                         color: Colors.black,
                       ),
                     )
                   : Text(
-                      'Sign Out',
+                      AppStrings.signOutLabel.tr,
                       style: AppText.inter(
-                        size: 16,
+                        size: 15.sp,
                         weight: FontWeight.w600,
                         color: Colors.black,
-                        letterSpacing: AppText.track(16),
-                        height: 19.8 / 16,
+                        letterSpacing: AppText.track(15),
+                        height: 1.2,
                       ),
                     ),
             ),
@@ -417,10 +442,6 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
-/// The orange circle with the emoji: 45px in the header ([ProfileAvatar.new])
-/// and 167px on the profile page ([ProfileAvatar.big], emoji 84 × 111 at
-/// 43, 28). Both have the same proportions, so the flying copy is the big
-/// one scaled.
 class ProfileAvatar extends StatelessWidget {
   const ProfileAvatar({super.key}) : big = false;
   const ProfileAvatar.big({super.key}) : big = true;
@@ -469,7 +490,6 @@ class ProfileAvatar extends StatelessWidget {
         );
 }
 
-/// A settings row: label on the left, chevron on the right.
 class _MenuRow extends StatelessWidget {
   const _MenuRow({required this.label, required this.onTap});
 
@@ -482,10 +502,9 @@ class _MenuRow extends StatelessWidget {
     radius: 0,
     onTap: onTap,
     child: SizedBox(
-      height: 60,
+      height: AppDimens.profileRowHeight.h,
       child: Padding(
-        // Text at x 42, chevron ending 35px inside the card's right edge.
-        padding: const EdgeInsets.only(left: 26, right: 35),
+        padding: EdgeInsets.only(left: 22.w, right: 26.w),
         child: Row(
           children: [
             Expanded(
@@ -493,10 +512,10 @@ class _MenuRow extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppText.inter(size: 16),
+                style: AppText.inter(size: 14.5.sp),
               ),
             ),
-            const AppSvg('chevron_right', width: 6.95, height: 12.2),
+            AppSvg('chevron_right', width: 6.95.w, height: 12.2.h),
           ],
         ),
       ),
@@ -504,7 +523,6 @@ class _MenuRow extends StatelessWidget {
   );
 }
 
-/// Ink ripple over [child], clipped to [radius], announced as a button.
 class _Tappable extends StatelessWidget {
   const _Tappable({
     required this.label,

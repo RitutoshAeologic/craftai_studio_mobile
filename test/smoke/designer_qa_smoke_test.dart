@@ -1,6 +1,7 @@
 import 'package:craftai_studio_mobile/core/constants/app_strings.dart';
 import 'package:craftai_studio_mobile/core/design/craft_theme.dart';
 import 'package:craftai_studio_mobile/core/design/designer_catalog.dart';
+import 'package:craftai_studio_mobile/core/localization/app_translations.dart';
 import 'package:craftai_studio_mobile/core/routes/app_routes.dart';
 import 'package:craftai_studio_mobile/data/models/explore_card_model.dart';
 import 'package:craftai_studio_mobile/features/auth/presentation/controllers/auth_controller.dart';
@@ -15,9 +16,12 @@ import 'package:craftai_studio_mobile/features/explore/views/post_details_screen
 import 'package:craftai_studio_mobile/features/library/controllers/collection_controller.dart';
 import 'package:craftai_studio_mobile/features/library/controllers/library_controller.dart';
 import 'package:craftai_studio_mobile/features/library/views/library_screen.dart';
+import 'package:craftai_studio_mobile/features/onboarding/controllers/onboarding_controller.dart';
+import 'package:craftai_studio_mobile/features/onboarding/models/onboarding_options.dart';
 import 'package:craftai_studio_mobile/features/shell/controllers/shell_controller.dart';
 import 'package:craftai_studio_mobile/features/studio/presentation/controllers/studio_controller.dart';
 import 'package:craftai_studio_mobile/shared/widgets/designer/feed_card.dart';
+import 'package:craftai_studio_mobile/shared/widgets/designer/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -217,6 +221,44 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
 
       expect(find.text(AppStrings.createCollection), findsOneWidget);
+    });
+
+    testWidgets('ProfileScreen renders without scrolling or overflow on small (360x640) and standard (390x844) phones', (tester) async {
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      for (final size in const [Size(720, 1280), Size(780, 1688)]) {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 2.0;
+
+        await tester.pumpWidget(_wrapScreen(const ProfileScreen()));
+        await tester.pump(const Duration(milliseconds: 50));
+
+        expect(find.byType(SingleChildScrollView), findsNothing);
+        expect(find.text(AppStrings.profileCreditsBilling), findsOneWidget);
+        expect(find.text(AppStrings.signOutLabel), findsOneWidget);
+        expect(find.bySemanticsLabel(AppStrings.backLabel), findsOneWidget);
+      }
+    });
+
+    test('OnboardingController resets mode on sign-in while preserving language & AppTranslations covers en/hi/pa/ur', () {
+      final onboarding = OnboardingController();
+      onboarding.language.value = AppLanguage.hindi;
+      onboarding.mode.value = AppMode.pro;
+      onboarding.religions.add(AppReligion.all);
+      onboarding.completed.value = true;
+
+      onboarding.resetModeForSignIn();
+      expect(onboarding.mode.value, isNull);
+      expect(onboarding.language.value, AppLanguage.hindi);
+      expect(onboarding.religions, contains(AppReligion.all));
+
+      final keys = AppTranslations().keys;
+      for (final code in ['en', 'hi', 'pa', 'ur']) {
+        expect(keys[code]?[AppStrings.basicModeLabel], isNotEmpty);
+        expect(keys[code]?[AppStrings.proModeLabel], isNotEmpty);
+        expect(keys[code]?[AppStrings.signOutLabel], isNotEmpty);
+      }
     });
   });
 }

@@ -121,5 +121,44 @@ class AppStrings {
       "No collections yet.\nSave posts from Explore to organize them here.";
   static const String publishToExplore = "Publish to Explore";
   static const String unlock4kLabel = "4K Unlock";
+
+  // Social Share Sheet & Basic Mode
+  static const String shareLabel = "Share";
+  static const String shareYourImage = "Share your picture";
+  static const String shareYourVideo = "Share your video";
+  static const String shareWhatsApp = "WhatsApp";
+  static const String shareInstagram = "Instagram";
+  static const String shareFacebook = "Facebook";
+  static const String shareMore = "More";
+  static const String shareNotInstalledSuffix = " isn’t installed on this phone.";
+  static const String sharePhotoPermissionSuffix = "Allow adding to Photos in Settings to share to ";
+  static const String shareFailedPrefix = "Couldn’t share: ";
+  static const String shareUnavailableOnDevice =
+      "Direct sharing is not supported on this device yet.";
+  static const String basicHomeTab = "Home";
+  static const String basicLibraryTab = "Library";
+  static const String basicCreateImageTab = "Create Image";
+  static const String basicCreateVideoTab = "Create Video";
+  static const String basicSuggestionsTitle = "Suggestions";
+  static const String basicThemeStyleTitle = "Theme style";
+  static const String basicModeLabel = "Basic Mode";
+  static const String proModeLabel = "Pro Mode";
+  static const String cancel = "Cancel";
+  static const String post = "Post";
+
+  // Profile Screen
+  static const String backLabel = "Back";
+  static const String signOutLabel = "Sign Out";
+  static const String profileBasicPlan = "Basic Plan";
+  static const String profileCreditsBilling = "Craft AI Credits & Billing";
+  static const String profileRecharge = "Recharge";
+  static const String profileMenuProfile = "Profile";
+  static const String profileMenuGeneral = "General";
+  static const String profileMenuTerms = "Terms of Service";
+  static const String profileMenuPrivacy = "Privacy Policy";
+  static const String profileMenuRefund = "Refund";
+  static const String profileSwitchToProMode = "Switch to Pro Mode";
+  static const String profileSwitchToBasicMode = "Switch to Basic Mode";
+  static const String profileComingSoonSuffix = " is coming soon";
 }
 
