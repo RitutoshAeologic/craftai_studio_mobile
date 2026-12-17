@@ -634,13 +634,17 @@ class _BasicHomeScreenState extends State<BasicHomeScreen> {
                     ),
                   ],
                   if (shown.isEmpty)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(39, 24, 39, 240),
-                      child: Text(
-                        'No templates match “$_query”',
-                        style: AppText.inter(
-                          size: 14,
-                          color: AppColors.textMuted,
+                    SizedBox(
+                      width: double.infinity,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(39, 48, 39, 240),
+                        child: Text(
+                          'No templates match “$_query”',
+                          textAlign: TextAlign.center,
+                          style: AppText.inter(
+                            size: 14,
+                            color: AppColors.textMuted,
+                          ),
                         ),
                       ),
                     ),

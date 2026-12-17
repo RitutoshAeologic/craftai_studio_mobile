@@ -375,7 +375,7 @@ class AuthController extends GetxController {
       errorMessage.value = msg;
       AppLogger.e('Password reset failed for "$email": [${failure.runtimeType}] $msg', tag: 'AUTH_UI');
     } else {
-      emailCtrl.clear();
+      clearFormFields();
       AppLogger.s('Password reset link sent to "$email"', tag: 'AUTH_UI');
       _snackbar(
         title: 'Reset link sent ✉️',

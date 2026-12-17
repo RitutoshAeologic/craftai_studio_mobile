@@ -348,8 +348,11 @@ class ExploreController extends GetxController {
         searchQuery: searchQuery.value,
       );
 
+      final hasActiveFilter = selectedCategory.value.toLowerCase() != 'all' ||
+          selectedModel.value != 'All Models' ||
+          searchQuery.value.trim().isNotEmpty;
       if (isRefresh) {
-        if (fetched.isNotEmpty) {
+        if (fetched.isNotEmpty || hasActiveFilter) {
           cards.assignAll(fetched);
         } else if (cards.isEmpty) {
           cards.assignAll(_kFallbackCards);
@@ -394,16 +397,19 @@ class ExploreController extends GetxController {
       // 0. Search Query Filter
       if (query.isNotEmpty) {
         final matchesTitle = c.title.toLowerCase().contains(query);
-        final matchesPrompt = c.maskedSummary.toLowerCase().contains(query);
+        final matchesPrompt = c.maskedSummary.toLowerCase().contains(query) ||
+            c.fullPrompt.toLowerCase().contains(query);
         final matchesCategory = c.category.toLowerCase().contains(query);
         final matchesAuthor = c.authorName.toLowerCase().contains(query) ||
             c.authorHandle.toLowerCase().contains(query);
         final matchesModel = c.modelUsed.toLowerCase().contains(query);
+        final matchesTags = c.tags.any((t) => t.toLowerCase().contains(query));
         if (!matchesTitle &&
             !matchesPrompt &&
             !matchesCategory &&
             !matchesAuthor &&
-            !matchesModel) {
+            !matchesModel &&
+            !matchesTags) {
           return false;
         }
       }
@@ -419,9 +425,20 @@ class ExploreController extends GetxController {
         final selectedClean = selectedModel.value.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
         final cardClean = c.modelUsed.toLowerCase().replaceAll(RegExp(r'[^a-z]'), '');
         final matchFlux = selectedClean.contains('flux') && cardClean.contains('flux');
-        final matchSdxl = selectedClean.contains('sdxl') && cardClean.contains('sdxl');
+        final matchSdxl = (selectedClean.contains('sdxl') || selectedClean.contains('local')) &&
+            cardClean.contains('sdxl');
         final matchRealvis = selectedClean.contains('realvis') && cardClean.contains('realvis');
-        if (!matchFlux && !matchSdxl && !matchRealvis && !cardClean.contains(selectedClean) && !selectedClean.contains(cardClean)) {
+        final matchGemini = (selectedClean.contains('nano') || selectedClean.contains('gemini')) &&
+            cardClean.contains('gemini');
+        final matchGpt = (selectedClean.contains('gpt') || selectedClean.contains('chatgpt')) &&
+            (cardClean.contains('gpt') || cardClean.contains('chatgpt'));
+        if (!matchFlux &&
+            !matchSdxl &&
+            !matchRealvis &&
+            !matchGemini &&
+            !matchGpt &&
+            !cardClean.contains(selectedClean) &&
+            !selectedClean.contains(cardClean)) {
           return false;
         }
       }
@@ -437,15 +454,19 @@ class ExploreController extends GetxController {
     }).toList();
   }
 
-  /// Updates active text search query
+  /// Updates active text search query and refreshes remote feed
   void setSearchQuery(String query) {
-    searchQuery.value = query;
+    final trimmed = query.trim();
+    if (searchQuery.value == trimmed) return;
+    searchQuery.value = trimmed;
+    fetchExploreCards(isRefresh: true);
   }
 
   /// Clears active search
   void clearSearch() {
     searchQuery.value = '';
     isSearching.value = false;
+    fetchExploreCards(isRefresh: true);
   }
 
   /// Changes the active category filter and re-filters the feed.

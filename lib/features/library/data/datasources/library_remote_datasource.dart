@@ -101,14 +101,16 @@ class LibraryRemoteDataSource {
 
     // 1. Call Backend API endpoint
     try {
+      final safeImageUrl = job.previewUrl.length <= 512 ? job.previewUrl : null;
       await _apiClient.delete(
         '/prompt-engineering/library/${job.jobId}',
         queryParameters: {
-          if (job.previewUrl.isNotEmpty) 'image_url': job.previewUrl,
+          if (safeImageUrl != null && safeImageUrl.isNotEmpty)
+            'image_url': safeImageUrl,
         },
         options: Options(
           connectTimeout: const Duration(seconds: 3),
-          receiveTimeout: const Duration(seconds: 3),
+          receiveTimeout: const Duration(seconds: 5),
         ),
       );
       AppLogger.s('Backend library delete API purged ${job.jobId}', tag: 'LIBRARY_DS');
@@ -128,26 +130,34 @@ class LibraryRemoteDataSource {
 
     // 3. Direct Supabase `jobs` table record deletion
     try {
+      final user = _supabase.currentUser;
       final isUuid = RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$').hasMatch(job.jobId);
+      List<dynamic> deletedRows;
       if (isUuid) {
-        await _supabase
+        var q = _supabase
             .from('jobs')
             .delete()
             .or('job_id.eq.${job.jobId},id.eq.${job.jobId}');
+        if (user != null) q = q.eq('user_id', user.id);
+        deletedRows = await q.select('id');
       } else {
-        await _supabase
+        var q = _supabase
             .from('jobs')
             .delete()
             .eq('job_id', job.jobId);
+        if (user != null) q = q.eq('user_id', user.id);
+        deletedRows = await q.select('id');
       }
 
       // 3b. Fallback deletion by preview_url if row used a different job_id alias
-      if (job.previewUrl.isNotEmpty && job.previewUrl.startsWith('http')) {
+      if (deletedRows.isEmpty && job.previewUrl.isNotEmpty && job.previewUrl.startsWith('http')) {
         try {
-          await _supabase
+          var q = _supabase
               .from('jobs')
               .delete()
-              .or('preview_url.eq.${job.previewUrl},preview_image_url.eq.${job.previewUrl}');
+              .eq('preview_url', job.previewUrl);
+          if (user != null) q = q.eq('user_id', user.id);
+          deletedRows = await q.select('id');
         } catch (_) {}
       }
 
@@ -159,7 +169,11 @@ class LibraryRemoteDataSource {
             .or('job_id.eq.${job.jobId},item_id.eq.${job.jobId},image_url.eq.${job.previewUrl}');
       } catch (_) {}
 
-      AppLogger.s('Deleted job ${job.jobId} from Supabase jobs table', tag: 'LIBRARY_DS');
+      if (deletedRows.isNotEmpty) {
+        AppLogger.s('Deleted job ${job.jobId} from Supabase jobs table (${deletedRows.length} row)', tag: 'LIBRARY_DS');
+      } else {
+        AppLogger.w('Supabase jobs delete returned 0 rows for ${job.jobId} (check RLS FOR DELETE policy on public.jobs)', tag: 'LIBRARY_DS');
+      }
     } catch (dbErr) {
       AppLogger.d('Direct Supabase delete skipped or pending migration: $dbErr', tag: 'LIBRARY_DS');
     }

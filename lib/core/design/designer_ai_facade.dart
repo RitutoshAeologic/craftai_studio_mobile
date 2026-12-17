@@ -621,9 +621,20 @@ abstract final class ToolEngine {
     }
     studio.lastGeneratedImageUrl.value = null;
     await studio.generateVisual();
+    var waited = 0;
+    while (studio.isGenerating.value && waited < 300000) {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      waited += 250;
+    }
+    if (studio.isGenerating.value) {
+      studio.isGenerating.value = false;
+      studio.generationProgress.value = 0;
+      studio.generationPhase.value = '';
+      throw const CloudException('Generation timed out. Please try again.');
+    }
     final url = studio.lastGeneratedImageUrl.value;
     if (url == null || url.isEmpty) {
-      throw const CloudException('Template generation failed.');
+      throw const CloudException('Generation failed. Please try again.');
     }
     return _bytesToUiImage(await _downloadBytes(url));
   }
@@ -694,6 +705,14 @@ class GenerationService extends ChangeNotifier {
     job.cloudCall?.cancel();
     job.status = JobStatus.cancelled;
     job.finishedAt = DateTime.now();
+    if (Get.isRegistered<StudioController>()) {
+      final studio = Get.find<StudioController>();
+      if (studio.isGenerating.value) {
+        studio.isGenerating.value = false;
+        studio.generationProgress.value = 0;
+        studio.generationPhase.value = '';
+      }
+    }
     notifyListeners();
   }
 
@@ -737,10 +756,11 @@ class GenerationService extends ChangeNotifier {
       await studio.generateVisual();
       // Wait for async WebSocket/polling completion if still generating.
       var waited = 0;
-      while (studio.isGenerating.value && waited < 90000) {
+      while (studio.isGenerating.value && waited < 300000 && !job.cancelRequested) {
         await Future<void>.delayed(const Duration(milliseconds: 250));
         waited += 250;
       }
+      if (job.cancelRequested) return;
       final url = studio.lastGeneratedImageUrl.value;
       if (url != null && url.isNotEmpty) {
         String resolvedPath = url;
@@ -798,6 +818,7 @@ class GenerationService extends ChangeNotifier {
     try {
       final ctx = ToolContext(job);
       final img = await task.run(ctx);
+      if (job.cancelRequested) return;
       final png = await ImageUtils.png(img);
       final dir = task.saveToLibrary
           ? await getApplicationDocumentsDirectory()

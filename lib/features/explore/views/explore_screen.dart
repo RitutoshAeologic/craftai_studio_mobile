@@ -489,8 +489,17 @@ class _ExploreScreenState extends State<ExploreScreen> {
       _filter = i;
       _openMenu = i;
     });
+    final dynamicCategories = Get.isRegistered<ExploreController>()
+        ? Get.find<ExploreController>().categories.toList()
+        : feedCategories;
+    final categoryOptions = dynamicCategories.isEmpty
+        ? feedCategories
+        : [
+            if (!dynamicCategories.any((c) => c.toLowerCase() == 'all')) 'All',
+            ...dynamicCategories,
+          ];
     final (title, options, current) = switch (i) {
-      0 => ('Category', feedCategories, _category),
+      0 => ('Category', categoryOptions, _category),
       1 => (
         'Sort feed',
         [for (final s in FeedSort.values) s.label],
@@ -498,17 +507,17 @@ class _ExploreScreenState extends State<ExploreScreen> {
       ),
       _ => (
         'Models',
-        [allModels, for (final m in ModelCatalog.cloudImageModels) m.name],
+        [allModels, for (final m in ModelCatalog.imageModels) m.name],
         _model,
       ),
     };
     final picked = await nav.push(
       DropdownMenuRoute<String>(
         anchor: rect,
-        title: title,
+        title: title.tr,
         options: options,
         current: current,
-        label: (o) => o,
+        label: (o) => o.tr,
       ),
     );
     if (!mounted) return;
@@ -1102,35 +1111,41 @@ class MasonryFeed extends StatelessWidget {
     );
 
     if (items.isEmpty) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(31, 40, 31, 200),
-        child: Column(
-          children: [
-            Text(
-              'No posts match these filters',
-              style: AppText.inter(size: 15, color: AppColors.textMuted),
-            ),
-            const SizedBox(height: 14),
-            GestureDetector(
-              onTap: onClear,
-              child: SizedBox(
-                width: 150,
-                height: 40,
-                child: BrandPill(
-                  child: Center(
-                    child: Text(
-                      'Clear filters',
-                      style: AppText.inter(
-                        size: 14,
-                        weight: FontWeight.w600,
-                        color: Colors.black,
+      return SizedBox(
+        width: double.infinity,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(31, 48, 31, 200),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                'No posts match these filters',
+                textAlign: TextAlign.center,
+                style: AppText.inter(size: 15, color: AppColors.textMuted),
+              ),
+              const SizedBox(height: 14),
+              GestureDetector(
+                onTap: onClear,
+                child: SizedBox(
+                  width: 150,
+                  height: 40,
+                  child: BrandPill(
+                    child: Center(
+                      child: Text(
+                        'Clear filters',
+                        style: AppText.inter(
+                          size: 14,
+                          weight: FontWeight.w600,
+                          color: Colors.black,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     }

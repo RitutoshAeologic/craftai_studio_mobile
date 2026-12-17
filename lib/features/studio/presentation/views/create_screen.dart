@@ -1347,7 +1347,7 @@ class _GenerateButton extends StatelessWidget {
       listenable: GenerationService.instance,
       builder: (context, _) {
         final job = GenerationService.instance.current;
-        final running = job != null && job.active;
+        final running = job != null && job.active && job.task == null;
         final f = running ? job.fraction : null;
         final cost = Get.isRegistered<StudioController>()
             ? Get.find<StudioController>().calculatedCreditCost

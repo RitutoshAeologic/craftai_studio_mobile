@@ -277,10 +277,14 @@ class _BasicLibraryViewerState extends State<BasicLibraryViewer> {
       )) {
         return;
       }
+      var localPath = widget.item.imagePath;
+      if (localPath.startsWith('http://') || localPath.startsWith('https://')) {
+        localPath = await ToolEngine.downloadToTemp(localPath);
+      }
       if (widget.item.isVideo) {
-        await Gal.putVideo(widget.item.imagePath);
+        await Gal.putVideo(localPath);
       } else {
-        await Gal.putImage(widget.item.imagePath);
+        await Gal.putImage(localPath);
       }
       if (!mounted) return;
       HapticFeedback.lightImpact();

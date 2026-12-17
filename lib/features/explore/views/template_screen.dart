@@ -178,7 +178,15 @@ class _TemplateScreenState extends State<TemplateScreen> {
   Future<void> _start() async {
     final service = GenerationService.instance;
     if (service.busy) {
-      _open(service.current!);
+      final activeJob = service.current;
+      final isSameTemplate = activeJob != null &&
+          (activeJob.settings.style == idea.label ||
+              activeJob.task?.tool == idea.label);
+      if (isSameTemplate) {
+        _open(activeJob);
+      } else {
+        _toast('Another generation is in progress. Please wait.');
+      }
       return;
     }
     final paths = List<String>.of(_photos);
@@ -303,6 +311,7 @@ class _TemplateScreenState extends State<TemplateScreen> {
                               final suffix = cost > 0 ? '$cost Cr' : 'Free';
                               return ToolButton(
                                 label: '${idea.action} · $suffix',
+                                jobOwner: idea.label,
                                 onTap: _start,
                               );
                             },

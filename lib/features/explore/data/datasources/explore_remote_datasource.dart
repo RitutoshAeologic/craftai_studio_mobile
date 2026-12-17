@@ -38,10 +38,24 @@ class ExploreRemoteDataSource {
 
     // Server-side filter matching (case-insensitive)
     if (category != null && category.isNotEmpty && category.toLowerCase() != 'all') {
-      query = query.ilike('category', category);
+      query = query.ilike('category', '%${category.trim()}%');
     }
     if (model != null && model.isNotEmpty && model != 'All Models') {
-      query = query.eq('model_used', model);
+      final m = model.trim().toLowerCase();
+      final pattern = m.contains('nano') || m.contains('gemini')
+          ? 'gemini'
+          : m.contains('flux')
+              ? 'flux'
+              : m.contains('gpt') || m.contains('chatgpt')
+                  ? 'gpt'
+                  : m.contains('z-image') || m.contains('zimage')
+                      ? 'z'
+                      : m.contains('sdxl') || m.contains('local')
+                          ? 'sdxl'
+                          : m.replaceAll(RegExp(r'[^a-z0-9_]'), '');
+      if (pattern.isNotEmpty) {
+        query = query.or('model_used.ilike.%$pattern%,model.ilike.%$pattern%');
+      }
     }
     if (aspectRatios != null &&
         aspectRatios.isNotEmpty &&
@@ -49,7 +63,10 @@ class ExploreRemoteDataSource {
       query = query.inFilter('aspect_ratio', aspectRatios.toList());
     }
     if (searchQuery != null && searchQuery.trim().isNotEmpty) {
-      query = query.ilike('title', '%${searchQuery.trim()}%');
+      final safe = searchQuery.trim().replaceAll(RegExp(r'[,()]'), ' ');
+      query = query.or(
+        'title.ilike.%$safe%,category.ilike.%$safe%,masked_summary.ilike.%$safe%,masked_prompt_summary.ilike.%$safe%,prompt.ilike.%$safe%,author_name.ilike.%$safe%',
+      );
     }
 
     final res = await query

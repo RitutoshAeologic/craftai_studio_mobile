@@ -153,10 +153,14 @@ class _JobViewState extends State<_JobView>
       )) {
         return;
       }
+      var localPath = item.imagePath;
+      if (localPath.startsWith('http://') || localPath.startsWith('https://')) {
+        localPath = await ToolEngine.downloadToTemp(localPath);
+      }
       if (item.isVideo) {
-        await Gal.putVideo(item.imagePath);
+        await Gal.putVideo(localPath);
       } else {
-        await Gal.putImage(item.imagePath);
+        await Gal.putImage(localPath);
       }
       if (!mounted) return;
       setState(() => _saved = true);

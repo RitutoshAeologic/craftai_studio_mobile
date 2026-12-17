@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/utils/permission_helper.dart';
+import '../../studio/presentation/controllers/studio_controller.dart';
 
 import '../../../core/design/designer_ai_facade.dart';
 import '../../../core/design/craft_theme.dart';
@@ -19,38 +20,43 @@ enum AppTool {
     'Edit Image',
     'Change anything in your photo by describing it.',
     'Apply Edit',
-    2,
   ),
   removeBackground(
     'Remove Background',
     'Cut out the subject with clean edges on a transparent background.',
     'Erase Background',
-    2,
   ),
   aiBackground(
     'AI Backgrounds',
     'Keep your subject and put it in a brand-new scene.',
     'Replace Background',
-    2,
   ),
   poster(
     'Marketing Poster',
     'Design a ready-to-post promo with your headline and offer.',
     'Create Poster',
-    2,
   ),
   upscale(
     'Upscale 4K',
     'Sharpen details and enlarge your image to 4K.',
     'Upscale to 4K',
-    4,
   );
 
-  const AppTool(this.title, this.subtitle, this.action, this.creditCost);
+  const AppTool(this.title, this.subtitle, this.action);
   final String title;
   final String subtitle;
   final String action;
-  final int creditCost;
+
+  /// Resolves credit cost dynamically from [StudioController.catalogModels]
+  /// (synced from Supabase `ai_models`), with zero cost for local CPU tools.
+  int resolveCreditCost() {
+    if (this == AppTool.removeBackground) return 0;
+    if (!Get.isRegistered<StudioController>()) return 0;
+    final studio = Get.find<StudioController>();
+    final base = studio.selectedModelItem.creditCost.round();
+    if (this == AppTool.upscale) return base + 2;
+    return base;
+  }
 
   static AppTool? byLabel(String label) {
     for (final t in values) {
@@ -188,7 +194,15 @@ class _ToolScreenState extends State<ToolScreen> {
     FocusScope.of(context).unfocus();
     final service = GenerationService.instance;
     if (service.busy) {
-      _open(service.current!);
+      final activeJob = service.current;
+      final isSameTool = activeJob != null &&
+          (activeJob.settings.style == tool.title ||
+              activeJob.task?.tool == tool.title);
+      if (isSameTool) {
+        _open(activeJob);
+      } else {
+        _toast('Another generation is in progress. Please wait.');
+      }
       return;
     }
     final path = _imagePath;
@@ -330,9 +344,16 @@ class _ToolScreenState extends State<ToolScreen> {
                         const SizedBox(height: 24),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 26),
-                          child: ToolButton(
-                            label: '${tool.action.tr} · ${tool.creditCost} Cr',
-                            onTap: _start,
+                          child: Builder(
+                            builder: (_) {
+                              final cost = tool.resolveCreditCost();
+                              final suffix = cost > 0 ? '$cost Cr' : 'Free';
+                              return ToolButton(
+                                label: '${tool.action.tr} · $suffix',
+                                jobOwner: tool.title,
+                                onTap: _start,
+                              );
+                            },
                           ),
                         ),
                         SizedBox(height: 32 + padding.bottom),
@@ -897,10 +918,16 @@ class CheckerboardPainter extends CustomPainter {
 /// The primary button, styled like Create Image's Generate: shows the
 /// running job's progress (tap to view it).
 class ToolButton extends StatelessWidget {
-  const ToolButton({super.key, required this.label, required this.onTap});
+  const ToolButton({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.jobOwner,
+  });
 
   final String label;
   final VoidCallback onTap;
+  final String? jobOwner;
 
   @override
   Widget build(BuildContext context) {
@@ -908,7 +935,10 @@ class ToolButton extends StatelessWidget {
       listenable: GenerationService.instance,
       builder: (context, _) {
         final job = GenerationService.instance.current;
-        final running = job != null && job.active;
+        final isOwner = jobOwner == null ||
+            (job != null &&
+                (job.settings.style == jobOwner || job.task?.tool == jobOwner));
+        final running = job != null && job.active && isOwner;
         final f = running ? job.fraction : null;
         final text = running
             ? (f == null
