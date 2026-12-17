@@ -326,7 +326,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           child: Center(
                             child: Text(
                               LibraryStore.instance.loaded
-                                  ? 'Your creations will appear here'
+                                  ? 'Your creations will appear here'.tr
                                   : '',
                               style: AppText.inter(
                                 size: 16,

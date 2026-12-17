@@ -110,7 +110,7 @@ class LoginView extends StatelessWidget {
                       const SizedBox(height: 24),
                       Obx(
                         () => CraftBrandButton(
-                          label: 'Sign In',
+                          label: 'Sign In'.tr,
                           isLoading: ctrl.isLoading.value,
                           onTap: ctrl.signIn,
                         ),
@@ -135,7 +135,7 @@ class LoginView extends StatelessWidget {
                     Get.toNamed(AppRoutes.signup);
                   },
                   child: Text(
-                    'Create account',
+                    'Create account'.tr,
                     style: AppText.inter(
                       size: 14,
                       weight: FontWeight.w600,

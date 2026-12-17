@@ -233,11 +233,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // "At least 6 characters" row is visible
-      expect(find.text('At least 6 characters'), findsOneWidget);
+      // Password field with "At least 6 characters" hint is visible
+      final passwordFinder = find.byType(TextFormField).at(2);
+      expect(passwordFinder, findsOneWidget);
 
       // Enter 4 characters
-      final passwordFinder = find.widgetWithText(TextFormField, '6+ characters');
       await tester.enterText(passwordFinder, 'abcd');
       await tester.pumpAndSettle();
 
@@ -263,7 +263,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(controller.isConfirmPasswordValid.value, isTrue);
-      expect(find.text('Passwords match'), findsOneWidget);
+      expect(find.text('Passwords do not match'), findsNothing);
     });
   });
 }

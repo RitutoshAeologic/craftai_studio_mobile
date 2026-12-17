@@ -48,8 +48,8 @@ class ForgotPasswordView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: 24),
-                  const CraftAuthBrandHeader(
-                    title: 'Reset password',
+                  CraftAuthBrandHeader(
+                    title: 'Reset password'.tr,
                     subtitle:
                         'Enter your email and we’ll send a secure reset link.',
                   ),
@@ -102,7 +102,7 @@ class ForgotPasswordView extends StatelessWidget {
                             const SizedBox(height: 24),
                             Obx(
                               () => CraftBrandButton(
-                                label: 'Send Reset Link',
+                                label: 'Send Reset Link'.tr,
                                 isLoading: ctrl.isLoading.value,
                                 onTap: ctrl.sendPasswordReset,
                               ),

@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 
+import '../../onboarding/controllers/onboarding_controller.dart';
+import '../../onboarding/models/onboarding_options.dart';
 import '../data/template_remote_datasource.dart';
 import '../models/app_template_model.dart';
 
@@ -22,6 +24,14 @@ class TemplateController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    if (Get.isRegistered<OnboardingController>()) {
+      final ob = Get.find<OnboardingController>();
+      final firstReligion = ob.religions
+          .where((r) => r != AppReligion.all)
+          .firstOrNull;
+      if (firstReligion != null) activeReligion.value = firstReligion.name;
+      activeLang.value = ob.language.value?.code;
+    }
     loadCatalog();
   }
 
@@ -67,12 +77,35 @@ class TemplateController extends GetxController {
   List<AppTemplateModel> get filteredTemplates {
     final q = searchQuery.value.trim().toLowerCase();
     final slug = selectedThemeSlug.value;
-    return templates.where((t) {
+    final selectedReligions = (activeReligion.value ?? '')
+        .split(',')
+        .map((e) => e.trim().toLowerCase())
+        .where((e) => e.isNotEmpty && e != 'all')
+        .toSet();
+
+    final list = templates.where((t) {
       final matchesTheme = slug == 'ai-trending' || t.categorySlug == slug;
       final matchesSearch = q.isEmpty ||
           t.title.toLowerCase().contains(q) ||
           (t.tagline?.toLowerCase().contains(q) ?? false);
-      return matchesTheme && matchesSearch;
+      if (!matchesTheme || !matchesSearch) return false;
+      if (selectedReligions.isEmpty) return true;
+      final tags = t.religionTags.map((e) => e.toLowerCase()).toSet();
+      return tags.contains('all') || tags.intersection(selectedReligions).isNotEmpty;
     }).toList();
+
+    if (selectedReligions.isNotEmpty) {
+      list.sort((a, b) {
+        final aExact = a.religionTags
+            .map((e) => e.toLowerCase())
+            .any(selectedReligions.contains);
+        final bExact = b.religionTags
+            .map((e) => e.toLowerCase())
+            .any(selectedReligions.contains);
+        if (aExact == bExact) return 0;
+        return aExact ? -1 : 1;
+      });
+    }
+    return list;
   }
 }

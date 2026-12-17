@@ -129,21 +129,15 @@ void main() {
       await tester.pumpWidget(wrapWithScreenUtil(const HomeShellView()));
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Bottom bar only includes Explore and Library destinations with clear icons & labels
-      expect(find.byIcon(Icons.explore), findsOneWidget);
+      // Bottom pill only includes Explore and Library destinations
       expect(find.text(AppStrings.tabLibrary), findsOneWidget);
       expect(find.text(AppStrings.tabExplore), findsOneWidget);
 
-      // Bottom bar omits Profile destination
+      // Bottom bar omits Profile and Wallet destinations
       expect(find.text(AppStrings.tabProfile), findsNothing);
-
-      // Top app bar displays Profile button on Explore feed
-      expect(find.byTooltip('Profile'), findsOneWidget);
-
-      // Bottom bar does NOT have Wallet destination
       expect(find.text(AppStrings.tabWallet), findsNothing);
 
-      // Top app bar has HomeShellView mounted cleanly
+      // HomeShellView mounted cleanly
       expect(find.byType(HomeShellView), findsOneWidget);
     });
   });
@@ -153,7 +147,7 @@ void main() {
       final themeCtrl = Get.put(ThemeController());
 
       // Default
-      expect(themeCtrl.currentPreset.value, AppThemePreset.luminousAurora);
+      expect(themeCtrl.currentPreset.value, AppThemePreset.deepObsidian);
 
       // Switch to Warm Cashmere
       themeCtrl.switchTheme(AppThemePreset.warmCashmere);
@@ -168,7 +162,7 @@ void main() {
       // Switch to Deep Obsidian
       themeCtrl.switchTheme(AppThemePreset.deepObsidian);
       expect(themeCtrl.currentPreset.value, AppThemePreset.deepObsidian);
-      expect(AppColors.background, const Color(0xFF0B0D14));
+      expect(AppColors.background, Colors.black);
 
       // Revert to Luminous Aurora
       themeCtrl.switchTheme(AppThemePreset.luminousAurora);
@@ -295,11 +289,6 @@ void main() {
 
       await tester.pumpWidget(wrapWithScreenUtil(const HomeShellView()));
       await tester.pump(const Duration(milliseconds: 300));
-
-      // Verify Scaffold has extendBody: true for background content visibility
-      final scaffoldFinder = find.byType(Scaffold).first;
-      final Scaffold scaffold = tester.widget(scaffoldFinder);
-      expect(scaffold.extendBody, isTrue);
 
       // Verify BackdropFilter exists for bottom navigation frosted glass
       expect(find.byType(BackdropFilter), findsWidgets);

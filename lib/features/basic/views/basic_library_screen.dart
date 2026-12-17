@@ -252,9 +252,10 @@ class _BasicLibraryViewerState extends State<BasicLibraryViewer> {
   void initState() {
     super.initState();
     if (widget.item.isVideo) {
-      final v = _video = VideoPlayerController.file(
-        File(widget.item.imagePath),
-      );
+      final path = widget.item.imagePath;
+      final v = _video = path.startsWith('http://') || path.startsWith('https://')
+          ? VideoPlayerController.networkUrl(Uri.parse(path))
+          : VideoPlayerController.file(File(path));
       v.initialize().then((_) async {
         await v.setLooping(true);
         await v.play();

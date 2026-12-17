@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../data/auth_repository.dart';
 import '../../domain/auth_failure.dart';
 import '../../domain/auth_user_model.dart';
+import '../../../../core/design/designer_ai_facade.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/services/network_service.dart';
@@ -267,7 +268,9 @@ class AuthController extends GetxController {
     } else {
       currentUser.value = result.user;
       if (Get.isRegistered<OnboardingController>()) {
-        Get.find<OnboardingController>().resetModeForSignIn();
+        final ob = Get.find<OnboardingController>();
+        ob.resetModeForSignIn();
+        ob.restorePreferencesFromCloud();
       }
       AppLogger.s('User authenticated: ${result.user?.email} -> Navigating to Home', tag: 'AUTH_UI');
       Get.offAllNamed(AppRoutes.home);
@@ -425,6 +428,7 @@ class AuthController extends GetxController {
       if (Get.isRegistered<StudioController>()) {
         Get.find<StudioController>().clearSession();
       }
+      LibraryStore.instance.clear();
       if (Get.isRegistered<OnboardingController>()) {
         Get.find<OnboardingController>().resetModeForSignIn();
       }

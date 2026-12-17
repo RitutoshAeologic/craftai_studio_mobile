@@ -235,6 +235,7 @@ class ToolTask {
     required this.run,
     this.label = '',
     this.repeatable = true,
+    this.saveToLibrary = true,
     this.beforePath,
   });
 
@@ -242,6 +243,7 @@ class ToolTask {
   final String summary;
   final String label;
   final bool repeatable;
+  final bool saveToLibrary;
   final Future<ui.Image> Function(ToolContext ctx) run;
   final String? beforePath;
 }
@@ -267,6 +269,7 @@ class GenJob {
   AiModel? usedModel;
   String get modelName => (usedModel ?? request.model).name;
   bool get canRegenerate => task?.repeatable ?? true;
+  bool get savedToLibrary => task?.saveToLibrary ?? true;
   CloudCall? cloudCall;
   Duration get elapsed => (finishedAt ?? DateTime.now()).difference(startedAt);
 
@@ -740,11 +743,17 @@ class GenerationService extends ChangeNotifier {
       }
       final url = studio.lastGeneratedImageUrl.value;
       if (url != null && url.isNotEmpty) {
-        final localPath = await ToolEngine.downloadToTemp(url);
+        String resolvedPath = url;
+        try {
+          resolvedPath = await ToolEngine.downloadToTemp(url);
+        } catch (_) {
+          // Fall back to remote URL so Library still renders the generated image.
+          resolvedPath = url;
+        }
         final item = LibraryItem(
           id: job.id.toString(),
-          imagePath: localPath,
-          thumbPath: localPath,
+          imagePath: resolvedPath,
+          thumbPath: resolvedPath,
           prompt: req.prompt,
           model: req.model.name,
           width: req.width,
@@ -767,6 +776,9 @@ class GenerationService extends ChangeNotifier {
         job.finishedAt = DateTime.now();
         job.progress = const GenProgress(GenStage.done, fraction: 1.0);
         LibraryStore.instance.add(item);
+        if (Get.isRegistered<LibraryController>()) {
+          Get.find<LibraryController>().fetchUserCreations(isRefresh: true);
+        }
       } else {
         job.status = JobStatus.failed;
         job.error = 'Generation did not return an image.';
@@ -787,7 +799,9 @@ class GenerationService extends ChangeNotifier {
       final ctx = ToolContext(job);
       final img = await task.run(ctx);
       final png = await ImageUtils.png(img);
-      final dir = await getTemporaryDirectory();
+      final dir = task.saveToLibrary
+          ? await getApplicationDocumentsDirectory()
+          : await getTemporaryDirectory();
       final f = File(
         '${dir.path}/craftai_tool_${DateTime.now().millisecondsSinceEpoch}.png',
       );
@@ -818,7 +832,9 @@ class GenerationService extends ChangeNotifier {
       job.status = JobStatus.succeeded;
       job.finishedAt = DateTime.now();
       job.progress = const GenProgress(GenStage.done, fraction: 1.0);
-      LibraryStore.instance.add(item);
+      if (task.saveToLibrary) {
+        LibraryStore.instance.add(item);
+      }
     } catch (e) {
       job.status =
           job.cancelRequested ? JobStatus.cancelled : JobStatus.failed;
@@ -924,8 +940,17 @@ class LibraryStore extends ChangeNotifier {
           )
           .toList();
       if (synced.isNotEmpty) {
+        final syncedIds = synced.map((e) => e.id).toSet();
+        final syncedUrls = synced.map((e) => e.imagePath).toSet();
+        final localOnly = items.where(
+          (e) =>
+              !e.imagePath.startsWith('http') &&
+              !syncedIds.contains(e.id) &&
+              !syncedUrls.contains(e.imagePath),
+        ).toList();
         items
           ..clear()
+          ..addAll(localOnly)
           ..addAll(synced);
       }
     }
@@ -935,6 +960,12 @@ class LibraryStore extends ChangeNotifier {
 
   void add(LibraryItem item) {
     items.insert(0, item);
+    notifyListeners();
+  }
+
+  void clear() {
+    items.clear();
+    loaded = false;
     notifyListeners();
   }
 

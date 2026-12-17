@@ -8,6 +8,7 @@ import '../../../../shared/widgets/designer/generation_orb.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:gal/gal.dart';
+import 'package:get/get.dart';
 
 import '../../../../core/constants/app_strings.dart';
 import '../../../../core/utils/permission_helper.dart';
@@ -344,8 +345,8 @@ class _JobViewState extends State<_JobView>
                             key: ValueKey(done ? 'done' : job.statusText),
                             done
                                 ? item.isVideo
-                                      ? '${(item.videoMs / 1000).toStringAsFixed(0)} s video · ${item.width}×${item.height} · saved to Library'
-                                      : '${item.width}×${item.height} · ${(item.durationMs / 1000).toStringAsFixed(0)} s · saved to Library'
+                                      ? '${(item.videoMs / 1000).toStringAsFixed(0)} s video · ${item.width}×${item.height}${job.savedToLibrary ? ' · saved to Library' : ''}'
+                                      : '${item.width}×${item.height} · ${(item.durationMs / 1000).toStringAsFixed(0)} s${job.savedToLibrary ? ' · saved to Library' : ''}'
                                 : job.statusText,
                             style: AppText.inter(
                               size: 14,
@@ -371,7 +372,9 @@ class _JobViewState extends State<_JobView>
                 if (job.active) ...[
                   const SizedBox(height: 8),
                   Text(
-                    'You can leave this screen — it keeps generating and saves to your Library.',
+                    job.savedToLibrary
+                        ? 'You can leave this screen — it keeps generating and saves to your Library.'
+                        : 'Creating locally on your device — tap Download when ready.',
                     style: AppText.inter(size: 12, color: AppColors.textLabel),
                   ),
                 ],
@@ -412,8 +415,8 @@ class _JobViewState extends State<_JobView>
                             Expanded(
                               child: _Button(
                                 label: job.cancelRequested
-                                    ? 'Stopping…'
-                                    : 'Cancel',
+                                    ? 'Stopping…'.tr
+                                    : 'Cancel'.tr,
                                 icon: Icons.close_rounded,
                                 onTap: job.cancelRequested
                                     ? null
@@ -424,7 +427,7 @@ class _JobViewState extends State<_JobView>
                             if (failed || job.canRegenerate)
                               Expanded(
                                 child: _Button(
-                                  label: failed ? 'Try again' : 'Regenerate',
+                                  label: failed ? 'Try again'.tr : 'Regenerate'.tr,
                                   icon: Icons.refresh_rounded,
                                   // Alone on a failed job, retrying is the main action.
                                   primary: !done,
@@ -438,10 +441,10 @@ class _JobViewState extends State<_JobView>
                               Expanded(
                                 child: _Button(
                                   label: _saved
-                                      ? 'In gallery'
+                                      ? 'In gallery'.tr
                                       : (_saving
-                                            ? 'Saving…'
-                                            : 'Save to gallery'),
+                                            ? 'Saving…'.tr
+                                            : 'Save to gallery'.tr),
                                   icon: _saved
                                       ? Icons.check_rounded
                                       : Icons.download_rounded,

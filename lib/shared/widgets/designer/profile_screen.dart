@@ -11,6 +11,7 @@ import '../../../core/design/craft_theme.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../features/auth/presentation/controllers/auth_controller.dart';
 import '../../../features/onboarding/controllers/onboarding_controller.dart';
+import '../../../features/onboarding/views/preferences_sheet.dart';
 import '../../../features/wallet/controllers/wallet_controller.dart';
 import 'common.dart';
 import 'profile_route.dart';
@@ -388,8 +389,12 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
               _MenuRow(
-                label: items[i].tr,
-                onTap: () => _soon(context, items[i]),
+                label: items[i] == AppStrings.profileMenuGeneral
+                    ? 'Preferences'.tr
+                    : items[i].tr,
+                onTap: items[i] == AppStrings.profileMenuGeneral
+                    ? () => PreferencesSheet.show(context)
+                    : () => _soon(context, items[i]),
               ),
             ],
           ],

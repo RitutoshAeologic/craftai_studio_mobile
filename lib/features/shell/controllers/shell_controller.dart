@@ -52,6 +52,13 @@ class ShellController extends GetxController {
           final parsed = double.tryParse(cached);
           if (parsed != null && !isWalletLoaded.value) {
             userCredits.value = parsed;
+            walletModel.value = WalletModel(
+              purchasedBalance: parsed,
+              earnedRoyaltyBalance: 0.0,
+              freeDailyBalance: 0.0,
+              totalGenerations: 0,
+              totalRoyaltiesEarned: 0.0,
+            );
             isWalletLoaded.value = true;
             AppLogger.d('Restored cached wallet credits: $parsed Cr', tag: 'WALLET');
           }

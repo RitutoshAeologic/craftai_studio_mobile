@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../basic/controllers/template_controller.dart';
 import '../models/onboarding_options.dart';
 
 enum AppMode { basic, pro }
@@ -16,11 +18,15 @@ class OnboardingController extends GetxController {
   static const _kModeKey = 'onboarding_mode';
   static const _kReligionsKey = 'onboarding_religions';
   static const _kCompletedKey = 'onboarding_completed';
+  static const _kRecentPrefsKey = 'onboarding_recent_prefs';
+  static const _kFeedPrefKey = 'onboarding_feed_pref';
 
   final Rxn<AppLanguage> language = Rxn<AppLanguage>();
   final Rxn<AppMode> mode = Rxn<AppMode>();
   final RxSet<AppReligion> religions = <AppReligion>{}.obs;
   final RxBool completed = false.obs;
+  final RxList<String> recentPreferences = <String>[].obs;
+  final RxString selectedFeedFilter = 'all'.obs;
 
   Future<void> loadSavedPreferences() async {
     final prefs = await SharedPreferences.getInstance();
@@ -51,6 +57,10 @@ class OnboardingController extends GetxController {
     }
 
     completed.value = prefs.getBool(_kCompletedKey) ?? false;
+    recentPreferences.assignAll(
+      prefs.getStringList(_kRecentPrefsKey) ?? const ['All', 'Festive'],
+    );
+    selectedFeedFilter.value = prefs.getString(_kFeedPrefKey) ?? 'all';
   }
 
   Future<void> setLanguage(AppLanguage lang) async {
@@ -81,6 +91,98 @@ class OnboardingController extends GetxController {
       _kReligionsKey,
       chosen.map((r) => r.name).toList(growable: false),
     );
+    final specific = chosen.where((r) => r != AppReligion.all).toList();
+    if (specific.isNotEmpty) {
+      await _addRecentPreference(specific.map((r) => r.label).join(', '));
+    } else {
+      await _addRecentPreference('All');
+    }
+    if (Get.isRegistered<TemplateController>()) {
+      final tc = Get.find<TemplateController>();
+      tc.activeReligion.value = specific.isEmpty
+          ? null
+          : specific.map((r) => r.name).join(',');
+      tc.refreshCatalog();
+    }
+    await _syncPreferencesToCloud();
+  }
+
+  Future<void> selectFeedPreference(String label) async {
+    selectedFeedFilter.value = label.toLowerCase();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kFeedPrefKey, selectedFeedFilter.value);
+    await _addRecentPreference(label);
+    await _syncPreferencesToCloud();
+  }
+
+  Future<void> _addRecentPreference(String label) async {
+    final trimmed = label.trim();
+    if (trimmed.isEmpty) return;
+    final updated = [
+      trimmed,
+      ...recentPreferences.where((e) => e != trimmed),
+    ].take(5).toList(growable: false);
+    recentPreferences.assignAll(updated);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_kRecentPrefsKey, updated);
+  }
+
+  Future<void> _syncPreferencesToCloud() async {
+    try {
+      final client = Supabase.instance.client;
+      if (client.auth.currentUser == null) return;
+      await client.auth.updateUser(
+        UserAttributes(
+          data: {
+            'preferred_language': language.value?.code,
+            'preferred_mode': mode.value?.name,
+            'preferred_religions':
+                religions.map((r) => r.name).toList(growable: false),
+            'preferred_feed_filter': selectedFeedFilter.value,
+          },
+        ),
+      );
+    } catch (_) {
+      // Offline or uninitialized Supabase in tests; local SharedPreferences remains authoritative.
+    }
+  }
+
+  /// Restores user religion & feed preferences from Supabase metadata after sign-in
+  /// so users get tailored templates even on a fresh device install.
+  Future<void> restorePreferencesFromCloud() async {
+    try {
+      final meta = Supabase.instance.client.auth.currentUser?.userMetadata;
+      if (meta == null) return;
+      final cloudRels = meta['preferred_religions'];
+      if (cloudRels is List && cloudRels.isNotEmpty) {
+        final parsed = cloudRels
+            .map((e) => AppReligion.values.where((r) => r.name == '$e').firstOrNull)
+            .whereType<AppReligion>()
+            .toSet();
+        if (parsed.isNotEmpty) {
+          religions.assignAll(parsed);
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setStringList(
+            _kReligionsKey,
+            parsed.map((r) => r.name).toList(growable: false),
+          );
+          if (Get.isRegistered<TemplateController>()) {
+            final specific = parsed.where((r) => r != AppReligion.all).toList();
+            final tc = Get.find<TemplateController>();
+            tc.activeReligion.value = specific.isEmpty
+                ? null
+                : specific.map((r) => r.name).join(',');
+            tc.refreshCatalog();
+          }
+        }
+      }
+      final cloudFeed = meta['preferred_feed_filter'];
+      if (cloudFeed is String && cloudFeed.isNotEmpty) {
+        selectedFeedFilter.value = cloudFeed;
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(_kFeedPrefKey, cloudFeed);
+      }
+    } catch (_) {}
   }
 
   Future<void> clearReligions() async {
@@ -93,10 +195,11 @@ class OnboardingController extends GetxController {
     await prefs.setBool(_kCompletedKey, true);
   }
 
-  /// Clears the active mode after Sign In / Sign Out so the user can always
-  /// choose Basic or Pro Mode right after signing in (without wiping saved
-  /// language or religion preferences).
+  /// Clears the active language and mode after Sign In / Sign Out so the user
+  /// sees Language Selection -> Basic/Pro Mode right after signing in (while
+  /// preserving religion and feed preferences).
   void resetModeForSignIn() {
+    language.value = null;
     mode.value = null;
   }
 

@@ -313,10 +313,10 @@ class _BasicHomeScreenState extends State<BasicHomeScreen> {
             top: 8,
             child: Opacity(
               opacity: p >= 1 ? 1 : 1 - 0.92 * math.sin(math.pi * p),
-              child: Text('Theme style', style: title),
+              child: Text('Theme style'.tr, style: title),
             ),
           ),
-          Positioned(right: 26, top: 8, child: Text('View All', style: title)),
+          Positioned(right: 26, top: 8, child: Text('View All'.tr, style: title)),
           Positioned(
             left: 0,
             right: 0,
@@ -1047,7 +1047,7 @@ class _SearchCircle extends StatelessWidget {
           child: Opacity(
             opacity: label,
             child: Text(
-              'Search',
+              'Search'.tr,
               maxLines: 1,
               softWrap: false,
               style: AppText.inter(

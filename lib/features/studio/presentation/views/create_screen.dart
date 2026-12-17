@@ -4,10 +4,12 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/utils/permission_helper.dart';
+import '../controllers/studio_controller.dart';
 
 import '../../../../core/design/designer_ai_facade.dart';
 import '../../../../shared/widgets/designer/dropdown_menu.dart';
@@ -349,7 +351,10 @@ class _CreateScreenState extends State<CreateScreen> {
       _toast('Wait for Prompt Polish to finish, or tap it to stop');
       return;
     }
-    if (_mode == CreateMode.video) return _generateVideo(text);
+    if (_mode == CreateMode.video) {
+      _toast('Video generation is coming soon!');
+      return;
+    }
     final model = ModelCatalog.imageByName(_engine);
     if (!await _cloudReady(model)) return;
     if (!mounted) return;
@@ -439,6 +444,7 @@ class _CreateScreenState extends State<CreateScreen> {
     return false;
   }
 
+  // ignore: unused_element
   Future<void> _generateVideo(String text) async {
     final service = GenerationService.instance;
     final model = ModelCatalog.videoByName(_videoEngine);
@@ -527,18 +533,84 @@ class _CreateScreenState extends State<CreateScreen> {
                             ),
                           ),
                           const SizedBox(height: 13),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: _imagePanel(
-                              panelHeight,
-                              video: _mode == CreateMode.video,
+                          if (_mode == CreateMode.video) ...[
+                            Expanded(
+                              child: Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 28,
+                                  ),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(24),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.surface,
+                                      borderRadius: BorderRadius.circular(24),
+                                      border: Border.all(
+                                        color: Colors.white.withValues(
+                                          alpha: 0.08,
+                                        ),
+                                      ),
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 12,
+                                            vertical: 5,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white.withValues(
+                                              alpha: 0.1,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              999,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            'Coming Soon'.tr,
+                                            style: AppText.inter(
+                                              size: 12,
+                                              weight: FontWeight.w600,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 14),
+                                        Text(
+                                          'AI Video Creation',
+                                          style: AppText.inter(
+                                            size: 20,
+                                            weight: FontWeight.w600,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          'Pro video generation is coming soon. Switch to Create Image to generate visuals right now.',
+                                          textAlign: TextAlign.center,
+                                          style: AppText.inter(
+                                            size: 13,
+                                            color: AppColors.textMuted,
+                                            height: 1.4,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
-                          ),
-                          ...[
+                            SizedBox(height: 32 + padding.bottom),
+                          ] else ...[
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              child: _imagePanel(panelHeight),
+                            ),
                             const SizedBox(height: 13),
-                            _mode == CreateMode.image
-                                ? _settings()
-                                : _videoSettings(),
+                            _settings(),
                             const Spacer(),
                             const SizedBox(height: 24),
                             Padding(
@@ -747,6 +819,7 @@ class _CreateScreenState extends State<CreateScreen> {
     );
   }
 
+  // ignore: unused_element
   Widget _videoSettings() {
     final model = ModelCatalog.videoByName(_videoEngine);
     final durations = model.cloud!.durations;
@@ -989,8 +1062,8 @@ class _ModeSwitch extends StatelessWidget {
           ),
           Row(
             children: [
-              label('Create Image', CreateMode.image),
-              label('Create video', CreateMode.video),
+              label('Create Image'.tr, CreateMode.image),
+              label('Create video · Soon'.tr, CreateMode.video),
             ],
           ),
         ],
@@ -1276,11 +1349,15 @@ class _GenerateButton extends StatelessWidget {
         final job = GenerationService.instance.current;
         final running = job != null && job.active;
         final f = running ? job.fraction : null;
+        final cost = Get.isRegistered<StudioController>()
+            ? Get.find<StudioController>().calculatedCreditCost
+            : 0;
+        final baseLabel = cost > 0 ? 'Generate · $cost Cr' : 'Generate · Free';
         final label = running
             ? (f == null
                   ? 'Generating… · view'
                   : 'Generating ${(f * 100).round()}% · view')
-            : 'Generate';
+            : baseLabel;
         return Semantics(
           button: true,
           label: label,

@@ -2,9 +2,11 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/utils/permission_helper.dart';
+import '../../studio/presentation/controllers/studio_controller.dart';
 
 import '../../../core/design/designer_ai_facade.dart';
 import '../../../core/design/designer_catalog.dart';
@@ -292,7 +294,19 @@ class _TemplateScreenState extends State<TemplateScreen> {
                         const SizedBox(height: 24),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 26),
-                          child: ToolButton(label: idea.action, onTap: _start),
+                          child: Builder(
+                            builder: (_) {
+                              final cost = Get.isRegistered<StudioController>()
+                                  ? Get.find<StudioController>()
+                                        .calculatedCreditCost
+                                  : 2;
+                              final suffix = cost > 0 ? '$cost Cr' : 'Free';
+                              return ToolButton(
+                                label: '${idea.action} · $suffix',
+                                onTap: _start,
+                              );
+                            },
+                          ),
                         ),
                         SizedBox(height: 32 + padding.bottom),
                       ],

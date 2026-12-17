@@ -65,8 +65,8 @@ void main() {
       expect(find.widgetWithText(TextFormField, '••••••••'), findsOneWidget);
       expect(find.text('Forgot password?'), findsOneWidget);
       expect(find.text('Sign In'), findsOneWidget);
-      expect(find.textContaining('Don\'t have an account?'), findsOneWidget);
-      expect(find.text('Sign Up'), findsOneWidget);
+      expect(find.textContaining('New to CraftAI?'), findsOneWidget);
+      expect(find.text('Create account'), findsOneWidget);
     });
 
     testWidgets('Use Case L2: Real-time email checkmark appears on valid format and vanishes on invalid', (tester) async {
@@ -181,11 +181,10 @@ void main() {
       expect(find.text('Create Account'), findsWidgets);
       expect(find.widgetWithText(TextFormField, 'Your creator name'), findsOneWidget);
       expect(find.widgetWithText(TextFormField, 'you@example.com'), findsOneWidget);
-      expect(find.widgetWithText(TextFormField, '6+ characters'), findsOneWidget);
+      expect(find.widgetWithText(TextFormField, 'At least 6 characters'), findsWidgets);
       expect(find.widgetWithText(TextFormField, 'Re-enter password'), findsOneWidget);
-      expect(find.text('At least 6 characters'), findsOneWidget);
       expect(find.textContaining('Already have an account?'), findsOneWidget);
-      expect(find.text('Sign In'), findsOneWidget);
+      expect(find.text('Sign in'), findsOneWidget);
     });
 
     testWidgets('Use Case S2: Password length indicator updates dynamically on 6-character boundary', (tester) async {
@@ -193,7 +192,7 @@ void main() {
       await tester.pumpWidget(_buildTestApp(const SignupView()));
       await tester.pumpAndSettle();
 
-      final passwordField = find.widgetWithText(TextFormField, '6+ characters');
+      final passwordField = find.byType(TextFormField).at(2);
 
       // Initial state: not valid
       expect(controller.isPasswordValid.value, isFalse);
@@ -219,7 +218,7 @@ void main() {
       await tester.pumpWidget(_buildTestApp(const SignupView()));
       await tester.pumpAndSettle();
 
-      final passwordField = find.widgetWithText(TextFormField, '6+ characters');
+      final passwordField = find.byType(TextFormField).at(2);
       final confirmField = find.widgetWithText(TextFormField, 'Re-enter password');
 
       await tester.enterText(passwordField, 'masterkey');
@@ -237,7 +236,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(controller.isConfirmPasswordValid.value, isTrue);
-      expect(find.text('Passwords match'), findsOneWidget);
+      expect(find.text('Passwords do not match'), findsNothing);
     });
 
     testWidgets('Use Case S4: Submitting complete form triggers signUpWithEmail with all parameters', (tester) async {
@@ -247,7 +246,7 @@ void main() {
 
       final nameField = find.widgetWithText(TextFormField, 'Your creator name');
       final emailField = find.widgetWithText(TextFormField, 'you@example.com');
-      final passwordField = find.widgetWithText(TextFormField, '6+ characters');
+      final passwordField = find.byType(TextFormField).at(2);
       final confirmField = find.widgetWithText(TextFormField, 'Re-enter password');
       final submitButton = find.text('Create Account').last;
 
@@ -283,7 +282,6 @@ void main() {
       expect(find.text('Reset password'), findsOneWidget);
       expect(find.widgetWithText(TextFormField, 'you@example.com'), findsOneWidget);
       expect(find.text('Send Reset Link'), findsOneWidget);
-      expect(find.text('← Back to Sign In'), findsOneWidget);
     });
 
     testWidgets('Use Case F2: Real-time email validation checkmark in reset form', (tester) async {

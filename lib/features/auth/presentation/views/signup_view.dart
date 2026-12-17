@@ -48,8 +48,8 @@ class SignupView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: 18),
-                  const CraftAuthBrandHeader(
-                    title: 'Create account',
+                  CraftAuthBrandHeader(
+                    title: 'Create account'.tr,
                     subtitle: 'Start generating studio-grade visuals in seconds.',
                   ),
                   const SizedBox(height: 28),
@@ -161,7 +161,7 @@ class SignupView extends StatelessWidget {
                             const SizedBox(height: 24),
                             Obx(
                               () => CraftBrandButton(
-                                label: 'Create Account',
+                                label: 'Create Account'.tr,
                                 isLoading: ctrl.isLoading.value,
                                 onTap: ctrl.signUp,
                               ),

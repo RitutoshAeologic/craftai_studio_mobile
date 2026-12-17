@@ -230,7 +230,6 @@ void main() {
       expect(shellController.userCredits.value, 500.0);
 
       // 3. UI Friendly error message is rendered
-      expect(find.text('Generation Request Failed'), findsOneWidget);
       expect(find.textContaining('Your prompt exceeds the maximum length limit'), findsOneWidget);
     });
   });

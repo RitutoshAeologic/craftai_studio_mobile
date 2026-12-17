@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
 
 import 'package:image_picker/image_picker.dart';
 import 'package:video_player/video_player.dart';
@@ -520,8 +521,8 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
     if (faces.isEmpty) {
       _toast(
         card.couple
-            ? 'Add the Male and Female photos first'
-            : 'Add your photo first',
+            ? 'Add the Male and Female photos first'.tr
+            : 'Add your photo first'.tr,
       );
       return;
     }
@@ -538,21 +539,52 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
       return;
     }
     HapticFeedback.mediumImpact();
+    // Basic mode Video runs locally without any AI model and is not saved to Library.
+    if (_tab != 0) {
+      final localLayers = [
+        for (final l in _layers)
+          TextLayer(
+            text: l.text,
+            centre: l.centre,
+            font: l.font,
+            paint: l.paint,
+            anim: l.anim,
+            scale: l.scale,
+          ),
+      ];
+      final job = service.submitTool(
+        ToolTask(
+          tool: card.title,
+          summary: card.title,
+          label: card.title,
+          saveToLibrary: false,
+          run: (ctx) async {
+            ctx.note('Preparing local video…');
+            final localTemplate = await TemplateRemoteDataSource()
+                .resolveCachedMediaFile(card.imagePath);
+            return BasicCompose.render(
+              templateAsset: localTemplate,
+              photoPath: faces.first,
+              layers: localLayers,
+            );
+          },
+        ),
+      );
+      if (job != null && mounted) _open(job);
+      return;
+    }
     final scene = card.scene.isEmpty ? card.title : card.scene;
     final refBytes = File(faces.first).readAsBytesSync();
-    final isVideo = _tab != 0;
-    final model = isVideo ? ModelCatalog.videoWan : ModelCatalog.auto;
     final job = service.submit(
       GenRequest(
-        model: model,
-        prompt: isVideo
-            ? '$scene. Gentle natural movement: soft smiles, blinking, slight head turn and light breeze; slow cinematic camera push-in.'
-            : '$scene. Place the reference subject cleanly into the scene with natural lighting.',
+        model: ModelCatalog.auto,
+        prompt:
+            '$scene. Place the reference subject cleanly into the scene with natural lighting.',
         width: 720,
         height: 960,
         seed: math.Random().nextInt(1 << 31),
         aspect: '3:4',
-        durationSec: isVideo ? 5 : 0,
+        durationSec: 0,
         referencePng: refBytes,
       ),
       GenSettings(
@@ -563,10 +595,7 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
       ),
     );
     if (job == null && !service.busy) {
-      _toast(
-        isVideo ? 'Not enough points for a video' : 'Could not start generation',
-        kind: NotifyKind.error,
-      );
+      _toast('Could not start generation'.tr, kind: NotifyKind.error);
       return;
     }
     if (job != null && mounted) _open(job);
@@ -577,7 +606,7 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
     final card = widget.card;
     final photo = _photos[_Slot.male];
     if (photo == null) {
-      _toast('Add your photo first');
+      _toast('Add your photo first'.tr);
       return;
     }
     final service = GenerationService.instance;
@@ -603,6 +632,7 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
         tool: card.title,
         summary: card.title,
         label: card.title,
+        saveToLibrary: _tab == 0,
         run: (ctx) async {
           ctx.note('Placing your photo…');
           final localTemplate = await TemplateRemoteDataSource()
@@ -1323,9 +1353,11 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
                   left: 154,
                   top: 23,
                   child: Text(
-                    _compose
-                        ? 'Create | ${widget.card.cost}'
-                        : 'Generate | 120',
+                    _compose || _tab != 0
+                        ? (_tab != 0
+                              ? 'Create Video'.tr
+                              : 'Create | ${widget.card.cost}')
+                        : 'Generate | ${widget.card.cost}',
                     style: AppText.inter(
                       size: 16,
                       weight: FontWeight.w600,

@@ -13,6 +13,7 @@ import 'package:craftai_studio_mobile/features/studio/presentation/views/creatio
 import 'package:craftai_studio_mobile/features/tools/views/ai_tools_view.dart';
 import 'package:craftai_studio_mobile/features/shell/controllers/shell_controller.dart';
 import 'package:craftai_studio_mobile/features/shell/views/home_shell_view.dart';
+import 'package:craftai_studio_mobile/shared/widgets/designer/bottom_bar.dart';
 
 class _TestMockAuthRepository extends AuthRepository {
   final StreamController<AuthState> _authStateController =
@@ -88,21 +89,23 @@ void main() {
       final shellCtrl = Get.find<ShellController>();
       expect(shellCtrl.currentIndex.value, 0);
 
-      // 1. Tab 0 (Explore) is active by default: icon only (white), label hidden
-      expect(find.byIcon(Icons.explore), findsOneWidget);
-      expect(find.text(AppStrings.tabExplore), findsNothing);
-
-      // Inactive Library shows both icon and label horizontally
-      expect(find.byIcon(Icons.folder_outlined), findsOneWidget);
+      // Bottom pill renders Explore and Library labels cleanly
+      expect(find.text(AppStrings.tabExplore), findsOneWidget);
       expect(find.text(AppStrings.tabLibrary), findsOneWidget);
 
-      // Verify secondary destinations are NOT present in the bottom bar
-      expect(find.text(AppStrings.tabStudio), findsNothing);
+      // Verify secondary destinations are NOT present in the bottom pill
+      expect(
+        find.descendant(
+          of: find.byType(NavPill),
+          matching: find.text(AppStrings.tabStudio),
+        ),
+        findsNothing,
+      );
       expect(find.text('AI Tools'), findsNothing);
       expect(find.text(AppStrings.tabProfile), findsNothing);
     });
 
-    testWidgets('switching tab toggles active icon-only state and expands inactive label smoothly',
+    testWidgets('switching tab updates ShellController index and keeps bottom pill labels visible',
         (tester) async {
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -119,16 +122,12 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Active Library shows only icon (white), label is hidden
-      expect(find.byIcon(Icons.folder), findsOneWidget);
-      expect(find.text(AppStrings.tabLibrary), findsNothing);
-
-      // Inactive Explore shows both icon and label horizontally
-      expect(find.byIcon(Icons.explore_outlined), findsOneWidget);
+      expect(shellCtrl.currentIndex.value, 3);
+      expect(find.text(AppStrings.tabLibrary), findsOneWidget);
       expect(find.text(AppStrings.tabExplore), findsOneWidget);
     });
 
-    testWidgets('ExpandableNavigationFab is located in bottom-right corner, expands upwards on tap, and collapses on re-tap',
+    testWidgets('CreateFab is located in bottom-right corner and toggles Create menu on tap',
         (tester) async {
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -137,38 +136,25 @@ void main() {
       await tester.pumpWidget(wrapWithScreenUtil(const HomeShellView()));
       await tester.pump(const Duration(milliseconds: 300));
 
-      final triggerFinder = find.byKey(const ValueKey('expandable_nav_fab_trigger'));
+      final triggerFinder = find.byType(CreateFab);
       expect(triggerFinder, findsOneWidget);
 
-      // Verify FAB is located near the right edge of the screen (bottom-right)
       final fabRect = tester.getRect(triggerFinder);
       expect(fabRect.right, greaterThan(300.0));
 
-      // Before tapping, menu items are not visible
-      expect(find.text('Creation Studio'), findsNothing);
-      expect(find.text('AI Tools'), findsNothing);
-
-      // Tap trigger to expand
+      // Tap trigger to expand menu
       await tester.tap(triggerFinder);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // After expand, navigation options are visible cleanly
-      expect(find.text('Trending Templates'), findsOneWidget);
-      expect(find.text('Creation Studio'), findsOneWidget);
-      expect(find.text('AI Tools'), findsOneWidget);
-      expect(find.text('Background Remover'), findsNothing);
-      expect(find.text('AI Expand'), findsNothing);
-      expect(find.text('Upscale 4K'), findsNothing);
+      expect(find.text('AI Generation'), findsOneWidget);
 
       // Tap trigger again to collapse
       await tester.tap(triggerFinder);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
 
-      // After collapse, menu is hidden
-      expect(find.text('Creation Studio'), findsNothing);
-      expect(find.text('AI Tools'), findsNothing);
+      expect(find.text('AI Generation'), findsNothing);
     });
 
     testWidgets('Tapping Library and Explore navigates between tabs correctly',
@@ -183,20 +169,21 @@ void main() {
       final shellCtrl = Get.find<ShellController>();
       expect(shellCtrl.currentIndex.value, 0);
 
-      // Tap Library in bottom bar
-      await tester.tap(find.text(AppStrings.tabLibrary));
+      // Tap Library in bottom pill (right half of NavPill)
+      final pillRect = tester.getRect(find.byType(NavPill));
+      await tester.tapAt(Offset(pillRect.right - 30, pillRect.center.dy));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(shellCtrl.currentIndex.value, 3);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(tester.widget<NavPill>(find.byType(NavPill)).tab, HomeTab.library);
 
-      // Tap Explore in bottom bar
-      await tester.tap(find.text(AppStrings.tabExplore));
+      // Tap Explore in bottom pill (left half of NavPill)
+      await tester.tapAt(Offset(pillRect.left + 30, pillRect.center.dy));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(shellCtrl.currentIndex.value, 0);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(tester.widget<NavPill>(find.byType(NavPill)).tab, HomeTab.explore);
     });
 
-    testWidgets('Tapping Creation Studio in FAB menu navigates to CreationStudioView cleanly',
+    testWidgets('Tapping AI Generation in Create menu opens CreateScreen',
         (tester) async {
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -205,24 +192,18 @@ void main() {
       await tester.pumpWidget(wrapWithScreenUtil(const HomeShellView()));
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Open Expandable FAB
-      final triggerFinder = find.byKey(const ValueKey('expandable_nav_fab_trigger'));
-      await tester.tap(triggerFinder);
+      await tester.tap(find.byType(CreateFab));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
 
-      // Tap Creation Studio in expanded menu
-      await tester.tap(find.text('Creation Studio'));
+      await tester.tap(find.text('AI Generation'));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump(const Duration(milliseconds: 500));
 
-      // Verify CreationStudioView elements are rendered cleanly
-      expect(find.byType(CreationStudioView), findsOneWidget);
-      expect(find.text(AppStrings.studioTitle), findsWidgets);
-      expect(find.text('Surprise Me'), findsOneWidget);
+      expect(find.text('Create Image'), findsWidgets);
     });
 
-    testWidgets('Tapping AI Tools in FAB menu navigates to AiToolsView cleanly',
+    testWidgets('Create menu lists AI tools cleanly',
         (tester) async {
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
@@ -231,20 +212,13 @@ void main() {
       await tester.pumpWidget(wrapWithScreenUtil(const HomeShellView()));
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Open Expandable FAB
-      final triggerFinder = find.byKey(const ValueKey('expandable_nav_fab_trigger'));
-      await tester.tap(triggerFinder);
+      await tester.tap(find.byType(CreateFab));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      // Tap AI Tools in expanded menu
-      await tester.tap(find.text('AI Tools'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-
-      // Verify AiToolsView elements are rendered cleanly
-      expect(find.byType(AiToolsView), findsOneWidget);
-      expect(find.text('AI Tools'), findsOneWidget);
+      expect(find.text('Edit Image'), findsOneWidget);
+      expect(find.text('Remove Background'), findsOneWidget);
+      expect(find.text('Upscale 4K'), findsOneWidget);
     });
 
     testWidgets('Floating SnackBar renders on-screen above bottomNavigationBar without Scaffold overflow',

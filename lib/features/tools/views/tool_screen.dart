@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/utils/permission_helper.dart';
@@ -18,32 +19,38 @@ enum AppTool {
     'Edit Image',
     'Change anything in your photo by describing it.',
     'Apply Edit',
+    2,
   ),
   removeBackground(
     'Remove Background',
     'Cut out the subject with clean edges on a transparent background.',
     'Erase Background',
+    2,
   ),
   aiBackground(
     'AI Backgrounds',
     'Keep your subject and put it in a brand-new scene.',
     'Replace Background',
+    2,
   ),
   poster(
     'Marketing Poster',
     'Design a ready-to-post promo with your headline and offer.',
     'Create Poster',
+    2,
   ),
   upscale(
     'Upscale 4K',
     'Sharpen details and enlarge your image to 4K.',
     'Upscale to 4K',
+    4,
   );
 
-  const AppTool(this.title, this.subtitle, this.action);
+  const AppTool(this.title, this.subtitle, this.action, this.creditCost);
   final String title;
   final String subtitle;
   final String action;
+  final int creditCost;
 
   static AppTool? byLabel(String label) {
     for (final t in values) {
@@ -323,7 +330,10 @@ class _ToolScreenState extends State<ToolScreen> {
                         const SizedBox(height: 24),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 26),
-                          child: ToolButton(label: tool.action, onTap: _start),
+                          child: ToolButton(
+                            label: '${tool.action.tr} · ${tool.creditCost} Cr',
+                            onTap: _start,
+                          ),
                         ),
                         SizedBox(height: 32 + padding.bottom),
                       ],

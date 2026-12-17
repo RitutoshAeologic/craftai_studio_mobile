@@ -7,11 +7,10 @@ import '../controllers/onboarding_controller.dart';
 import 'get_started_screen.dart';
 import 'language_screen.dart';
 import 'mode_screen.dart';
-import 'religion_screen.dart';
 
 /// Orchestrates the designer onboarding flow with smooth overlapping
 /// cross-fades and precached poster assets:
-/// `LanguageScreen` → `ModeScreen` (Basic / Pro) → `ReligionScreen` →
+/// `LanguageScreen` → `ModeScreen` (Basic / Pro) →
 /// `GetStartedScreen` → `BasicShell` or `HomeShellView`.
 class OnboardingFlowView extends StatefulWidget {
   const OnboardingFlowView({super.key});
@@ -23,7 +22,6 @@ class OnboardingFlowView extends StatefulWidget {
 class _OnboardingFlowViewState extends State<OnboardingFlowView> {
   bool _precached = false;
   bool _langLeaving = false;
-  bool _religionLeaving = false;
 
   @override
   void didChangeDependencies() {
@@ -42,7 +40,6 @@ class _OnboardingFlowViewState extends State<OnboardingFlowView> {
       child: Obx(() {
       final hasLang = onboarding.language.value != null;
       final mode = onboarding.mode.value;
-      final hasReligions = onboarding.religions.isNotEmpty;
       final done = onboarding.completed.value;
 
       // 1. LanguageScreen (dissolves over ModeScreen when onLeave fires)
@@ -89,43 +86,12 @@ class _OnboardingFlowViewState extends State<OnboardingFlowView> {
         );
       }
 
-      // 3. ReligionScreen (dissolves over GetStartedScreen when onLeave fires)
-      if (!hasReligions) {
-        return PopScope(
-          canPop: false,
-          onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) onboarding.clearMode();
-          },
-          child: Stack(
-            children: [
-              if (_religionLeaving)
-                GetStartedScreen(
-                  key: const ValueKey('get-started-under-religion'),
-                  onContinue: () => onboarding.completeOnboarding(),
-                ),
-              ReligionScreen(
-                key: const ValueKey('religion-screen'),
-                onLeave: () {
-                  if (mounted && !_religionLeaving) {
-                    setState(() => _religionLeaving = true);
-                  }
-                },
-                onChosen: (chosen) async {
-                  await onboarding.setReligions(chosen);
-                  if (mounted) setState(() => _religionLeaving = false);
-                },
-              ),
-            ],
-          ),
-        );
-      }
-
-      // 4. GetStartedScreen
+      // 3. GetStartedScreen (Religion selection moved to in-app Preferences)
       if (!done) {
         return PopScope(
           canPop: false,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) onboarding.clearReligions();
+            if (!didPop) onboarding.clearMode();
           },
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 350),

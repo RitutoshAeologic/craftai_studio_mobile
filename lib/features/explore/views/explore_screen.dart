@@ -377,7 +377,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 Padding(
                   padding: const EdgeInsets.only(left: 31),
                   child: Text(
-                    'Trending Ideas',
+                    'Trending Ideas'.tr,
                     style: AppText.inter(
                       size: 16,
                       letterSpacing: AppText.track(16),
@@ -437,9 +437,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   /// Chip [i]'s label: its name, or the value picked in its menu.
   String _chipLabel(int i) => switch (i) {
-    0 => _category == 'All' ? feedFilters[0] : _category,
-    1 => _sort == FeedSort.forYou ? feedFilters[1] : _sort.label,
-    _ => _model == allModels ? feedFilters[2] : _model,
+    0 => (_category == 'All' ? feedFilters[0] : _category).tr,
+    1 => (_sort == FeedSort.forYou ? feedFilters[1] : _sort.label).tr,
+    _ => (_model == allModels ? feedFilters[2] : _model).tr,
   };
 
   bool _chipActive(int i) => switch (i) {
