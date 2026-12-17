@@ -52,6 +52,7 @@ class AuthController extends GetxController {
   // ── Password visibility toggles ───────────────────────────────────────────
   final RxBool isPasswordVisible = false.obs;
   final RxBool isConfirmPasswordVisible = false.obs;
+  final RxInt formResetTick = 0.obs;
 
   // ── Form keys ─────────────────────────────────────────────────────────────
   final loginFormKey = GlobalKey<FormState>();
@@ -139,9 +140,7 @@ class AuthController extends GetxController {
   void clearFormFields() {
     clearError();
     _clearFields();
-    resetLoginForm();
-    signupFormKey.currentState?.reset();
-    forgotFormKey.currentState?.reset();
+    formResetTick.value++;
   }
 
   void _onAuthStateChange(AuthState state) {
@@ -375,7 +374,7 @@ class AuthController extends GetxController {
       errorMessage.value = msg;
       AppLogger.e('Password reset failed for "$email": [${failure.runtimeType}] $msg', tag: 'AUTH_UI');
     } else {
-      emailCtrl.clear();
+      clearFormFields();
       AppLogger.s('Password reset link sent to "$email"', tag: 'AUTH_UI');
       _snackbar(
         title: 'Reset link sent ✉️',
@@ -487,8 +486,6 @@ class AuthController extends GetxController {
     isLoginFormValid.value = false;
     isSignupFormValid.value = false;
     isForgotFormValid.value = false;
-    emailFieldKey.currentState?.reset();
-    passwordFieldKey.currentState?.reset();
   }
 
   void _snackbar({

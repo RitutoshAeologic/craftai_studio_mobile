@@ -33,10 +33,13 @@ class LoginView extends StatelessWidget {
               border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-                child: Form(
-                  key: ctrl.loginFormKey,
-                  autovalidateMode: AutovalidateMode.disabled,
-                  child: Column(
+                child: Obx(
+                  () => KeyedSubtree(
+                    key: ValueKey('login_form_${ctrl.formResetTick.value}'),
+                    child: Form(
+                      key: ctrl.loginFormKey,
+                      autovalidateMode: AutovalidateMode.disabled,
+                      child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Obx(
@@ -126,6 +129,8 @@ class LoginView extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+        ),
             const SizedBox(height: 26),
             Wrap(
               alignment: WrapAlignment.center,

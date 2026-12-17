@@ -1,8 +1,12 @@
 import 'dart:async';
 
+import 'package:craftai_studio_mobile/core/routes/app_routes.dart';
 import 'package:craftai_studio_mobile/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:craftai_studio_mobile/features/auth/presentation/views/forgot_password_view.dart';
 import 'package:craftai_studio_mobile/features/auth/presentation/views/login_view.dart';
 import 'package:craftai_studio_mobile/features/auth/presentation/views/signup_view.dart';
+import 'package:craftai_studio_mobile/features/studio/presentation/views/create_screen.dart';
+import 'package:craftai_studio_mobile/features/tools/views/tool_screen.dart';
 import 'package:craftai_studio_mobile/shared/widgets/image_upload_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -17,6 +21,7 @@ Widget _buildTestApp(Widget home) {
     minTextAdapt: true,
     builder: (_, __) => GetMaterialApp(
       key: UniqueKey(),
+      theme: ThemeData(splashFactory: NoSplash.splashFactory),
       builder: (context, widget) {
         return GestureDetector(
           behavior: HitTestBehavior.translucent,
@@ -27,6 +32,14 @@ Widget _buildTestApp(Widget home) {
         );
       },
       home: home,
+      getPages: [
+        GetPage(name: AppRoutes.login, page: () => const LoginView()),
+        GetPage(name: AppRoutes.signup, page: () => const SignupView()),
+        GetPage(
+          name: AppRoutes.forgotPassword,
+          page: () => const ForgotPasswordView(),
+        ),
+      ],
     ),
   );
 }
@@ -252,6 +265,141 @@ void main() {
         await tester.pump();
         expect(ImageUploadTracker.active, isFalse);
         expect(find.byType(CircularProgressIndicator), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'Round 2 #1: Password reset clears email, password, and validation errors on LoginView',
+      (tester) async {
+        configureViewport(tester);
+        await tester.pumpWidget(
+          ScreenUtilInit(
+            designSize: const Size(390, 844),
+            minTextAdapt: true,
+            builder: (_, __) => GetMaterialApp(
+              key: UniqueKey(),
+              theme: ThemeData(splashFactory: NoSplash.splashFactory),
+              defaultTransition: Transition.noTransition,
+              initialRoute: AppRoutes.forgotPassword,
+              getPages: [
+                GetPage(name: AppRoutes.login, page: () => const LoginView()),
+                GetPage(
+                  name: AppRoutes.forgotPassword,
+                  page: () => const ForgotPasswordView(),
+                ),
+              ],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Simulate previously entered email & password from LoginView
+        controller.emailCtrl.text = 'user@example.com';
+        controller.passwordCtrl.text = 'secret123';
+        await tester.pumpAndSettle();
+
+        await controller.sendPasswordReset();
+        await tester.pumpAndSettle();
+
+        // Returned to LoginView with clean fields and no validation errors
+        expect(controller.emailCtrl.text, isEmpty);
+        expect(controller.passwordCtrl.text, isEmpty);
+        expect(controller.errorMessage.value, isEmpty);
+        expect(find.text('Email is required'), findsNothing);
+        expect(find.text('Password is required'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'Round 2 #2 & #3: CreateScreen has back button and keeps prompt unfocused after picking options',
+      (tester) async {
+        configureViewport(tester);
+        await tester.pumpWidget(
+          _buildTestApp(
+            Builder(
+              builder: (ctx) => Scaffold(
+                body: Center(
+                  child: GestureDetector(
+                    onTap: () => Navigator.of(ctx).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const CreateScreen(),
+                      ),
+                    ),
+                    child: const Text('Open Studio'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Open Studio'));
+        await tester.pumpAndSettle();
+
+        // Back button is present
+        expect(find.byIcon(Icons.arrow_back_ios_new_rounded), findsOneWidget);
+
+        // Focus prompt and type text
+        final promptField = find.byType(TextField);
+        await tester.tap(promptField);
+        await tester.enterText(promptField, 'A futuristic city');
+        await tester.pump();
+        expect(
+          tester.widget<TextField>(promptField).focusNode?.hasFocus,
+          isTrue,
+        );
+
+        // Open Resolution picker and select '2k'
+        await tester.tap(find.text('Resolution'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('2k'));
+        await tester.pumpAndSettle();
+
+        // Prompt field remains unfocused after returning from picker
+        expect(
+          tester.widget<TextField>(promptField).focusNode?.hasFocus ?? false,
+          isFalse,
+        );
+
+        // Back button pops back to previous screen
+        await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+        await tester.pumpAndSettle();
+        expect(find.text('Open Studio'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Edit Image: Prompt text field renders a visible border that highlights on focus',
+      (tester) async {
+        configureViewport(tester);
+        await tester.pumpWidget(
+          _buildTestApp(const ToolScreen(tool: AppTool.edit)),
+        );
+        await tester.pumpAndSettle();
+
+        final textFieldFinder = find.byType(TextField);
+        expect(textFieldFinder, findsOneWidget);
+
+        final boxFinder = find.ancestor(
+          of: textFieldFinder,
+          matching: find.byType(AnimatedContainer),
+        );
+        expect(boxFinder, findsOneWidget);
+
+        final unfocusedDecoration =
+            tester.widget<AnimatedContainer>(boxFinder).decoration
+                as BoxDecoration;
+        expect(unfocusedDecoration.border, isNotNull);
+
+        await tester.tap(textFieldFinder);
+        await tester.pumpAndSettle();
+
+        final focusedDecoration =
+            tester.widget<AnimatedContainer>(boxFinder).decoration
+                as BoxDecoration;
+        expect(focusedDecoration.border, isNotNull);
+        expect(focusedDecoration.border, isNot(equals(unfocusedDecoration.border)));
       },
     );
   });

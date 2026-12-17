@@ -656,7 +656,7 @@ class _ToolScreenState extends State<ToolScreen> {
 
 // ── Pieces (same look as Create Image) ──
 
-class _PromptBox extends StatelessWidget {
+class _PromptBox extends StatefulWidget {
   const _PromptBox({
     required this.controller,
     required this.hint,
@@ -668,15 +668,51 @@ class _PromptBox extends StatelessWidget {
   final double height;
 
   @override
-  Widget build(BuildContext context) => Container(
-    height: height,
+  State<_PromptBox> createState() => _PromptBoxState();
+}
+
+class _PromptBoxState extends State<_PromptBox> {
+  final _focusNode = FocusNode();
+  bool _focused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_onFocusChange);
+  }
+
+  void _onFocusChange() {
+    if (mounted && _focused != _focusNode.hasFocus) {
+      setState(() => _focused = _focusNode.hasFocus);
+    }
+  }
+
+  @override
+  void dispose() {
+    _focusNode
+      ..removeListener(_onFocusChange)
+      ..dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedContainer(
+    duration: const Duration(milliseconds: 160),
+    height: widget.height,
     padding: const EdgeInsets.fromLTRB(18, 8, 18, 8),
     decoration: BoxDecoration(
-      color: AppColors.promptBox,
+      color: AppColors.surfaceSubtle,
       borderRadius: BorderRadius.circular(20),
+      border: Border.all(
+        color: _focused
+            ? AppColors.brandPurple
+            : Colors.white.withValues(alpha: 0.16),
+        width: _focused ? 1.4 : 1.0,
+      ),
     ),
     child: TextField(
-      controller: controller,
+      controller: widget.controller,
+      focusNode: _focusNode,
       maxLines: null,
       expands: true,
       cursorColor: Colors.white,
@@ -684,7 +720,7 @@ class _PromptBox extends StatelessWidget {
       style: AppText.inter(size: 15, height: 1.4),
       decoration: InputDecoration(
         border: InputBorder.none,
-        hintText: hint,
+        hintText: widget.hint,
         hintMaxLines: 4,
         hintStyle: AppText.inter(
           size: 15,
