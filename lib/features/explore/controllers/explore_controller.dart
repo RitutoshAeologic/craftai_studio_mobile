@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:craftai_studio_mobile/core/utils/permission_helper.dart';
+import 'package:craftai_studio_mobile/shared/widgets/image_upload_overlay.dart';
 import 'package:craftai_studio_mobile/core/utils/app_logger.dart';
 import 'package:craftai_studio_mobile/data/models/explore_card_model.dart';
 import 'package:craftai_studio_mobile/features/studio/presentation/controllers/studio_controller.dart';
@@ -580,17 +581,20 @@ class ExploreController extends GetxController {
   /// Prompts the user to pick a photo from their device gallery, then applies
   /// the card's style to the photo using Subject-Lock in the Studio tab.
   Future<bool> remixWithMyPhoto(ExploreCardModel card) async {
-    final picked = await AppPermissionHelper.pickImageSafely(
-      source: ImageSource.gallery,
-    );
-    if (picked != null) {
-      final studioCtrl = Get.find<StudioController>();
-      final shellCtrl = Get.find<ShellController>();
-      studioCtrl.remixOnMyPhoto(card, File(picked.path));
-      shellCtrl.switchTab(1); // switch to studio
-      return true;
-    }
-    return false;
+    final res = await ImageUploadTracker.run<bool>(() async {
+      final picked = await AppPermissionHelper.pickImageSafely(
+        source: ImageSource.gallery,
+      );
+      if (picked != null) {
+        final studioCtrl = Get.find<StudioController>();
+        final shellCtrl = Get.find<ShellController>();
+        studioCtrl.remixOnMyPhoto(card, File(picked.path));
+        shellCtrl.switchTab(1); // switch to studio
+        return true;
+      }
+      return false;
+    });
+    return res ?? false;
   }
 
   /// Publishes a user creation from Library to the Explore community feed.

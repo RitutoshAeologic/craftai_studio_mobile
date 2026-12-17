@@ -18,6 +18,7 @@ import '../../../core/design/template_photos.dart';
 import '../../../core/design/craft_theme.dart';
 import '../../../shared/widgets/designer/common.dart';
 import '../../../shared/widgets/designer/top_notification.dart';
+import '../../../shared/widgets/image_upload_overlay.dart';
 import '../../studio/presentation/views/result_screen.dart';
 import 'basic_home_screen.dart' show BasicSuggestion;
 
@@ -489,26 +490,28 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
       TopNotification.show(context, text, kind: kind);
 
   Future<void> _pick(_Slot slot) async {
-    try {
-      final fake = BasicCreateScreen.pickForTest;
-      final String? picked;
-      if (fake != null) {
-        picked = await fake(slot.label);
-      } else {
-        final f = await ImagePicker().pickImage(
-          source: ImageSource.gallery,
-          maxWidth: 2048,
-          maxHeight: 2048,
-          imageQuality: 95,
-        );
-        picked = f == null ? null : await TemplatePhotos.instance.add(f.path);
+    await ImageUploadTracker.run(() async {
+      try {
+        final fake = BasicCreateScreen.pickForTest;
+        final String? picked;
+        if (fake != null) {
+          picked = await fake(slot.label);
+        } else {
+          final f = await ImagePicker().pickImage(
+            source: ImageSource.gallery,
+            maxWidth: 2048,
+            maxHeight: 2048,
+            imageQuality: 95,
+          );
+          picked = f == null ? null : await TemplatePhotos.instance.add(f.path);
+        }
+        if (picked == null || !mounted) return;
+        HapticFeedback.lightImpact();
+        setState(() => _photos[slot] = picked!);
+      } catch (_) {
+        if (mounted) _toast('Couldn’t open that image', kind: NotifyKind.error);
       }
-      if (picked == null || !mounted) return;
-      HapticFeedback.lightImpact();
-      setState(() => _photos[slot] = picked!);
-    } catch (_) {
-      if (mounted) _toast('Couldn’t open that image', kind: NotifyKind.error);
-    }
+    });
   }
 
   /// The photos in the template's left-to-right order (male, then female).

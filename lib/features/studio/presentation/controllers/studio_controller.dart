@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 import 'package:craftai_studio_mobile/shared/utils/reference_image_uploader.dart';
+import 'package:craftai_studio_mobile/shared/widgets/image_upload_overlay.dart';
 import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
 import 'package:craftai_studio_mobile/core/constants/app_strings.dart';
 import 'package:craftai_studio_mobile/data/models/explore_card_model.dart';
@@ -723,27 +724,29 @@ class StudioController extends GetxController with WidgetsBindingObserver {
   /// Explicitly uploads a local reference file to Supabase storage.
   Future<void> uploadReferencePhoto(File file) async {
     if (isBusy) return;
-    AppLogger.i('Uploading reference photo: ${file.path}', tag: 'STUDIO_UPLOAD');
-    final result = await ReferenceImageUploader.uploadReferenceImage(file);
-    if (result.url != null) {
-      AppLogger.s('Reference photo uploaded successfully: ${result.url}', tag: 'STUDIO_UPLOAD');
-      addReferenceImage(result.url!);
-    } else if (result.failure != null) {
-      AppLogger.e('Reference photo upload failed: ${result.failure!.message}', tag: 'STUDIO_UPLOAD');
-      Get.snackbar(
-        'Upload Notice',
-        result.failure!.message,
-        borderColor: AppColors.border,
-        borderWidth: 1,
-        borderRadius: 12,
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        duration: const Duration(seconds: 3),
-        icon: Icon(Icons.warning_amber_rounded, color: AppColors.accentWarning),
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: AppColors.surface,
-        colorText: AppColors.accentWarning,
-      );
-    }
+    await ImageUploadTracker.run(() async {
+      AppLogger.i('Uploading reference photo: ${file.path}', tag: 'STUDIO_UPLOAD');
+      final result = await ReferenceImageUploader.uploadReferenceImage(file);
+      if (result.url != null) {
+        AppLogger.s('Reference photo uploaded successfully: ${result.url}', tag: 'STUDIO_UPLOAD');
+        addReferenceImage(result.url!);
+      } else if (result.failure != null) {
+        AppLogger.e('Reference photo upload failed: ${result.failure!.message}', tag: 'STUDIO_UPLOAD');
+        Get.snackbar(
+          'Upload Notice',
+          result.failure!.message,
+          borderColor: AppColors.border,
+          borderWidth: 1,
+          borderRadius: 12,
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          duration: const Duration(seconds: 3),
+          icon: Icon(Icons.warning_amber_rounded, color: AppColors.accentWarning),
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: AppColors.surface,
+          colorText: AppColors.accentWarning,
+        );
+      }
+    });
   }
 
   /// Removes a reference photo at the specified index from the active set.

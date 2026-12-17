@@ -212,7 +212,7 @@ class AuthController extends GetxController {
 
   static String? validateConfirm(String? v, String password) {
     if (v == null || v.isEmpty) return 'Please confirm your password';
-    if (v != password) return 'Passwords do not match';
+    if (v != password) return 'Password does not match.';
     return null;
   }
 

@@ -11,6 +11,7 @@ import '../../../core/design/craft_theme.dart';
 import '../../../shared/widgets/designer/common.dart';
 import '../../../shared/widgets/designer/dropdown_menu.dart';
 import '../../../shared/widgets/designer/top_notification.dart';
+import '../../../shared/widgets/image_upload_overlay.dart';
 import '../../../features/studio/presentation/views/result_screen.dart';
 
 /// The Create menu's image tools. Each opens its own workflow screen.
@@ -130,20 +131,22 @@ class _ToolScreenState extends State<ToolScreen> {
 
   Future<void> _pickImage() async {
     FocusScope.of(context).unfocus();
-    try {
-      final max = tool == AppTool.upscale ? 4096.0 : 2048.0;
-      final file = await AppPermissionHelper.pickImageSafely(
-        source: ImageSource.gallery,
-        context: context,
-        maxWidth: max,
-        maxHeight: max,
-        imageQuality: 95,
-      );
-      if (file == null || !mounted) return;
-      setState(() => _imagePath = file.path);
-    } catch (_) {
-      if (mounted) _toast('Couldn’t open that image', kind: NotifyKind.error);
-    }
+    await ImageUploadTracker.run(() async {
+      try {
+        final max = tool == AppTool.upscale ? 4096.0 : 2048.0;
+        final file = await AppPermissionHelper.pickImageSafely(
+          source: ImageSource.gallery,
+          context: context,
+          maxWidth: max,
+          maxHeight: max,
+          imageQuality: 95,
+        );
+        if (file == null || !mounted) return;
+        setState(() => _imagePath = file.path);
+      } catch (_) {
+        if (mounted) _toast('Couldn’t open that image', kind: NotifyKind.error);
+      }
+    });
   }
 
   Future<void> _pick<T>(

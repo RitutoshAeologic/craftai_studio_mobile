@@ -78,6 +78,12 @@ class LoginView extends StatelessWidget {
                           onSubmitted: (_) => ctrl.signIn(),
                           validator: AuthController.validatePassword,
                           suffixIcon: IconButton(
+                            style: IconButton.styleFrom(
+                              splashFactory: NoSplash.splashFactory,
+                              overlayColor: Colors.transparent,
+                            ),
+                            splashColor: Colors.transparent,
+                            highlightColor: Colors.transparent,
                             icon: Icon(
                               ctrl.isPasswordVisible.value
                                   ? Icons.visibility_off_outlined

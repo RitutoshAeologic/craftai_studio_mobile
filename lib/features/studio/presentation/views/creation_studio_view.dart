@@ -13,6 +13,7 @@ import 'package:craftai_studio_mobile/core/utils/permission_helper.dart';
 import 'package:craftai_studio_mobile/core/constants/app_dimens.dart';
 import 'package:craftai_studio_mobile/features/shell/controllers/shell_controller.dart';
 import 'package:craftai_studio_mobile/shared/utils/reference_image_uploader.dart';
+import 'package:craftai_studio_mobile/shared/widgets/image_upload_overlay.dart';
 import '../controllers/studio_controller.dart';
 import '../widgets/studio_model_sheet.dart';
 import '../widgets/studio_advanced_settings_sheet.dart';
@@ -1693,13 +1694,15 @@ class CreationStudioView extends StatelessWidget {
                     child: OutlinedButton.icon(
                       onPressed: () async {
                         Get.back();
-                        final picked = await AppPermissionHelper.pickImageSafely(
-                          source: ImageSource.camera,
-                          context: context,
-                        );
-                        if (picked != null) {
-                          controller.addReferencePhotoFile(File(picked.path));
-                        }
+                        await ImageUploadTracker.run(() async {
+                          final picked = await AppPermissionHelper.pickImageSafely(
+                            source: ImageSource.camera,
+                            context: context,
+                          );
+                          if (picked != null) {
+                            controller.addReferencePhotoFile(File(picked.path));
+                          }
+                        });
                       },
                       style: OutlinedButton.styleFrom(
                         side: BorderSide(color: AppColors.border),
@@ -1722,13 +1725,15 @@ class CreationStudioView extends StatelessWidget {
                     child: OutlinedButton.icon(
                       onPressed: () async {
                         Get.back();
-                        final picked = await AppPermissionHelper.pickImageSafely(
-                          source: ImageSource.gallery,
-                          context: context,
-                        );
-                        if (picked != null) {
-                          controller.addReferencePhotoFile(File(picked.path));
-                        }
+                        await ImageUploadTracker.run(() async {
+                          final picked = await AppPermissionHelper.pickImageSafely(
+                            source: ImageSource.gallery,
+                            context: context,
+                          );
+                          if (picked != null) {
+                            controller.addReferencePhotoFile(File(picked.path));
+                          }
+                        });
                       },
                       style: OutlinedButton.styleFrom(
                         side: BorderSide(color: AppColors.border),
@@ -1759,27 +1764,24 @@ class CreationStudioView extends StatelessWidget {
 
   Future<void> _handleVisionScan(
       BuildContext context, StudioController controller) async {
-    final xfile = await AppPermissionHelper.pickImageSafely(
-        source: ImageSource.gallery,
-        context: context,
-        imageQuality: 85,
-        maxWidth: 1920,
-        maxHeight: 1920);
-    if (xfile != null) {
-      Get.snackbar(
-        'Analyzing Photo 🔍',
-        'Gemini 2.5 Flash is reverse-engineering style & aesthetics...',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: AppColors.surface,
-        colorText: AppColors.primary,
-        duration: const Duration(seconds: 2),
-      );
-      final upRes =
-          await ReferenceImageUploader.uploadReferenceImage(File(xfile.path));
-      if (upRes.url != null) {
-        await controller.scanPhotoToPrompt(upRes.url!);
-      }
-    }
+    await ImageUploadTracker.run(
+      () async {
+        final xfile = await AppPermissionHelper.pickImageSafely(
+            source: ImageSource.gallery,
+            context: context,
+            imageQuality: 85,
+            maxWidth: 1920,
+            maxHeight: 1920);
+        if (xfile != null) {
+          final upRes =
+              await ReferenceImageUploader.uploadReferenceImage(File(xfile.path));
+          if (upRes.url != null) {
+            await controller.scanPhotoToPrompt(upRes.url!);
+          }
+        }
+      },
+      label: 'Uploading & analyzing photo...',
+    );
   }
 
   Widget _buildSampleSlot({

@@ -19,6 +19,7 @@ import '../../../../features/studio/presentation/views/result_screen.dart';
 import '../../../../shared/widgets/designer/polish_border.dart';
 import '../../../../shared/widgets/designer/polish_text.dart';
 import '../../../../shared/widgets/designer/top_notification.dart';
+import '../../../../shared/widgets/image_upload_overlay.dart';
 
 enum CreateMode { image, video }
 
@@ -212,23 +213,25 @@ class _CreateScreenState extends State<CreateScreen> {
   }
 
   Future<void> _pickReference() async {
-    try {
-      final file = await AppPermissionHelper.pickImageSafely(
-        source: ImageSource.gallery,
-        context: context,
-        maxWidth: 2048,
-        maxHeight: 2048,
-        imageQuality: 95,
-      );
-      if (file == null || !mounted) return;
-      setState(() => _referencePath = file.path);
-      _toast(
-        'Image added · describe what to add, change, remove or restyle',
-        kind: NotifyKind.success,
-      );
-    } catch (_) {
-      if (mounted) _toast('Couldn’t open that image', kind: NotifyKind.error);
-    }
+    await ImageUploadTracker.run(() async {
+      try {
+        final file = await AppPermissionHelper.pickImageSafely(
+          source: ImageSource.gallery,
+          context: context,
+          maxWidth: 2048,
+          maxHeight: 2048,
+          imageQuality: 95,
+        );
+        if (file == null || !mounted) return;
+        setState(() => _referencePath = file.path);
+        _toast(
+          'Image added · describe what to add, change, remove or restyle',
+          kind: NotifyKind.success,
+        );
+      } catch (_) {
+        if (mounted) _toast('Couldn’t open that image', kind: NotifyKind.error);
+      }
+    });
   }
 
   // ── Prompt Polish ──

@@ -256,14 +256,14 @@ void main() {
       await tester.enterText(confirmFinder, 'different');
       await tester.pumpAndSettle();
 
-      expect(find.text('Passwords do not match'), findsOneWidget);
+      expect(find.text('Password does not match.'), findsOneWidget);
 
       // Make confirm match
       await tester.enterText(confirmFinder, 'abcdef');
       await tester.pumpAndSettle();
 
       expect(controller.isConfirmPasswordValid.value, isTrue);
-      expect(find.text('Passwords do not match'), findsNothing);
+      expect(find.text('Password does not match.'), findsNothing);
     });
   });
 }
