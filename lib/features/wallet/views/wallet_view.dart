@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
 import 'package:craftai_studio_mobile/core/constants/app_text_styles.dart';
+import 'package:craftai_studio_mobile/shared/widgets/designer/common.dart';
 import '../controllers/wallet_controller.dart';
 
 class WalletView extends StatelessWidget {
@@ -19,9 +20,8 @@ class WalletView extends StatelessWidget {
               backgroundColor: AppColors.background,
               elevation: 0,
               scrolledUnderElevation: 0,
-              leading: IconButton(
-                icon: Icon(Icons.arrow_back_ios_new, color: AppColors.textPrimary, size: 18),
-                onPressed: () => Get.back(),
+              leading: Center(
+                child: AppBackButton(onTap: () => Get.back()),
               ),
               title: Text(
                 'Wallet & Credits',

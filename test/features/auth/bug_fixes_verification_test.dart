@@ -6,6 +6,9 @@ import 'package:craftai_studio_mobile/features/auth/presentation/views/forgot_pa
 import 'package:craftai_studio_mobile/features/auth/presentation/views/login_view.dart';
 import 'package:craftai_studio_mobile/features/auth/presentation/views/signup_view.dart';
 import 'package:craftai_studio_mobile/features/studio/presentation/views/create_screen.dart';
+import 'package:craftai_studio_mobile/features/studio/presentation/views/result_screen.dart';
+import 'package:craftai_studio_mobile/core/design/designer_ai_facade.dart';
+import 'package:craftai_studio_mobile/shared/widgets/designer/common.dart';
 import 'package:craftai_studio_mobile/features/tools/views/tool_screen.dart';
 import 'package:craftai_studio_mobile/shared/widgets/image_upload_overlay.dart';
 import 'package:flutter/material.dart';
@@ -38,6 +41,10 @@ Widget _buildTestApp(Widget home) {
         GetPage(
           name: AppRoutes.forgotPassword,
           page: () => const ForgotPasswordView(),
+        ),
+        GetPage(
+          name: AppRoutes.home,
+          page: () => const Scaffold(body: Text('Home')),
         ),
       ],
     ),
@@ -400,6 +407,78 @@ void main() {
                 as BoxDecoration;
         expect(focusedDecoration.border, isNotNull);
         expect(focusedDecoration.border, isNot(equals(unfocusedDecoration.border)));
+      },
+    );
+
+    testWidgets(
+      'Round 3 #1 & #2: ResultScreen uses AppBackButton aligned to first line of multiline title',
+      (tester) async {
+        configureViewport(tester);
+        final job = GenJob(
+          1,
+          GenRequest(
+            model: ModelCatalog.auto,
+            prompt: 'Swap my face',
+            width: 720,
+            height: 1280,
+            seed: 1,
+          ),
+          const GenSettings(
+            resolution: '9:16 · High Resolution Ultra Detail Mode',
+            aspect: '9:16',
+            style: 'Realistic',
+            hasReference: true,
+          ),
+        );
+
+        await tester.pumpWidget(_buildTestApp(ResultScreen(job: job)));
+        await tester.pump();
+
+        final backBtn = find.byType(AppBackButton);
+        expect(backBtn, findsOneWidget);
+
+        final titleText = find.textContaining('9:16 · High Resolution');
+        expect(titleText, findsOneWidget);
+
+        // Back button top is near the top of the header row (aligned with first line,
+        // not shifted down to the vertical center of a tall multiline title)
+        final backRect = tester.getRect(backBtn);
+        final titleRect = tester.getRect(titleText);
+        expect(backRect.top, lessThan(titleRect.top));
+        expect((titleRect.top - backRect.top).abs(), lessThanOrEqualTo(16));
+      },
+    );
+
+    testWidgets(
+      'Round 3 #3: LoginView keyboard Done only dismisses keyboard; Sign In button submits & dismisses',
+      (tester) async {
+        configureViewport(tester);
+        await tester.pumpWidget(_buildTestApp(const LoginView()));
+        await tester.pumpAndSettle();
+
+        final emailField = find.widgetWithText(TextFormField, 'you@example.com');
+        final passwordField = find.widgetWithText(TextFormField, '••••••••');
+
+        await tester.enterText(emailField, 'user@example.com');
+        await tester.enterText(passwordField, 'secret123');
+        await tester.pumpAndSettle();
+
+        // Focus password field and press keyboard Done
+        await tester.tap(passwordField);
+        await tester.pump();
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pumpAndSettle();
+
+        // Done must NOT trigger sign-in
+        expect(mockRepo.signInCalls, 0);
+
+        // Re-focus password field, then explicitly tap Sign In button
+        await tester.tap(passwordField);
+        await tester.pump();
+        await tester.tap(find.text('Sign In'));
+        await tester.pumpAndSettle();
+
+        expect(mockRepo.signInCalls, 1);
       },
     );
   });

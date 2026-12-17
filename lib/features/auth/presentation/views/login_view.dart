@@ -78,7 +78,8 @@ class LoginView extends StatelessWidget {
                           obscureText: !ctrl.isPasswordVisible.value,
                           textInputAction: TextInputAction.done,
                           autovalidateMode: AutovalidateMode.onUserInteraction,
-                          onSubmitted: (_) => ctrl.signIn(),
+                          onSubmitted: (_) =>
+                              FocusManager.instance.primaryFocus?.unfocus(),
                           validator: AuthController.validatePassword,
                           suffixIcon: IconButton(
                             style: IconButton.styleFrom(
@@ -121,7 +122,10 @@ class LoginView extends StatelessWidget {
                         () => CraftBrandButton(
                           label: 'Sign In'.tr,
                           isLoading: ctrl.isLoading.value,
-                          onTap: ctrl.signIn,
+                          onTap: () {
+                            FocusManager.instance.primaryFocus?.unfocus();
+                            ctrl.signIn();
+                          },
                         ),
                       ),
                     ],

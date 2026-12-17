@@ -381,25 +381,7 @@ class _BasicLibraryViewerState extends State<BasicLibraryViewer> {
           Positioned(
             left: 16,
             top: pad.top + 12,
-            child: Semantics(
-              button: true,
-              label: 'Back',
-              child: GestureDetector(
-                onTap: () => Navigator.of(context).maybePop(),
-                child: const GlassBox(
-                  width: 45,
-                  height: 45,
-                  radius: 22.5,
-                  child: Center(
-                    child: Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      size: 18,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            child: const AppBackButton(),
           ),
           Positioned(
             left: 26,

@@ -219,33 +219,37 @@ class _JobViewState extends State<_JobView>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    IconButton(
+                    AppBackButton(
                       tooltip: job.active ? 'Back (keeps generating)' : 'Back',
-                      onPressed: () => Navigator.of(context).maybePop(),
-                      icon: const Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        size: 20,
-                      ),
                     ),
                     Expanded(
-                      child: Text(
-                        '${job.modelName} · ${job.settings.resolution}',
-                        textAlign: TextAlign.center,
-                        style: AppText.inter(
-                          size: 15,
-                          color: AppColors.textMuted,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 11, left: 8, right: 8),
+                        child: Text(
+                          '${job.modelName} · ${job.settings.resolution}',
+                          textAlign: TextAlign.center,
+                          style: AppText.inter(
+                            size: 15,
+                            color: AppColors.textMuted,
+                            height: 1.4,
+                          ),
                         ),
                       ),
                     ),
                     if (done)
-                      IconButton(
-                        tooltip: AppStrings.shareLabel,
-                        onPressed: () => showShareSheet(context, item),
-                        icon: const Icon(Icons.share_rounded, size: 20),
+                      SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: IconButton(
+                          tooltip: AppStrings.shareLabel,
+                          onPressed: () => showShareSheet(context, item),
+                          icon: const Icon(Icons.share_rounded, size: 20),
+                        ),
                       )
                     else
-                      const SizedBox(width: 48),
+                      const SizedBox(width: 44, height: 44),
                   ],
                 ),
                 const SizedBox(height: 16),

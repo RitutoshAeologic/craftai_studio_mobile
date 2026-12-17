@@ -547,29 +547,11 @@ class _CreateScreenState extends State<CreateScreen> {
                             child: Row(
                               children: [
                                 if (Navigator.of(context).canPop()) ...[
-                                  Semantics(
-                                    button: true,
-                                    label: 'Back',
-                                    child: GestureDetector(
-                                      onTap: () {
-                                        _dismissPromptFocus();
-                                        Navigator.of(context).maybePop();
-                                      },
-                                      child: GlassBox(
-                                        width: 44,
-                                        height: 44,
-                                        radius: 22,
-                                        gradient: AppGradients.glass(
-                                          from: 0.16,
-                                          to: 0.06,
-                                        ),
-                                        child: const Icon(
-                                          Icons.arrow_back_ios_new_rounded,
-                                          size: 18,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                    ),
+                                  AppBackButton(
+                                    onTap: () {
+                                      _dismissPromptFocus();
+                                      Navigator.of(context).maybePop();
+                                    },
                                   ),
                                   const SizedBox(width: 10),
                                 ],

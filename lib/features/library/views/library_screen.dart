@@ -822,13 +822,9 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
             sliver: SliverToBoxAdapter(
               child: Row(
                 children: [
-                  IconButton(
-                    tooltip: 'Back',
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      size: 20,
-                    ),
+                  const Padding(
+                    padding: EdgeInsets.only(left: 8),
+                    child: AppBackButton(tooltip: 'Back'),
                   ),
                   const Spacer(),
                   IconButton(

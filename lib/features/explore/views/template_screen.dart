@@ -327,25 +327,9 @@ class _TemplateScreenState extends State<TemplateScreen> {
   Widget _title() => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 22),
     child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(
-          button: true,
-          label: 'Back',
-          child: GestureDetector(
-            onTap: () => Navigator.of(context).maybePop(),
-            child: GlassBox(
-              width: 44,
-              height: 44,
-              radius: 22,
-              gradient: OptionCard.fill,
-              child: const Icon(
-                Icons.arrow_back_ios_new_rounded,
-                size: 18,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ),
+        const AppBackButton(),
         const SizedBox(width: 14),
         Expanded(
           child: Column(

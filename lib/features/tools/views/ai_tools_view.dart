@@ -9,6 +9,7 @@ import 'package:craftai_studio_mobile/core/constants/app_dimens.dart';
 import 'package:craftai_studio_mobile/core/constants/app_icons.dart';
 import 'package:craftai_studio_mobile/core/constants/app_text_styles.dart';
 import 'package:craftai_studio_mobile/core/utils/permission_helper.dart';
+import 'package:craftai_studio_mobile/shared/widgets/designer/common.dart';
 import 'package:craftai_studio_mobile/shared/widgets/image_upload_overlay.dart';
 import 'package:craftai_studio_mobile/shared/widgets/glass/glass_icon_tile.dart';
 import 'package:craftai_studio_mobile/shared/widgets/glass/luminous_mesh_canvas.dart';
@@ -52,16 +53,11 @@ class AiToolsView extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   if (!embeddedInShell && Navigator.of(context).canPop()) ...[
-                    IconButton(
-                      icon: Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        color: AppColors.textPrimary,
-                        size: 20.sp,
-                      ),
+                    AppBackButton(
                       tooltip: 'Back',
-                      onPressed: () => Get.back(),
+                      onTap: () => Get.back(),
                     ),
-                    SizedBox(width: 4.w),
+                    SizedBox(width: 8.w),
                   ],
                     Expanded(
                       child: Column(
