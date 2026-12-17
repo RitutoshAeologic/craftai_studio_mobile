@@ -33,10 +33,13 @@ class LoginView extends StatelessWidget {
               border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-                child: Form(
-                  key: ctrl.loginFormKey,
-                  autovalidateMode: AutovalidateMode.disabled,
-                  child: Column(
+                child: Obx(
+                  () => KeyedSubtree(
+                    key: ValueKey('login_form_${ctrl.formResetTick.value}'),
+                    child: Form(
+                      key: ctrl.loginFormKey,
+                      autovalidateMode: AutovalidateMode.disabled,
+                      child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Obx(
@@ -75,9 +78,16 @@ class LoginView extends StatelessWidget {
                           obscureText: !ctrl.isPasswordVisible.value,
                           textInputAction: TextInputAction.done,
                           autovalidateMode: AutovalidateMode.onUserInteraction,
-                          onSubmitted: (_) => ctrl.signIn(),
+                          onSubmitted: (_) =>
+                              FocusManager.instance.primaryFocus?.unfocus(),
                           validator: AuthController.validatePassword,
                           suffixIcon: IconButton(
+                            style: IconButton.styleFrom(
+                              splashFactory: NoSplash.splashFactory,
+                              overlayColor: Colors.transparent,
+                            ),
+                            splashColor: Colors.transparent,
+                            highlightColor: Colors.transparent,
                             icon: Icon(
                               ctrl.isPasswordVisible.value
                                   ? Icons.visibility_off_outlined
@@ -112,7 +122,10 @@ class LoginView extends StatelessWidget {
                         () => CraftBrandButton(
                           label: 'Sign In'.tr,
                           isLoading: ctrl.isLoading.value,
-                          onTap: ctrl.signIn,
+                          onTap: () {
+                            FocusManager.instance.primaryFocus?.unfocus();
+                            ctrl.signIn();
+                          },
                         ),
                       ),
                     ],
@@ -120,6 +133,8 @@ class LoginView extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+        ),
             const SizedBox(height: 26),
             Wrap(
               alignment: WrapAlignment.center,

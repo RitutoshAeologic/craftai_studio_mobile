@@ -12,6 +12,7 @@ import '../../../core/design/craft_theme.dart';
 import '../../../shared/widgets/designer/common.dart';
 import '../../../shared/widgets/designer/dropdown_menu.dart';
 import '../../../shared/widgets/designer/top_notification.dart';
+import '../../../shared/widgets/image_upload_overlay.dart';
 import '../../../features/studio/presentation/views/result_screen.dart';
 
 /// The Create menu's image tools. Each opens its own workflow screen.
@@ -136,20 +137,22 @@ class _ToolScreenState extends State<ToolScreen> {
 
   Future<void> _pickImage() async {
     FocusScope.of(context).unfocus();
-    try {
-      final max = tool == AppTool.upscale ? 4096.0 : 2048.0;
-      final file = await AppPermissionHelper.pickImageSafely(
-        source: ImageSource.gallery,
-        context: context,
-        maxWidth: max,
-        maxHeight: max,
-        imageQuality: 95,
-      );
-      if (file == null || !mounted) return;
-      setState(() => _imagePath = file.path);
-    } catch (_) {
-      if (mounted) _toast('Couldn’t open that image', kind: NotifyKind.error);
-    }
+    await ImageUploadTracker.run(() async {
+      try {
+        final max = tool == AppTool.upscale ? 4096.0 : 2048.0;
+        final file = await AppPermissionHelper.pickImageSafely(
+          source: ImageSource.gallery,
+          context: context,
+          maxWidth: max,
+          maxHeight: max,
+          imageQuality: 95,
+        );
+        if (file == null || !mounted) return;
+        setState(() => _imagePath = file.path);
+      } catch (_) {
+        if (mounted) _toast('Couldn’t open that image', kind: NotifyKind.error);
+      }
+    });
   }
 
   Future<void> _pick<T>(
@@ -372,25 +375,9 @@ class _ToolScreenState extends State<ToolScreen> {
   Widget _title() => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 22),
     child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(
-          button: true,
-          label: 'Back',
-          child: GestureDetector(
-            onTap: () => Navigator.of(context).maybePop(),
-            child: GlassBox(
-              width: 44,
-              height: 44,
-              radius: 22,
-              gradient: OptionCard.fill,
-              child: const Icon(
-                Icons.arrow_back_ios_new_rounded,
-                size: 18,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ),
+        const AppBackButton(),
         const SizedBox(width: 14),
         Expanded(
           child: Column(
@@ -674,7 +661,7 @@ class _ToolScreenState extends State<ToolScreen> {
 
 // ── Pieces (same look as Create Image) ──
 
-class _PromptBox extends StatelessWidget {
+class _PromptBox extends StatefulWidget {
   const _PromptBox({
     required this.controller,
     required this.hint,
@@ -686,15 +673,51 @@ class _PromptBox extends StatelessWidget {
   final double height;
 
   @override
-  Widget build(BuildContext context) => Container(
-    height: height,
+  State<_PromptBox> createState() => _PromptBoxState();
+}
+
+class _PromptBoxState extends State<_PromptBox> {
+  final _focusNode = FocusNode();
+  bool _focused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_onFocusChange);
+  }
+
+  void _onFocusChange() {
+    if (mounted && _focused != _focusNode.hasFocus) {
+      setState(() => _focused = _focusNode.hasFocus);
+    }
+  }
+
+  @override
+  void dispose() {
+    _focusNode
+      ..removeListener(_onFocusChange)
+      ..dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedContainer(
+    duration: const Duration(milliseconds: 160),
+    height: widget.height,
     padding: const EdgeInsets.fromLTRB(18, 8, 18, 8),
     decoration: BoxDecoration(
-      color: AppColors.promptBox,
+      color: AppColors.surfaceSubtle,
       borderRadius: BorderRadius.circular(20),
+      border: Border.all(
+        color: _focused
+            ? AppColors.brandPurple
+            : Colors.white.withValues(alpha: 0.16),
+        width: _focused ? 1.4 : 1.0,
+      ),
     ),
     child: TextField(
-      controller: controller,
+      controller: widget.controller,
+      focusNode: _focusNode,
       maxLines: null,
       expands: true,
       cursorColor: Colors.white,
@@ -702,7 +725,7 @@ class _PromptBox extends StatelessWidget {
       style: AppText.inter(size: 15, height: 1.4),
       decoration: InputDecoration(
         border: InputBorder.none,
-        hintText: hint,
+        hintText: widget.hint,
         hintMaxLines: 4,
         hintStyle: AppText.inter(
           size: 15,

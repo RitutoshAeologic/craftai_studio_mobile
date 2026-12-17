@@ -20,22 +20,11 @@ class ForgotPasswordView extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Row(
               children: [
-                GlassBox(
-                  width: 48,
-                  height: 48,
-                  radius: 24,
-                  gradient: AppGradients.glass(from: 0.16, to: 0.06),
-                  child: IconButton(
-                    onPressed: () {
-                      ctrl.clearError();
-                      Get.back();
-                    },
-                    icon: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                  ),
+                AppBackButton(
+                  onTap: () {
+                    ctrl.clearError();
+                    Get.back();
+                  },
                 ),
               ],
             ),

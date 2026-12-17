@@ -16,6 +16,8 @@ import 'package:craftai_studio_mobile/core/utils/app_logger.dart';
 class AppPermissionHelper {
   AppPermissionHelper._();
 
+  static bool _isPickerActive = false;
+
   /// Requests Camera permission if not yet granted.
   /// Shows an "Open Settings" dialog if permanently denied.
   /// Returns `true` if permission is granted, `false` otherwise.
@@ -102,57 +104,63 @@ class AppPermissionHelper {
     double? maxHeight,
     CameraDevice preferredCameraDevice = CameraDevice.rear,
   }) async {
-    final imagePicker = picker ?? ImagePicker();
-
-    // If source is camera, check/request camera permission first
-    if (source == ImageSource.camera) {
-      final hasPermission = await ensureCameraPermission(context: context);
-      if (!hasPermission) return null;
-    }
-
+    if (_isPickerActive) return null;
+    _isPickerActive = true;
     try {
-      final picked = await imagePicker.pickImage(
-        source: source,
-        imageQuality: imageQuality,
-        maxWidth: maxWidth,
-        maxHeight: maxHeight,
-        preferredCameraDevice: preferredCameraDevice,
-      );
-      return picked;
-    } on PlatformException catch (e) {
-      AppLogger.e('PlatformException during pickImage: [${e.code}] ${e.message}', tag: 'PERMISSION');
+      final imagePicker = picker ?? ImagePicker();
 
-      final isCameraError = e.code == 'camera_access_denied' ||
-          (e.message?.toLowerCase().contains('camera') ?? false);
-      final isPhotoError = e.code == 'photo_access_denied' ||
-          (e.message?.toLowerCase().contains('photo') ?? false);
-
-      if (context != null && !context.mounted) return null;
-
-      if (isCameraError) {
-        showPermissionBlockedDialog(
-          context: context,
-          title: 'Camera Access Needed',
-          message:
-              'Camera permission was not granted. Please allow camera access in Device Settings to take reference photos.',
-          icon: Icons.camera_alt_outlined,
-        );
-      } else if (isPhotoError) {
-        showPermissionBlockedDialog(
-          context: context,
-          title: 'Photo Access Needed',
-          message:
-              'Photo library access was not granted. Please allow photo access in Device Settings to select pictures.',
-          icon: Icons.photo_library_outlined,
-        );
-      } else {
-        _showNotice('Photo Selection', e.message ?? 'Could not open camera or gallery.');
+      // If source is camera, check/request camera permission first
+      if (source == ImageSource.camera) {
+        final hasPermission = await ensureCameraPermission(context: context);
+        if (!hasPermission) return null;
       }
-      return null;
-    } catch (e) {
-      AppLogger.e('Unexpected error during pickImage: $e', tag: 'PERMISSION');
-      _showNotice('Photo Selection', 'Could not access the selected photo.');
-      return null;
+
+      try {
+        final picked = await imagePicker.pickImage(
+          source: source,
+          imageQuality: imageQuality,
+          maxWidth: maxWidth,
+          maxHeight: maxHeight,
+          preferredCameraDevice: preferredCameraDevice,
+        );
+        return picked;
+      } on PlatformException catch (e) {
+        AppLogger.e('PlatformException during pickImage: [${e.code}] ${e.message}', tag: 'PERMISSION');
+
+        final isCameraError = e.code == 'camera_access_denied' ||
+            (e.message?.toLowerCase().contains('camera') ?? false);
+        final isPhotoError = e.code == 'photo_access_denied' ||
+            (e.message?.toLowerCase().contains('photo') ?? false);
+
+        if (context != null && !context.mounted) return null;
+
+        if (isCameraError) {
+          showPermissionBlockedDialog(
+            context: context,
+            title: 'Camera Access Needed',
+            message:
+                'Camera permission was not granted. Please allow camera access in Device Settings to take reference photos.',
+            icon: Icons.camera_alt_outlined,
+          );
+        } else if (isPhotoError) {
+          showPermissionBlockedDialog(
+            context: context,
+            title: 'Photo Access Needed',
+            message:
+                'Photo library access was not granted. Please allow photo access in Device Settings to select pictures.',
+            icon: Icons.photo_library_outlined,
+          );
+        } else {
+          _showNotice('Photo Selection', e.message ?? 'Could not open camera or gallery.');
+        }
+        return null;
+      } catch (e) {
+        AppLogger.e('Unexpected error during pickImage: $e', tag: 'PERMISSION');
+        _showNotice('Photo Selection', 'Could not access the selected photo.');
+        return null;
+      }
+    } finally {
+      _isPickerActive = false;
     }
   }
 

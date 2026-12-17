@@ -181,7 +181,7 @@ void main() {
       expect(find.text('Create Account'), findsWidgets);
       expect(find.widgetWithText(TextFormField, 'Your creator name'), findsOneWidget);
       expect(find.widgetWithText(TextFormField, 'you@example.com'), findsOneWidget);
-      expect(find.widgetWithText(TextFormField, 'At least 6 characters'), findsWidgets);
+      expect(find.widgetWithText(TextFormField, 'Password should be at least 6 characters.'), findsWidgets);
       expect(find.widgetWithText(TextFormField, 'Re-enter password'), findsOneWidget);
       expect(find.textContaining('Already have an account?'), findsOneWidget);
       expect(find.text('Sign in'), findsOneWidget);
@@ -228,7 +228,7 @@ void main() {
 
       // Mismatch
       expect(controller.isConfirmPasswordValid.value, isFalse);
-      expect(find.text('Passwords do not match'), findsOneWidget);
+      expect(find.text('Password does not match.'), findsOneWidget);
       expect(find.text('Passwords match'), findsNothing);
 
       // Match
@@ -236,7 +236,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(controller.isConfirmPasswordValid.value, isTrue);
-      expect(find.text('Passwords do not match'), findsNothing);
+      expect(find.text('Password does not match.'), findsNothing);
     });
 
     testWidgets('Use Case S4: Submitting complete form triggers signUpWithEmail with all parameters', (tester) async {

@@ -19,6 +19,7 @@ import '../../../../features/studio/presentation/views/result_screen.dart';
 import '../../../../shared/widgets/designer/polish_border.dart';
 import '../../../../shared/widgets/designer/polish_text.dart';
 import '../../../../shared/widgets/designer/top_notification.dart';
+import '../../../../shared/widgets/image_upload_overlay.dart';
 
 enum CreateMode { image, video }
 
@@ -51,6 +52,7 @@ class CreateScreen extends StatefulWidget {
 class _CreateScreenState extends State<CreateScreen> {
   CreateMode _mode = CreateMode.image;
   final _prompt = TextEditingController();
+  final _promptFocus = FocusNode();
   String _style = 'Realistic';
   // 1k is the cloud's native size; 2k / 4k enlarge it on the phone.
   String _resolution = '1k';
@@ -134,10 +136,16 @@ class _CreateScreenState extends State<CreateScreen> {
 
   @override
   void dispose() {
+    _promptFocus.dispose();
     _prompt
       ..removeListener(_onPromptChanged)
       ..dispose();
     super.dispose();
+  }
+
+  void _dismissPromptFocus() {
+    _promptFocus.unfocus();
+    FocusManager.instance.primaryFocus?.unfocus();
   }
 
   void _toast(
@@ -158,7 +166,7 @@ class _CreateScreenState extends State<CreateScreen> {
   // ── Reference image ──
 
   Future<void> _onReference(BuildContext anchor) async {
-    FocusScope.of(context).unfocus();
+    _dismissPromptFocus();
     if (_referencePath == null) return _pickReference();
     String edit(EditStrength e) => 'Edit: ${e.label}';
     await _pick(
@@ -212,23 +220,28 @@ class _CreateScreenState extends State<CreateScreen> {
   }
 
   Future<void> _pickReference() async {
-    try {
-      final file = await AppPermissionHelper.pickImageSafely(
-        source: ImageSource.gallery,
-        context: context,
-        maxWidth: 2048,
-        maxHeight: 2048,
-        imageQuality: 95,
-      );
-      if (file == null || !mounted) return;
-      setState(() => _referencePath = file.path);
-      _toast(
-        'Image added · describe what to add, change, remove or restyle',
-        kind: NotifyKind.success,
-      );
-    } catch (_) {
-      if (mounted) _toast('Couldn’t open that image', kind: NotifyKind.error);
-    }
+    _dismissPromptFocus();
+    await ImageUploadTracker.run(() async {
+      try {
+        final file = await AppPermissionHelper.pickImageSafely(
+          source: ImageSource.gallery,
+          context: context,
+          maxWidth: 2048,
+          maxHeight: 2048,
+          imageQuality: 95,
+        );
+        if (!mounted) return;
+        _dismissPromptFocus();
+        if (file == null) return;
+        setState(() => _referencePath = file.path);
+        _toast(
+          'Image added · describe what to add, change, remove or restyle',
+          kind: NotifyKind.success,
+        );
+      } catch (_) {
+        if (mounted) _toast('Couldn’t open that image', kind: NotifyKind.error);
+      }
+    });
   }
 
   // ── Prompt Polish ──
@@ -241,7 +254,7 @@ class _CreateScreenState extends State<CreateScreen> {
       _polishCall?.cancel();
       return;
     }
-    FocusScope.of(context).unfocus();
+    _dismissPromptFocus();
     final idea = _prompt.text.trim();
     if (idea.isEmpty) {
       _toast('Write a short idea first, then Polish it');
@@ -307,7 +320,7 @@ class _CreateScreenState extends State<CreateScreen> {
     String current,
     ValueChanged<String> onPicked,
   ) async {
-    FocusScope.of(context).unfocus();
+    _dismissPromptFocus();
     setState(() => _openPicker = title);
     final box = anchor.findRenderObject()! as RenderBox;
     // Relative to the navigator the menu is shown in (the app is scaled to
@@ -327,6 +340,7 @@ class _CreateScreenState extends State<CreateScreen> {
     );
     // Completes as the menu starts closing, so the chevron turns back with it.
     if (!mounted) return;
+    _dismissPromptFocus();
     setState(() {
       _openPicker = null;
       if (picked != null) onPicked(picked);
@@ -334,7 +348,7 @@ class _CreateScreenState extends State<CreateScreen> {
   }
 
   Future<void> _generate() async {
-    FocusScope.of(context).unfocus();
+    _dismissPromptFocus();
     final text = _prompt.text.trim();
     if (text.isEmpty) {
       _toast('Describe what you want to create first');
@@ -493,7 +507,10 @@ class _CreateScreenState extends State<CreateScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       resizeToAvoidBottomInset: true,
-      body: Stack(
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: _dismissPromptFocus,
+        child: Stack(
         children: [
           GlowBackground(dy: headerTop - 49),
           Positioned(
@@ -527,9 +544,27 @@ class _CreateScreenState extends State<CreateScreen> {
                           const SizedBox(height: 37),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: _ModeSwitch(
-                              mode: _mode,
-                              onChanged: (m) => setState(() => _mode = m),
+                            child: Row(
+                              children: [
+                                if (Navigator.of(context).canPop()) ...[
+                                  AppBackButton(
+                                    onTap: () {
+                                      _dismissPromptFocus();
+                                      Navigator.of(context).maybePop();
+                                    },
+                                  ),
+                                  const SizedBox(width: 10),
+                                ],
+                                Expanded(
+                                  child: _ModeSwitch(
+                                    mode: _mode,
+                                    onChanged: (m) {
+                                      _dismissPromptFocus();
+                                      setState(() => _mode = m);
+                                    },
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           const SizedBox(height: 13),
@@ -630,6 +665,7 @@ class _CreateScreenState extends State<CreateScreen> {
             ),
           ),
         ],
+        ),
       ),
     );
   }
@@ -705,6 +741,7 @@ class _CreateScreenState extends State<CreateScreen> {
                             Positioned.fill(
                               child: TextField(
                                 controller: _prompt,
+                                focusNode: _promptFocus,
                                 maxLines: null,
                                 expands: true,
                                 cursorColor: Colors.white,

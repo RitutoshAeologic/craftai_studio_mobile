@@ -13,6 +13,7 @@ import 'package:craftai_studio_mobile/features/shell/controllers/shell_controlle
 import 'package:craftai_studio_mobile/features/library/controllers/library_controller.dart';
 import 'package:craftai_studio_mobile/core/utils/permission_helper.dart';
 import 'package:craftai_studio_mobile/shared/utils/reference_image_uploader.dart';
+import 'package:craftai_studio_mobile/shared/widgets/image_upload_overlay.dart';
 
 /// [ToolsController] drives the 6 MeiGen Skills Toolbox:
 /// 1. ✂️ Remove Background (One tap, transparent PNG)
@@ -196,28 +197,30 @@ class ToolsController extends GetxController {
 
   /// Picks a photo from Gallery or Camera with resilient permission handling
   Future<File?> pickImage(ImageSource source) async {
-    try {
-      final xfile = await AppPermissionHelper.pickImageSafely(
-        source: source,
-        picker: _picker,
-        imageQuality: 90,
-      );
-      if (xfile != null) {
-        final file = File(xfile.path);
-        final err = ReferenceImageUploader.validateFile(file);
-        if (err != null) {
-          _showNotice('Invalid Photo', err.message);
-          return null;
+    return ImageUploadTracker.run<File>(() async {
+      try {
+        final xfile = await AppPermissionHelper.pickImageSafely(
+          source: source,
+          picker: _picker,
+          imageQuality: 90,
+        );
+        if (xfile != null) {
+          final file = File(xfile.path);
+          final err = ReferenceImageUploader.validateFile(file);
+          if (err != null) {
+            _showNotice('Invalid Photo', err.message);
+            return null;
+          }
+          inputImagePath.value = file.path;
+          resultImageUrl.value = null;
+          return file;
         }
-        inputImagePath.value = file.path;
-        resultImageUrl.value = null;
-        return file;
+      } catch (e) {
+        AppLogger.e('Error picking image: $e', tag: 'TOOLS');
+        _showNotice('Photo Selection', 'Could not access selected photo.');
       }
-    } catch (e) {
-      AppLogger.e('Error picking image: $e', tag: 'TOOLS');
-      _showNotice('Photo Selection', 'Could not access selected photo.');
-    }
-    return null;
+      return null;
+    });
   }
 
   /// Safe snackbar dispatch that guards against headless test runners

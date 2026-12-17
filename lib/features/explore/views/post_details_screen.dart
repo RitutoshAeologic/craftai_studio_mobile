@@ -22,6 +22,7 @@ import '../../studio/presentation/views/create_screen.dart';
 import '../../../shared/widgets/designer/common.dart';
 import '../../../shared/widgets/designer/feed_card.dart';
 import '../../../shared/widgets/designer/top_notification.dart';
+import '../../../shared/widgets/image_upload_overlay.dart';
 
 /// Opens [item]'s details page: the tapped card's image springs up into
 /// the page with an elastic stretch (shared-element transition) while the
@@ -600,8 +601,8 @@ class _MonetizationAndRemix extends StatelessWidget {
 
   Future<void> _remixWithMyPhoto(BuildContext context) async {
     HapticFeedback.lightImpact();
-    final picked = await AppPermissionHelper.pickImageSafely(
-      source: ImageSource.gallery,
+    final picked = await ImageUploadTracker.run<XFile>(
+      () => AppPermissionHelper.pickImageSafely(source: ImageSource.gallery),
     );
     if (picked == null || !context.mounted) return;
     final card = _toExploreCard(item.post);

@@ -52,6 +52,7 @@ class AuthController extends GetxController {
   // ── Password visibility toggles ───────────────────────────────────────────
   final RxBool isPasswordVisible = false.obs;
   final RxBool isConfirmPasswordVisible = false.obs;
+  final RxInt formResetTick = 0.obs;
 
   // ── Form keys ─────────────────────────────────────────────────────────────
   final loginFormKey = GlobalKey<FormState>();
@@ -139,9 +140,7 @@ class AuthController extends GetxController {
   void clearFormFields() {
     clearError();
     _clearFields();
-    resetLoginForm();
-    signupFormKey.currentState?.reset();
-    forgotFormKey.currentState?.reset();
+    formResetTick.value++;
   }
 
   void _onAuthStateChange(AuthState state) {
@@ -212,7 +211,7 @@ class AuthController extends GetxController {
 
   static String? validateConfirm(String? v, String password) {
     if (v == null || v.isEmpty) return 'Please confirm your password';
-    if (v != password) return 'Passwords do not match';
+    if (v != password) return 'Password does not match.';
     return null;
   }
 
@@ -487,8 +486,6 @@ class AuthController extends GetxController {
     isLoginFormValid.value = false;
     isSignupFormValid.value = false;
     isForgotFormValid.value = false;
-    emailFieldKey.currentState?.reset();
-    passwordFieldKey.currentState?.reset();
   }
 
   void _snackbar({

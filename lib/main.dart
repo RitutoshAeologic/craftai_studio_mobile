@@ -23,6 +23,7 @@ import 'features/studio/domain/repositories/i_studio_repository.dart';
 import 'features/studio/presentation/controllers/studio_controller.dart';
 import 'features/tools/controllers/tools_controller.dart';
 import 'features/wallet/controllers/wallet_controller.dart';
+import 'shared/widgets/image_upload_overlay.dart';
 import 'shared/widgets/offline_banner.dart';
 
 void main() async {
@@ -91,9 +92,15 @@ class CraftAIStudioApp extends StatelessWidget {
           defaultTransition: Transition.fadeIn,
           transitionDuration: const Duration(milliseconds: 250),
           builder: (context, widget) {
-            return DesignScale(
-              child: OfflineBannerOverlay(
-                child: widget ?? const SizedBox.shrink(),
+            return GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+              child: DesignScale(
+                child: ImageUploadOverlay(
+                  child: OfflineBannerOverlay(
+                    child: widget ?? const SizedBox.shrink(),
+                  ),
+                ),
               ),
             );
           },

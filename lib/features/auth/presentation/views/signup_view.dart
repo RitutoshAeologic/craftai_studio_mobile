@@ -20,22 +20,11 @@ class SignupView extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
             child: Row(
               children: [
-                GlassBox(
-                  width: 48,
-                  height: 48,
-                  radius: 24,
-                  gradient: AppGradients.glass(from: 0.16, to: 0.06),
-                  child: IconButton(
-                    onPressed: () {
-                      ctrl.clearFormFields();
-                      Get.back();
-                    },
-                    icon: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      color: Colors.white,
-                      size: 18,
-                    ),
-                  ),
+                AppBackButton(
+                  onTap: () {
+                    ctrl.clearFormFields();
+                    Get.back();
+                  },
                 ),
               ],
             ),
@@ -67,7 +56,7 @@ class SignupView extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
                       child: Form(
                         key: ctrl.signupFormKey,
-                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        autovalidateMode: AutovalidateMode.disabled,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -109,7 +98,7 @@ class SignupView extends StatelessWidget {
                               () => CraftAuthField(
                                 controller: ctrl.passwordCtrl,
                                 label: 'Password',
-                                hintText: 'At least 6 characters',
+                                hintText: 'Password should be at least 6 characters.',
                                 prefixIcon: Icons.lock_outline_rounded,
                                 obscureText: !ctrl.isPasswordVisible.value,
                                 textInputAction: TextInputAction.next,
@@ -117,6 +106,12 @@ class SignupView extends StatelessWidget {
                                     AutovalidateMode.onUserInteraction,
                                 validator: AuthController.validatePassword,
                                 suffixIcon: IconButton(
+                                  style: IconButton.styleFrom(
+                                    splashFactory: NoSplash.splashFactory,
+                                    overlayColor: Colors.transparent,
+                                  ),
+                                  splashColor: Colors.transparent,
+                                  highlightColor: Colors.transparent,
                                   icon: Icon(
                                     ctrl.isPasswordVisible.value
                                         ? Icons.visibility_off_outlined
@@ -146,6 +141,12 @@ class SignupView extends StatelessWidget {
                                   ctrl.passwordCtrl.text,
                                 ),
                                 suffixIcon: IconButton(
+                                  style: IconButton.styleFrom(
+                                    splashFactory: NoSplash.splashFactory,
+                                    overlayColor: Colors.transparent,
+                                  ),
+                                  splashColor: Colors.transparent,
+                                  highlightColor: Colors.transparent,
                                   icon: Icon(
                                     ctrl.isConfirmPasswordVisible.value
                                         ? Icons.visibility_off_outlined

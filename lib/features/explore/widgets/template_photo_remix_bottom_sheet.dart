@@ -9,6 +9,7 @@ import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
 import 'package:craftai_studio_mobile/core/constants/app_dimens.dart';
 import 'package:craftai_studio_mobile/core/constants/app_text_styles.dart';
 import 'package:craftai_studio_mobile/core/utils/permission_helper.dart';
+import 'package:craftai_studio_mobile/shared/widgets/image_upload_overlay.dart';
 import 'package:craftai_studio_mobile/data/models/explore_card_model.dart';
 import 'package:craftai_studio_mobile/features/studio/presentation/controllers/studio_controller.dart';
 
@@ -29,7 +30,9 @@ class TemplatePhotoRemixBottomSheet extends StatelessWidget {
   Future<void> _handlePhotoInput(BuildContext context, ImageSource source) async {
     HapticFeedback.lightImpact();
 
-    final pickedFile = await AppPermissionHelper.pickImageSafely(source: source);
+    final pickedFile = await ImageUploadTracker.run<XFile>(
+      () => AppPermissionHelper.pickImageSafely(source: source),
+    );
     if (pickedFile == null) return;
 
     if (context.mounted) {

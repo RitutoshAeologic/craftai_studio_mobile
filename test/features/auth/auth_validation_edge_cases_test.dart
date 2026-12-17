@@ -142,15 +142,15 @@ void main() {
 
     test('Mismatched confirm password triggers mismatch error', () {
       expect(AuthController.isValidConfirm('secret12', 'secret123'), isFalse);
-      expect(AuthController.validateConfirm('secret12', 'secret123'), 'Passwords do not match');
+      expect(AuthController.validateConfirm('secret12', 'secret123'), 'Password does not match.');
     });
 
     test('Case sensitivity and trailing whitespace mismatches are respected', () {
       expect(AuthController.isValidConfirm('Password123', 'password123'), isFalse);
-      expect(AuthController.validateConfirm('Password123', 'password123'), 'Passwords do not match');
+      expect(AuthController.validateConfirm('Password123', 'password123'), 'Password does not match.');
 
       expect(AuthController.isValidConfirm('password123 ', 'password123'), isFalse);
-      expect(AuthController.validateConfirm('password123 ', 'password123'), 'Passwords do not match');
+      expect(AuthController.validateConfirm('password123 ', 'password123'), 'Password does not match.');
     });
 
     test('Identical confirm password returns valid (null)', () {

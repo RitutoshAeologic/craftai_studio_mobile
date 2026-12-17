@@ -16,6 +16,7 @@ import '../../../shared/widgets/designer/common.dart';
 import '../../../shared/widgets/designer/dropdown_menu.dart';
 import '../../../shared/widgets/designer/retro_print.dart';
 import '../../../shared/widgets/designer/top_notification.dart';
+import '../../../shared/widgets/image_upload_overlay.dart';
 import '../../../features/studio/presentation/views/result_screen.dart';
 import '../../../features/tools/views/tool_screen.dart' show CheckerboardPainter, OptionCard, ToolButton;
 
@@ -89,60 +90,62 @@ class _TemplateScreenState extends State<TemplateScreen> {
       _toast('You can add up to $max photos. Remove one to add another.');
       return;
     }
-    try {
-      final picker = ImagePicker();
-      final List<XFile> files;
-      final fake = TemplateScreen.pickForTest;
-      if (fake != null) {
-        files = [for (final p in await fake(room)) XFile(p)];
-      } else if (room == 1) {
-        final f = await AppPermissionHelper.pickImageSafely(
-          source: ImageSource.gallery,
-          context: context,
-          maxWidth: 2048,
-          maxHeight: 2048,
-          imageQuality: 95,
-        );
-        files = [?f];
-      } else {
-        try {
-          files = await picker.pickMultiImage(
+    await ImageUploadTracker.run(() async {
+      try {
+        final picker = ImagePicker();
+        final List<XFile> files;
+        final fake = TemplateScreen.pickForTest;
+        if (fake != null) {
+          files = [for (final p in await fake(room)) XFile(p)];
+        } else if (room == 1) {
+          final f = await AppPermissionHelper.pickImageSafely(
+            source: ImageSource.gallery,
+            context: context,
             maxWidth: 2048,
             maxHeight: 2048,
             imageQuality: 95,
-            limit: room,
           );
-        } on PlatformException catch (e) {
-          final code = e.code.toLowerCase();
-          if ((code.contains('photo') || code.contains('access_denied')) &&
-              mounted) {
-            AppPermissionHelper.showPermissionBlockedDialog(
-              context: context,
-              title: 'Photo Library Permission Blocked',
-              message:
-                  'Photo library access is disabled for CraftAI Studio. Please enable Photos access in Settings.',
-              icon: Icons.photo_library_outlined,
+          files = [?f];
+        } else {
+          try {
+            files = await picker.pickMultiImage(
+              maxWidth: 2048,
+              maxHeight: 2048,
+              imageQuality: 95,
+              limit: room,
             );
+          } on PlatformException catch (e) {
+            final code = e.code.toLowerCase();
+            if ((code.contains('photo') || code.contains('access_denied')) &&
+                mounted) {
+              AppPermissionHelper.showPermissionBlockedDialog(
+                context: context,
+                title: 'Photo Library Permission Blocked',
+                message:
+                    'Photo library access is disabled for CraftAI Studio. Please enable Photos access in Settings.',
+                icon: Icons.photo_library_outlined,
+              );
+            }
+            return;
           }
-          return;
         }
+        if (files.isEmpty || !mounted) return;
+        final kept = [
+          for (final f in files.take(room))
+            fake != null ? f.path : await TemplatePhotos.instance.add(f.path),
+        ];
+        if (!mounted) return;
+        setState(() {
+          if (replace) _photos.clear();
+          _photos.addAll(kept);
+        });
+        if (files.length > room) {
+          _toast('Only $room more could be added — up to $max photos in all.');
+        }
+      } catch (_) {
+        if (mounted) _toast('Couldn’t open that image', kind: NotifyKind.error);
       }
-      if (files.isEmpty || !mounted) return;
-      final kept = [
-        for (final f in files.take(room))
-          fake != null ? f.path : await TemplatePhotos.instance.add(f.path),
-      ];
-      if (!mounted) return;
-      setState(() {
-        if (replace) _photos.clear();
-        _photos.addAll(kept);
-      });
-      if (files.length > room) {
-        _toast('Only $room more could be added — up to $max photos in all.');
-      }
-    } catch (_) {
-      if (mounted) _toast('Couldn’t open that image', kind: NotifyKind.error);
-    }
+    });
   }
 
   void _remove(int i) => setState(() => _photos.removeAt(i));
@@ -333,25 +336,9 @@ class _TemplateScreenState extends State<TemplateScreen> {
   Widget _title() => Padding(
     padding: const EdgeInsets.symmetric(horizontal: 22),
     child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(
-          button: true,
-          label: 'Back',
-          child: GestureDetector(
-            onTap: () => Navigator.of(context).maybePop(),
-            child: GlassBox(
-              width: 44,
-              height: 44,
-              radius: 22,
-              gradient: OptionCard.fill,
-              child: const Icon(
-                Icons.arrow_back_ios_new_rounded,
-                size: 18,
-                color: Colors.white,
-              ),
-            ),
-          ),
-        ),
+        const AppBackButton(),
         const SizedBox(width: 14),
         Expanded(
           child: Column(

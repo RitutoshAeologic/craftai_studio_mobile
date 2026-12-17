@@ -416,3 +416,45 @@ class AppHeader extends StatelessWidget {
     );
   }
 }
+
+/// Standardized circular dark-glass Back button matching the AI Generation
+/// (`CreateScreen`) design across the application.
+class AppBackButton extends StatelessWidget {
+  const AppBackButton({
+    super.key,
+    this.onTap,
+    this.tooltip,
+    this.iconColor = Colors.white,
+  });
+
+  final VoidCallback? onTap;
+  final String? tooltip;
+  final Color iconColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final button = Semantics(
+      button: true,
+      label: tooltip ?? 'Back',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap ?? () => Navigator.of(context).maybePop(),
+        child: GlassBox(
+          width: 44,
+          height: 44,
+          radius: 22,
+          gradient: AppGradients.glass(from: 0.16, to: 0.06),
+          child: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            size: 18,
+            color: iconColor,
+          ),
+        ),
+      ),
+    );
+    if (tooltip != null) {
+      return Tooltip(message: tooltip!, child: button);
+    }
+    return button;
+  }
+}
