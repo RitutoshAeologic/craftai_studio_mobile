@@ -780,32 +780,6 @@ class _ExploreImageDetailViewState extends State<ExploreImageDetailView> {
             ],
           ),
         ),
-        SizedBox(width: 8.w),
-        Flexible(
-          child: GestureDetector(
-            onTap: () {
-              HapticFeedback.lightImpact();
-              Get.to(() => ExploreCategoryView(category: widget.card.category));
-            },
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: Text(
-                    'View All (${widget.card.category})',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.captionBold.copyWith(
-                      color: AppColors.primary,
-                      fontSize: 11.sp,
-                    ),
-                  ),
-                ),
-                Icon(Icons.chevron_right, size: 14.sp, color: AppColors.primary),
-              ],
-            ),
-          ),
-        ),
       ],
     );
   }

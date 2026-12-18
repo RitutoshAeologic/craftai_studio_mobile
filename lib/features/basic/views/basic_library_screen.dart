@@ -393,9 +393,9 @@ class _BasicLibraryViewerState extends State<BasicLibraryViewer> {
             child: const AppBackButton(),
           ),
           Positioned(
-            left: 26,
-            right: 26,
-            bottom: pad.bottom + 24,
+            left: 20,
+            right: 20,
+            bottom: pad.bottom + 16,
             child: Row(
               children: [
                 Semantics(
@@ -404,9 +404,9 @@ class _BasicLibraryViewerState extends State<BasicLibraryViewer> {
                   child: GestureDetector(
                     onTap: _delete,
                     child: const GlassBox(
-                      width: 66,
-                      height: 66,
-                      radius: 33,
+                      width: 56,
+                      height: 56,
+                      radius: 28,
                       child: Center(
                         child: Icon(
                           Icons.delete_outline_rounded,
@@ -425,7 +425,7 @@ class _BasicLibraryViewerState extends State<BasicLibraryViewer> {
                     child: GestureDetector(
                       onTap: _saved ? null : _save,
                       child: SizedBox(
-                        height: 66,
+                        height: 56,
                         child: BrandPill(
                           child: Center(
                             child: Text(
@@ -450,9 +450,9 @@ class _BasicLibraryViewerState extends State<BasicLibraryViewer> {
                   child: GestureDetector(
                     onTap: () => showShareSheet(context, widget.item),
                     child: const GlassBox(
-                      width: 66,
-                      height: 66,
-                      radius: 33,
+                      width: 56,
+                      height: 56,
+                      radius: 28,
                       child: Center(
                         child: Icon(
                           Icons.ios_share_rounded,

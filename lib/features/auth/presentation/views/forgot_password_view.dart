@@ -6,8 +6,15 @@ import '../../../../shared/widgets/designer/common.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/craft_auth_chrome.dart';
 
-class ForgotPasswordView extends StatelessWidget {
+class ForgotPasswordView extends StatefulWidget {
   const ForgotPasswordView({super.key});
+
+  @override
+  State<ForgotPasswordView> createState() => _ForgotPasswordViewState();
+}
+
+class _ForgotPasswordViewState extends State<ForgotPasswordView> {
+  final _formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +63,7 @@ class ForgotPasswordView extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
                       child: Form(
-                        key: ctrl.forgotFormKey,
+                        key: _formKey,
                         autovalidateMode: AutovalidateMode.onUserInteraction,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -77,7 +84,8 @@ class ForgotPasswordView extends StatelessWidget {
                                 autofocus: true,
                                 autovalidateMode:
                                     AutovalidateMode.onUserInteraction,
-                                onSubmitted: (_) => ctrl.sendPasswordReset(),
+                                onSubmitted: (_) =>
+                                    ctrl.sendPasswordReset(formKey: _formKey),
                                 validator: AuthController.validateEmail,
                                 suffixIcon: ctrl.isEmailValid.value
                                     ? const Icon(
@@ -93,7 +101,8 @@ class ForgotPasswordView extends StatelessWidget {
                               () => CraftBrandButton(
                                 label: 'Send Reset Link'.tr,
                                 isLoading: ctrl.isLoading.value,
-                                onTap: ctrl.sendPasswordReset,
+                                onTap: () =>
+                                    ctrl.sendPasswordReset(formKey: _formKey),
                               ),
                             ),
                           ],

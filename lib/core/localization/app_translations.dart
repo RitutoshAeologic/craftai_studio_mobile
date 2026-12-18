@@ -429,6 +429,23 @@ class AppTranslations extends Translations {
     'Forgot password?': 'Forgot password?',
     'Reset password': 'Reset password',
     'Send Reset Link': 'Send Reset Link',
+    'Skip': 'Skip',
+    'Guest': 'Guest',
+    'Guest Mode': 'Guest Mode',
+    'Sign in to sync creations & credits': 'Sign in to sync creations & credits',
+    'Sign in to continue': 'Sign in to continue',
+    'Create an account or sign in to generate AI art, use tools, and save your creations.':
+        'Create an account or sign in to generate AI art, use tools, and save your creations.',
+    'Continue browsing': 'Continue browsing',
+    'Sign in to recharge': 'Sign in to recharge',
+    'Sign in to manage your Craft AI credits and billing.':
+        'Sign in to manage your Craft AI credits and billing.',
+    'Sign in to like posts': 'Sign in to like posts',
+    'Sign in to like creations and sync your favorites.':
+        'Sign in to like creations and sync your favorites.',
+    'Sign in to save': 'Sign in to save',
+    'Sign in to save creations to your collections.':
+        'Sign in to save creations to your collections.',
   };
 
   static const Map<String, String> _hi = {
@@ -848,6 +865,23 @@ class AppTranslations extends Translations {
     'Forgot password?': 'पासवर्ड भूल गए?',
     'Reset password': 'पासवर्ड रीसेट करें',
     'Send Reset Link': 'रीसेट लिंक भेजें',
+    'Skip': 'छोड़ें',
+    'Guest': 'अतिथि',
+    'Guest Mode': 'गेस्ट मोड',
+    'Sign in to sync creations & credits': 'रचनाएं और क्रेडिट सिंक करने के लिए साइन इन करें',
+    'Sign in to continue': 'जारी रखने के लिए साइन इन करें',
+    'Create an account or sign in to generate AI art, use tools, and save your creations.':
+        'AI आर्ट बनाने, टूल्स उपयोग करने और अपनी रचनाएं सहेजने के लिए खाता बनाएं या साइन इन करें।',
+    'Continue browsing': 'ब्राउज़ करना जारी रखें',
+    'Sign in to recharge': 'रिचार्ज करने के लिए साइन इन करें',
+    'Sign in to manage your Craft AI credits and billing.':
+        'अपने Craft AI क्रेडिट और बिलिंग प्रबंधित करने के लिए साइन इन करें।',
+    'Sign in to like posts': 'पोस्ट पसंद करने के लिए साइन इन करें',
+    'Sign in to like creations and sync your favorites.':
+        'रचनाएं पसंद करने और अपने पसंदीदा सिंक करने के लिए साइन इन करें।',
+    'Sign in to save': 'सहेजने के लिए साइन इन करें',
+    'Sign in to save creations to your collections.':
+        'अपनी रचनाएं संग्रह में सहेजने के लिए साइन इन करें।',
   };
 
   static const Map<String, String> _pa = {
@@ -1267,6 +1301,23 @@ class AppTranslations extends Translations {
     'Forgot password?': 'ਪਾਸਵਰਡ ਭੁੱਲ ਗਏ?',
     'Reset password': 'ਪਾਸਵਰਡ ਰੀਸੈਟ ਕਰੋ',
     'Send Reset Link': 'ਰੀਸੈਟ ਲਿੰਕ ਭੇਜੋ',
+    'Skip': 'ਛੱਡੋ',
+    'Guest': 'ਮਹਿਮਾਨ',
+    'Guest Mode': 'ਗੈਸਟ ਮੋਡ',
+    'Sign in to sync creations & credits': 'ਰਚਨਾਵਾਂ ਅਤੇ ਕ੍ਰੈਡਿਟ ਸਿੰਕ ਕਰਨ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ',
+    'Sign in to continue': 'ਜਾਰੀ ਰੱਖਣ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ',
+    'Create an account or sign in to generate AI art, use tools, and save your creations.':
+        'AI ਕਲਾ ਬਣਾਉਣ, ਟੂਲ ਵਰਤਣ ਅਤੇ ਆਪਣੀਆਂ ਰਚਨਾਵਾਂ ਸੰਭਾਲਣ ਲਈ ਖਾਤਾ ਬਣਾਓ ਜਾਂ ਸਾਈਨ ਇਨ ਕਰੋ।',
+    'Continue browsing': 'ਬ੍ਰਾਊਜ਼ ਕਰਨਾ ਜਾਰੀ ਰੱਖੋ',
+    'Sign in to recharge': 'ਰੀਚਾਰਜ ਕਰਨ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ',
+    'Sign in to manage your Craft AI credits and billing.':
+        'ਆਪਣੇ Craft AI ਕ੍ਰੈਡਿਟ ਅਤੇ ਬਿਲਿੰਗ ਦਾ ਪ੍ਰਬੰਧਨ ਕਰਨ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ।',
+    'Sign in to like posts': 'ਪੋਸਟਾਂ ਪਸੰਦ ਕਰਨ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ',
+    'Sign in to like creations and sync your favorites.':
+        'ਰਚਨਾਵਾਂ ਪਸੰਦ ਕਰਨ ਅਤੇ ਆਪਣੇ ਮਨਪਸੰਦ ਸਿੰਕ ਕਰਨ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ।',
+    'Sign in to save': 'ਸੰਭਾਲਣ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ',
+    'Sign in to save creations to your collections.':
+        'ਆਪਣੀਆਂ ਰਚਨਾਵਾਂ ਨੂੰ ਆਪਣੇ ਸੰਗ੍ਰਹਿ ਵਿੱਚ ਸੰਭਾਲਣ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ।',
   };
 
   static const Map<String, String> _ur = {
@@ -1686,5 +1737,22 @@ class AppTranslations extends Translations {
     'Forgot password?': 'پاس ورڈ بھول گئے؟',
     'Reset password': 'پاس ورڈ ری سیٹ کریں',
     'Send Reset Link': 'ری سیٹ لنک بھیجیں',
+    'Skip': 'چھوڑیں',
+    'Guest': 'مہمان',
+    'Guest Mode': 'گیسٹ موڈ',
+    'Sign in to sync creations & credits': 'تخلیقات اور کریڈٹس سنک کرنے کے لیے سائن ان کریں',
+    'Sign in to continue': 'جاری رکھنے کے لیے سائن ان کریں',
+    'Create an account or sign in to generate AI art, use tools, and save your creations.':
+        'AI آرٹ بنانے، ٹولز استعمال کرنے اور اپنی تخلیقات محفوظ کرنے کے لیے اکاؤنٹ بنائیں یا سائن ان کریں۔',
+    'Continue browsing': 'براؤزنگ جاری رکھیں',
+    'Sign in to recharge': 'ریچارج کرنے کے لیے سائن ان کریں',
+    'Sign in to manage your Craft AI credits and billing.':
+        'اپنے Craft AI کریڈٹس اور بلنگ کا انتظام کرنے کے لیے سائن ان کریں۔',
+    'Sign in to like posts': 'پوسٹس پسند کرنے کے لیے سائن ان کریں',
+    'Sign in to like creations and sync your favorites.':
+        'تخلیقات پسند کرنے اور اپنے پسندیدہ سنک کرنے کے لیے سائن ان کریں۔',
+    'Sign in to save': 'محفوظ کرنے کے لیے سائن ان کریں',
+    'Sign in to save creations to your collections.':
+        'اپنی تخلیقات کو اپنے مجموعوں میں محفوظ کرنے کے لیے سائن ان کریں۔',
   };
 }

@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -14,6 +15,7 @@ import '../services/basic_compose.dart';
 import 'basic_text_layers.dart';
 
 import '../../../core/design/designer_ai_facade.dart' hide ImageUtils;
+import '../../auth/presentation/widgets/guest_auth_gate.dart';
 import '../../../core/design/template_photos.dart';
 import '../../../core/design/craft_theme.dart';
 import '../../../shared/widgets/designer/common.dart';
@@ -518,6 +520,7 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
   List<String> get _faces => [for (final s in _Slot.values) ?_photos[s]];
 
   Future<void> _start() async {
+    if (!await GuestAuthGate.ensureSignedIn(context)) return;
     final card = widget.card;
     if (_compose) return _startCompose();
     final faces = _faces;
@@ -636,12 +639,43 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
           scale: l.scale,
         ),
     ];
+    final isVideoTab = _tab != 0;
+    final hasVideoAsset =
+        card.videoPath != null && card.videoPath!.isNotEmpty;
     final job = service.submitTool(
       ToolTask(
         tool: card.title,
         summary: card.title,
         label: card.title,
-        saveToLibrary: _tab == 0,
+        saveToLibrary: !isVideoTab,
+        runVideo: (isVideoTab && hasVideoAsset)
+            ? (ctx) async {
+                ctx.note('Preparing local video…');
+                final vSize = _video?.value.size;
+                final outSize = (vSize != null && vSize.width > 0 && vSize.height > 0)
+                    ? vSize
+                    : const Size(1080, 1920);
+                final overlayImg = await BasicCompose.render(
+                  templateAsset: null,
+                  photoPath: photo,
+                  layers: layers,
+                  out: outSize,
+                );
+                final bd = await overlayImg.toByteData(
+                  format: ui.ImageByteFormat.png,
+                );
+                overlayImg.dispose();
+                if (bd == null) {
+                  return ToolEngine.resolveLocalVideo(card.videoPath!);
+                }
+                final overlayBytes = bd.buffer.asUint8List();
+                ctx.note('Rendering video with your photo & text…');
+                return ToolEngine.composeVideoOverlay(
+                  videoSource: card.videoPath!,
+                  overlayPng: overlayBytes,
+                );
+              }
+            : null,
         run: (ctx) async {
           ctx.note('Placing your photo…');
           final localTemplate = await TemplateRemoteDataSource()

@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/utils/permission_helper.dart';
+import '../../../auth/presentation/widgets/guest_auth_gate.dart';
 import '../controllers/studio_controller.dart';
 
 import '../../../../core/design/designer_ai_facade.dart';
@@ -349,6 +350,7 @@ class _CreateScreenState extends State<CreateScreen> {
 
   Future<void> _generate() async {
     _dismissPromptFocus();
+    if (!await GuestAuthGate.ensureSignedIn(context)) return;
     final text = _prompt.text.trim();
     if (text.isEmpty) {
       _toast('Describe what you want to create first');
@@ -644,14 +646,14 @@ class _CreateScreenState extends State<CreateScreen> {
                             const SizedBox(height: 13),
                             _settings(),
                             const Spacer(),
-                            const SizedBox(height: 24),
+                            const SizedBox(height: 20),
                             Padding(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 26,
+                                horizontal: 20,
                               ),
                               child: _GenerateButton(onTap: _generate),
                             ),
-                            SizedBox(height: 32 + padding.bottom),
+                            SizedBox(height: 16 + padding.bottom),
                           ],
                         ],
                       ),
@@ -1401,7 +1403,7 @@ class _GenerateButton extends StatelessWidget {
           child: GestureDetector(
             onTap: onTap,
             child: SizedBox(
-              height: 66,
+              height: 56,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(100),
                 child: BrandPill(

@@ -147,7 +147,7 @@ class _CreditsBillingViewState extends State<CreditsBillingView> {
                     child: GestureDetector(
                       onTap: _onRechargeTap,
                       child: SizedBox(
-                        height: 58,
+                        height: 56,
                         child: BrandPill(
                           radius: 100,
                           child: Center(

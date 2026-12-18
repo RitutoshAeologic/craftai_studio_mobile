@@ -37,13 +37,18 @@ class AppDimens {
   static double get iconMd => 18.sp;
   static double get iconLg => 24.sp;
 
+  // Footer CTA Buttons (uniform across all screens)
+  static const double footerHorizontalPadding = 20.0;
+  static const double footerBottomPadding = 16.0;
+  static const double footerButtonHeight = 56.0;
+
   // Profile Screen
   static const double profileCardRadius = 28.0;
   static const double profileBackButtonSize = 50.0;
   static const double profileAvatarLarge = 104.0;
   static const double profilePillWidth = 93.0;
   static const double profilePillHeight = 44.0;
-  static const double profileRowHeight = 38.0;
-  static const double profileBillingHeight = 52.0;
+  static const double profileRowHeight = 41.0;
+  static const double profileBillingHeight = 54.0;
   static const double profileSignOutHeight = 54.0;
 }

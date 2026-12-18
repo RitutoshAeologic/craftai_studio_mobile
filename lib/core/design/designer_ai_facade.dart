@@ -6,10 +6,12 @@ import 'dart:ui' as ui;
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:get/get.dart';
+import 'package:get/get.dart' hide FormData, MultipartFile;
 import 'package:path_provider/path_provider.dart';
 
+import '../services/supabase_service.dart';
 import '../../data/models/job_model.dart';
+import '../network/api_client.dart';
 import '../../features/library/controllers/library_controller.dart';
 import '../../features/studio/presentation/controllers/studio_controller.dart';
 import '../../features/tools/controllers/tools_controller.dart';
@@ -530,6 +532,43 @@ abstract final class ToolEngine {
     return source;
   }
 
+  /// Composites a transparent PNG [overlayPng] (user photo circle + text layers)
+  /// onto [videoSource] via the backend `/tools/compose-video` ffmpeg endpoint.
+  /// Falls back to the raw local video if the backend is offline/unreachable.
+  static Future<String> composeVideoOverlay({
+    required String videoSource,
+    required Uint8List overlayPng,
+  }) async {
+    final localVideo = await resolveLocalVideo(videoSource);
+    try {
+      final form = FormData.fromMap({
+        'video': await MultipartFile.fromFile(localVideo, filename: 'input.mp4'),
+        'overlay': MultipartFile.fromBytes(overlayPng, filename: 'overlay.png'),
+      });
+      final res = await ApiClient.instance.post(
+        '/tools/compose-video',
+        data: form,
+        options: Options(
+          responseType: ResponseType.bytes,
+          sendTimeout: const Duration(seconds: 45),
+          receiveTimeout: const Duration(seconds: 90),
+        ),
+      );
+      final data = res.data;
+      if (data is List<int> && data.isNotEmpty) {
+        final dir = await getTemporaryDirectory();
+        final outFile = File(
+          '${dir.path}/craftai_vid_${DateTime.now().millisecondsSinceEpoch}.mp4',
+        );
+        await outFile.writeAsBytes(data);
+        return outFile.path;
+      }
+    } catch (_) {
+      // Fall back to raw local video if offline or backend unavailable.
+    }
+    return localVideo;
+  }
+
   static Future<ui.Image> _bytesToUiImage(Uint8List bytes) =>
       ImageUtils.decodeBytes(bytes);
 
@@ -1023,6 +1062,10 @@ class LibraryStore extends ChangeNotifier {
   bool loaded = false;
 
   Future<void> load() async {
+    if (!Get.isRegistered<LibraryController>() &&
+        SupabaseService.instance.isInitialized) {
+      Get.put(LibraryController());
+    }
     if (Get.isRegistered<LibraryController>()) {
       final lib = Get.find<LibraryController>();
       await lib.fetchUserCreations(isRefresh: true);

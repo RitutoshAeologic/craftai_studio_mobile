@@ -35,10 +35,16 @@ ImageProvider avatarEmoji(double width) => ResizeImage(
 
 /// Renders either a network image (via [CachedNetworkImage]) or a bundled asset.
 class FeedPostImage extends StatelessWidget {
-  const FeedPostImage(this.src, {super.key, this.fit = BoxFit.cover});
+  const FeedPostImage(
+    this.src, {
+    super.key,
+    this.fit = BoxFit.cover,
+    this.memCacheWidth = 480,
+  });
 
   final String src;
   final BoxFit fit;
+  final int? memCacheWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +52,7 @@ class FeedPostImage extends StatelessWidget {
       return CachedNetworkImage(
         imageUrl: src,
         fit: fit,
+        memCacheWidth: memCacheWidth,
         placeholder: (_, __) => const ColoredBox(color: Color(0xFF141414)),
         errorWidget: (_, __, ___) => const ColoredBox(
           color: Color(0xFF141414),
@@ -55,7 +62,7 @@ class FeedPostImage extends StatelessWidget {
         ),
       );
     }
-    return Image.asset(src, fit: fit);
+    return Image.asset(src, fit: fit, cacheWidth: memCacheWidth);
   }
 }
 
@@ -316,10 +323,14 @@ class AppHeader extends StatelessWidget {
     this.credits = 240,
     this.showCredits = true,
     this.wordmarkKey,
+    this.leading,
   });
 
   final int credits;
   final bool showCredits;
+
+  /// Optional widget replacing the left wordmark (e.g. [AppBackButton]).
+  final Widget? leading;
 
   /// Set on Home's header only: the splash screen's "CraftAI" flies onto
   /// this wordmark, which stays hidden (and "Studio" faded) until it lands.
@@ -350,49 +361,53 @@ class AppHeader extends StatelessWidget {
     return SizedBox(
       height: 49,
       child: Padding(
-        padding: const EdgeInsets.only(left: 31, right: 24),
+        padding: EdgeInsets.only(left: leading != null ? 20 : 31, right: 24),
         child: Row(
           children: [
             // Takes the free space so the credits pill and avatar sit flush
             // right, 24px from the edge (Figma: pill x 282–416 of 440).
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      _splashAware(
-                        hideUntilLanded: true,
-                        child: GradientText(
-                          'CraftAI',
-                          key: wordmarkKey,
-                          gradient: AppGradients.wordmark,
-                          style: AppText.inter(
-                            size: 24,
-                            weight: FontWeight.w800,
+            if (leading != null) ...[
+              leading!,
+              const Spacer(),
+            ] else
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        _splashAware(
+                          hideUntilLanded: true,
+                          child: GradientText(
+                            'CraftAI',
+                            key: wordmarkKey,
+                            gradient: AppGradients.wordmark,
+                            style: AppText.inter(
+                              size: 24,
+                              weight: FontWeight.w800,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 1),
-                      _splashAware(
-                        child: Text(
-                          'Studio',
-                          style: AppText.inter(
-                            size: 16,
-                            weight: FontWeight.w300,
-                            letterSpacing: AppText.track(16),
+                        const SizedBox(width: 1),
+                        _splashAware(
+                          child: Text(
+                            'Studio',
+                            style: AppText.inter(
+                              size: 16,
+                              weight: FontWeight.w300,
+                              letterSpacing: AppText.track(16),
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
             const SizedBox(width: 12),
             // Credits pill with the avatar on its right end; tapping the
             // avatar opens Profile, the pill shrinking to the page's pill.

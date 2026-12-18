@@ -62,7 +62,7 @@ class CollectionController extends GetxController {
       // 2. Fetch all saved bookmark mappings and cache image items for O(1) state lookup
       final itemsRes = await client
           .from('collection_items')
-          .select('collection_id, job_id, explore_prompt_id, item_id, image_url')
+          .select('collection_id, job_id, explore_prompt_id, image_url')
           .eq('user_id', userId);
 
       final map = <String, Set<String>>{};
@@ -275,9 +275,9 @@ class CollectionController extends GetxController {
         var query = client.from('collection_items').delete().eq('user_id', userId);
         final isUuid = _uuidRegex.hasMatch(itemId);
         if (isUuid) {
-          query = query.or('job_id.eq.$itemId,explore_prompt_id.eq.$itemId,item_id.eq.$itemId');
+          query = query.or('job_id.eq.$itemId,explore_prompt_id.eq.$itemId');
         } else {
-          query = query.eq('item_id', itemId);
+          query = query.eq('id', itemId);
         }
         await query;
 
@@ -387,9 +387,9 @@ class CollectionController extends GetxController {
         if (isAlreadySaved) {
           var query = client.from('collection_items').delete().eq('collection_id', targetCollectionId);
           if (isItemUuid) {
-            query = query.or('job_id.eq.$itemId,explore_prompt_id.eq.$itemId,item_id.eq.$itemId');
+            query = query.or('job_id.eq.$itemId,explore_prompt_id.eq.$itemId');
           } else {
-            query = query.eq('item_id', itemId);
+            query = query.eq('image_url', imageUrl);
           }
           await query;
 
@@ -407,7 +407,6 @@ class CollectionController extends GetxController {
             'collection_id': targetCollectionId,
             'user_id': userId,
             'image_url': imageUrl,
-            'item_id': itemId,
           };
           if (isItemUuid) {
             try {
@@ -430,16 +429,9 @@ class CollectionController extends GetxController {
               }
             } catch (_) {}
           }
-          try {
+          if (payload.containsKey('explore_prompt_id') ||
+              payload.containsKey('job_id')) {
             await client.from('collection_items').insert(payload);
-          } catch (insertErr) {
-            // Resilient fallback: insert with item_id only so save NEVER fails
-            await client.from('collection_items').insert({
-              'collection_id': targetCollectionId,
-              'user_id': userId,
-              'image_url': imageUrl,
-              'item_id': itemId,
-            });
           }
           AppLogger.s('Persisted item $itemId to Supabase collection $targetCollectionId', tag: 'COLLECTIONS');
         }

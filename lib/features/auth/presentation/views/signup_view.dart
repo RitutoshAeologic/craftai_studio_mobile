@@ -6,8 +6,15 @@ import '../../../../shared/widgets/designer/common.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/craft_auth_chrome.dart';
 
-class SignupView extends StatelessWidget {
+class SignupView extends StatefulWidget {
   const SignupView({super.key});
+
+  @override
+  State<SignupView> createState() => _SignupViewState();
+}
+
+class _SignupViewState extends State<SignupView> {
+  final _formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +62,7 @@ class SignupView extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
                       child: Form(
-                        key: ctrl.signupFormKey,
+                        key: _formKey,
                         autovalidateMode: AutovalidateMode.disabled,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -164,7 +171,7 @@ class SignupView extends StatelessWidget {
                               () => CraftBrandButton(
                                 label: 'Create Account'.tr,
                                 isLoading: ctrl.isLoading.value,
-                                onTap: ctrl.signUp,
+                                onTap: () => ctrl.signUp(formKey: _formKey),
                               ),
                             ),
                           ],

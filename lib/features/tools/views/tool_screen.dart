@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/utils/permission_helper.dart';
+import '../../auth/presentation/widgets/guest_auth_gate.dart';
 import '../../studio/presentation/controllers/studio_controller.dart';
 
 import '../../../core/design/designer_ai_facade.dart';
@@ -197,6 +198,7 @@ class _ToolScreenState extends State<ToolScreen> {
 
   Future<void> _start() async {
     FocusScope.of(context).unfocus();
+    if (!await GuestAuthGate.ensureSignedIn(context)) return;
     final service = GenerationService.instance;
     if (service.busy) {
       final activeJob = service.current;
@@ -346,9 +348,9 @@ class _ToolScreenState extends State<ToolScreen> {
                         ),
                         ..._options(),
                         const Spacer(),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 20),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 26),
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
                           child: Builder(
                             builder: (_) {
                               final cost = tool.resolveCreditCost();
@@ -362,7 +364,7 @@ class _ToolScreenState extends State<ToolScreen> {
                             },
                           ),
                         ),
-                        SizedBox(height: 32 + padding.bottom),
+                        SizedBox(height: 16 + padding.bottom),
                       ],
                     ),
                   ),
@@ -975,7 +977,7 @@ class ToolButton extends StatelessWidget {
           child: GestureDetector(
             onTap: onTap,
             child: SizedBox(
-              height: 66,
+              height: 56,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(100),
                 child: BrandPill(

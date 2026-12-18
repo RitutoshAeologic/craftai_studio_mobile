@@ -259,20 +259,16 @@ class _InfoBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment(-0.18, -1),
-              end: Alignment(0.18, 1),
-              stops: [0.656, 0.821],
-              colors: [Color(0x4D000000), Color(0x1A000000)],
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 9, 14, 0),
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x990A0A0F), Color(0xCC0A0A0F)],
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 9, 14, 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -310,9 +306,7 @@ class _InfoBar extends StatelessWidget {
               ],
             ),
           ),
-        ),
-      ),
-    );
+        );
   }
 }
 
@@ -337,33 +331,34 @@ class _Avatar extends StatelessWidget {
   );
 }
 
-/// Figma: 34 circle, white 31% over a 25 blur, bold white heart.
+/// Figma: 34 circle, white 31% badge, bold white heart.
 class _LikedBadge extends StatelessWidget {
   const _LikedBadge({required this.visible});
   final bool visible;
 
   @override
-  Widget build(BuildContext context) => AnimatedScale(
-    scale: visible ? 1 : 0,
-    duration: const Duration(milliseconds: 420),
-    curve: visible ? Curves.easeOutBack : Curves.easeInCubic,
-    child: ClipOval(
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 25, sigmaY: 25),
-        child: Container(
-          width: 34,
-          height: 34,
-          color: const Color(0x4FFFFFFF),
-          alignment: Alignment.center,
-          child: SvgPicture.asset(
-            'assets/icons/post_heart_bold.svg',
-            width: 18,
-            height: 18,
-          ),
+  Widget build(BuildContext context) {
+    if (!visible) return const SizedBox.shrink();
+    return AnimatedScale(
+      scale: 1,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutBack,
+      child: Container(
+        width: 34,
+        height: 34,
+        decoration: const BoxDecoration(
+          color: Color(0x66000000),
+          shape: BoxShape.circle,
+        ),
+        alignment: Alignment.center,
+        child: SvgPicture.asset(
+          'assets/icons/post_heart_bold.svg',
+          width: 18,
+          height: 18,
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------

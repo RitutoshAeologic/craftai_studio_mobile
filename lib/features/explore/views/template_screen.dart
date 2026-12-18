@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/utils/permission_helper.dart';
+import '../../auth/presentation/widgets/guest_auth_gate.dart';
 import '../../studio/presentation/controllers/studio_controller.dart';
 
 import '../../../core/design/designer_ai_facade.dart';
@@ -179,6 +180,7 @@ class _TemplateScreenState extends State<TemplateScreen> {
       : idea.promptFor(_choice);
 
   Future<void> _start() async {
+    if (!await GuestAuthGate.ensureSignedIn(context)) return;
     final service = GenerationService.instance;
     if (service.busy) {
       final activeJob = service.current;
@@ -302,9 +304,9 @@ class _TemplateScreenState extends State<TemplateScreen> {
                           ),
                         ],
                         const Spacer(),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 20),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 26),
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
                           child: Builder(
                             builder: (_) {
                               final cost = Get.isRegistered<StudioController>()
@@ -320,7 +322,7 @@ class _TemplateScreenState extends State<TemplateScreen> {
                             },
                           ),
                         ),
-                        SizedBox(height: 32 + padding.bottom),
+                        SizedBox(height: 16 + padding.bottom),
                       ],
                     ),
                   ),

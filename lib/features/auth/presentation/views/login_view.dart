@@ -9,8 +9,15 @@ import '../../../onboarding/models/onboarding_options.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/craft_auth_chrome.dart';
 
-class LoginView extends StatelessWidget {
+class LoginView extends StatefulWidget {
   const LoginView({super.key});
+
+  @override
+  State<LoginView> createState() => _LoginViewState();
+}
+
+class _LoginViewState extends State<LoginView> {
+  final _formKey = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
@@ -79,13 +86,10 @@ class LoginView extends StatelessWidget {
               border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
-                child: Obx(
-                  () => KeyedSubtree(
-                    key: ValueKey('login_form_${ctrl.formResetTick.value}'),
-                    child: Form(
-                      key: ctrl.loginFormKey,
-                      autovalidateMode: AutovalidateMode.disabled,
-                      child: Column(
+                child: Form(
+                  key: _formKey,
+                  autovalidateMode: AutovalidateMode.disabled,
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Obx(
@@ -95,7 +99,6 @@ class LoginView extends StatelessWidget {
                       ),
                       Obx(
                         () => CraftAuthField(
-                          formFieldKey: ctrl.emailFieldKey,
                           controller: ctrl.emailCtrl,
                           label: 'Email'.tr,
                           hintText: 'you@example.com',
@@ -116,7 +119,6 @@ class LoginView extends StatelessWidget {
                       const SizedBox(height: 18),
                       Obx(
                         () => CraftAuthField(
-                          formFieldKey: ctrl.passwordFieldKey,
                           controller: ctrl.passwordCtrl,
                           label: 'Password'.tr,
                           hintText: '••••••••',
@@ -170,7 +172,7 @@ class LoginView extends StatelessWidget {
                           isLoading: ctrl.isLoading.value,
                           onTap: () {
                             FocusManager.instance.primaryFocus?.unfocus();
-                            ctrl.signIn();
+                            ctrl.signIn(formKey: _formKey);
                           },
                         ),
                       ),
@@ -179,8 +181,6 @@ class LoginView extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-        ),
             const SizedBox(height: 26),
             Wrap(
               alignment: WrapAlignment.center,
@@ -205,6 +205,44 @@ class LoginView extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 18),
+            Center(
+              child: GestureDetector(
+                onTap: ctrl.enterGuestMode,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.12),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Skip'.tr,
+                        style: AppText.inter(
+                          size: 14,
+                          weight: FontWeight.w500,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                      const SizedBox(width: 5),
+                      const Icon(
+                        Icons.arrow_forward_ios_rounded,
+                        size: 12,
+                        color: AppColors.textMuted,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
             const SizedBox(height: 32),
           ],

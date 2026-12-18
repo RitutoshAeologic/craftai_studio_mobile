@@ -29,6 +29,7 @@ class AuthController extends GetxController {
 
   // ── Observable state ──────────────────────────────────────────────────────
   final Rx<AuthUserModel?> currentUser = Rx<AuthUserModel?>(null);
+  final RxBool isGuest = false.obs;
   final RxBool isLoading = false.obs;
   final RxBool isSigningOut = false.obs;
   final RxString errorMessage = ''.obs;
@@ -154,6 +155,7 @@ class AuthController extends GetxController {
         });
       case AuthChangeEvent.signedIn:
       case AuthChangeEvent.userUpdated:
+        isGuest.value = false;
         currentUser.value = _repo.currentUser;
         if (Get.isRegistered<LibraryController>()) {
           Get.find<LibraryController>().fetchUserCreations(isRefresh: true);
@@ -289,6 +291,14 @@ class AuthController extends GetxController {
 
   bool get isAuthenticated => currentUser.value != null;
 
+  /// Allows users to browse the app without signing in.
+  /// Feature actions and profile actions prompt sign-in via [GuestAuthGate].
+  void enterGuestMode() {
+    errorMessage.value = '';
+    isGuest.value = true;
+    Get.offAllNamed(AppRoutes.home);
+  }
+
   // ── Validation Helpers ────────────────────────────────────────────────────
 
   static final RegExp _emailRegExp = RegExp(
@@ -331,19 +341,20 @@ class AuthController extends GetxController {
 
   // ── Sign In ───────────────────────────────────────────────────────────────
 
-  Future<void> signIn() async {
-    // 1. Validate both fields independently so both display their respective errors if invalid
-    final isEmailValidNow = emailFieldKey.currentState?.validate() ??
-        isValidEmail(emailCtrl.text);
-    final isPasswordValidNow = passwordFieldKey.currentState?.validate() ??
-        isValidPassword(passwordCtrl.text);
-
-    final formValid = (emailFieldKey.currentState != null || passwordFieldKey.currentState != null)
-        ? (isEmailValidNow && isPasswordValidNow)
-        : (loginFormKey.currentState?.validate() ??
-            (isLoginFormValid.value &&
-                isValidEmail(emailCtrl.text) &&
-                isValidPassword(passwordCtrl.text)));
+  Future<void> signIn({GlobalKey<FormState>? formKey}) async {
+    // 1. Validate the route-local Form if provided, else fall back to field checks
+    final formValid = formKey != null
+        ? (formKey.currentState?.validate() ?? false)
+        : ((emailFieldKey.currentState != null ||
+                passwordFieldKey.currentState != null)
+            ? ((emailFieldKey.currentState?.validate() ??
+                    isValidEmail(emailCtrl.text)) &&
+                (passwordFieldKey.currentState?.validate() ??
+                    isValidPassword(passwordCtrl.text)))
+            : (loginFormKey.currentState?.validate() ??
+                (isLoginFormValid.value &&
+                    isValidEmail(emailCtrl.text) &&
+                    isValidPassword(passwordCtrl.text))));
 
     if (!formValid) {
       AppLogger.w(
@@ -392,8 +403,9 @@ class AuthController extends GetxController {
 
   // ── Sign Up ───────────────────────────────────────────────────────────────
 
-  Future<void> signUp() async {
-    final formValid = signupFormKey.currentState?.validate() ??
+  Future<void> signUp({GlobalKey<FormState>? formKey}) async {
+    final formValid =
+        (formKey?.currentState?.validate() ?? signupFormKey.currentState?.validate()) ??
         (isSignupFormValid.value &&
             isValidEmail(emailCtrl.text) &&
             isValidPassword(passwordCtrl.text) &&
@@ -456,8 +468,9 @@ class AuthController extends GetxController {
 
   // ── Forgot Password ───────────────────────────────────────────────────────
 
-  Future<void> sendPasswordReset() async {
-    final formValid = forgotFormKey.currentState?.validate() ??
+  Future<void> sendPasswordReset({GlobalKey<FormState>? formKey}) async {
+    final formValid =
+        (formKey?.currentState?.validate() ?? forgotFormKey.currentState?.validate()) ??
         (isForgotFormValid.value && isValidEmail(emailCtrl.text));
 
     if (!formValid) {

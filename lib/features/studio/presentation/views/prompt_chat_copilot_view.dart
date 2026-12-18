@@ -315,7 +315,7 @@ class PromptChatCopilotView extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.arrow_back, color: AppColors.primary, size: 12.sp),
+                        Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.primary, size: 12.sp),
                         SizedBox(width: 4.w),
                         Text(
                           AppStrings.btnUseInStudio,
@@ -437,7 +437,7 @@ class PromptChatCopilotView extends StatelessWidget {
                       ),
                       padding: EdgeInsets.symmetric(horizontal: 6.w),
                     ),
-                    icon: Icon(Icons.arrow_back, color: AppColors.primary, size: AppDimens.iconSm),
+                    icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.primary, size: AppDimens.iconSm),
                     label: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(

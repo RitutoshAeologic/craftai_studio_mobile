@@ -61,9 +61,9 @@ class LibraryRemoteDataSource {
         .from('jobs')
         .select(
           'id, job_id, type, status, prompt_text, prompt, preview_image_url, '
-          'preview_url, master_image_url, master_url, credits_deducted, '
-          'is_download_unlocked, download_cost, tool_applied, category, '
-          'aspect_ratio, dimensions, seed, metadata, created_at',
+          'master_image_url, credits_deducted, is_download_unlocked, '
+          'download_cost, tool_applied, category, aspect_ratio, dimensions, '
+          'seed, metadata, created_at',
         )
         .eq('user_id', user.id)
         .order('created_at', ascending: false)
@@ -91,7 +91,6 @@ class LibraryRemoteDataSource {
       'prompt_text': job.prompt,
       'preview_url': job.previewUrl,
       'preview_image_url': job.previewUrl,
-      'image_url': job.previewUrl,
       'credits_deducted': job.creditsDeducted,
       'is_download_unlocked': false,
       'metadata': job.metadata ?? {},
@@ -171,7 +170,7 @@ class LibraryRemoteDataSource {
         await _supabase
             .from('collection_items')
             .delete()
-            .or('job_id.eq.${job.jobId},item_id.eq.${job.jobId},image_url.eq.${job.previewUrl}');
+            .or('job_id.eq.${job.jobId},image_url.eq.${job.previewUrl}');
       } catch (_) {}
 
       if (deletedRows.isNotEmpty) {

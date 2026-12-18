@@ -100,7 +100,6 @@ class ShellController extends GetxController {
             'free_daily_balance': 500.0,
             'purchased_balance': 0.0,
             'earned_royalty_balance': 0.0,
-            'credits': 500.0,
           }, onConflict: 'user_id');
           userCredits.value = 500.0;
           isWalletLoaded.value = true;

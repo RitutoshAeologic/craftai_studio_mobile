@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/gestures.dart' show Drag;
 import 'package:flutter/material.dart';
@@ -77,16 +76,19 @@ class _BasicHomeScreenState extends State<BasicHomeScreen> {
   }
 
   /// Dynamic suggestions from Supabase/Backend (falls back to starter cards offline).
+  /// Excludes paid AI face-swap templates (`!c.compose`) while paid keys are disabled.
   List<BasicSuggestion> get _shown {
     if (_catalog.templates.isNotEmpty) {
       return _catalog.filteredTemplates
           .map(BasicSuggestion.fromTemplateModel)
+          .where((c) => c.compose)
           .toList();
     }
     final q = _query.toLowerCase();
-    if (q.isEmpty) return _cards;
+    final localOnly = _cards.where((c) => c.compose).toList();
+    if (q.isEmpty) return localOnly;
     return [
-      for (final c in _cards)
+      for (final c in localOnly)
         if ('${c.title} ${c.overlay ?? ''} ${c.scene}'.toLowerCase().contains(
           q,
         ))
@@ -297,7 +299,7 @@ class _BasicHomeScreenState extends State<BasicHomeScreen> {
     );
   }
 
-  /// "Theme style" / "View All", and the row of round theme pictures.
+  /// "Theme style", and the row of round theme pictures.
   Widget _themeStyles(double p) {
     // The pictures make room for the Search button as it arrives.
     final shift = 89 * _sideways(p);
@@ -316,7 +318,6 @@ class _BasicHomeScreenState extends State<BasicHomeScreen> {
               child: Text('Theme style'.tr, style: title),
             ),
           ),
-          Positioned(right: 26, top: 8, child: Text('View All'.tr, style: title)),
           Positioned(
             left: 0,
             right: 0,
@@ -828,27 +829,22 @@ class BasicSuggestionCard extends StatelessWidget {
               ),
             ),
             ..._people(),
-            // The frosted strip along the bottom.
-            Positioned(
+            // The dark scrim strip along the bottom (avoids per-card GPU blur jank).
+            const Positioned(
               left: 0,
               right: 0,
               bottom: 0,
               height: 85,
               child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(
+                borderRadius: BorderRadius.vertical(
                   bottom: Radius.circular(24),
                 ),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 2.5, sigmaY: 2.5),
-                  child: const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0x4D000000), Color(0x1A000000)],
-                        stops: [0.65612, 0.82099],
-                        transform: CssAngle(173.03),
-                      ),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x000A0A0F), Color(0xB80A0A0F)],
                     ),
                   ),
                 ),

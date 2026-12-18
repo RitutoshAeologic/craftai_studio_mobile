@@ -546,7 +546,7 @@ class BasicNavPill extends StatefulWidget {
   static const width = _selW + _idleW + _pad * 2;
 
   static const _tabs = [
-    (BasicTab.home, AppStrings.basicHomeTab, 'nav_home_alt', 'nav_home'),
+    (BasicTab.home, 'Explore', 'nav_home_alt', 'nav_home'),
     (BasicTab.library, AppStrings.basicLibraryTab, 'nav_library_alt', 'nav_library'),
   ];
 

@@ -223,7 +223,7 @@ class _JobViewState extends State<_JobView>
             ),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(16, pad.top + 8, 16, pad.bottom + 32),
+            padding: EdgeInsets.fromLTRB(16, pad.top + 8, 16, pad.bottom + 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -391,10 +391,10 @@ class _JobViewState extends State<_JobView>
                     style: AppText.inter(size: 12, color: AppColors.textLabel),
                   ),
                 ],
-                const SizedBox(height: 24),
-                // Same inset and size as the Create screen's Generate button.
+                const SizedBox(height: 20),
+                // Same horizontal inset (16 + 4 = 20) and height (56) across all footer CTAs.
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 550),
                     switchInCurve: Curves.easeOutCubic,
@@ -540,7 +540,7 @@ class _Button extends StatelessWidget {
   final VoidCallback? onTap;
   final bool primary;
 
-  static const height = 66.0;
+  static const height = 56.0;
 
   /// The settings fields' glass fill (Figma: white 30% → 10%).
   static const _glassFill = LinearGradient(

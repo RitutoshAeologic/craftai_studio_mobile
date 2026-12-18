@@ -19,7 +19,7 @@ class ExploreRemoteDataSource {
         _apiClient = apiClient ?? ApiClient.instance;
 
   static const String _exploreSelectColumns =
-      'id,author_name,author_handle,author_avatar,title,preview_url,preview_image_url,image_url,category,masked_summary,masked_prompt_summary,base_remix_fee,remix_fee,author_royalty_cut,creator_royalty_cut,total_remixes,remixes_count,likes_count,downloads_count,trending_score,model_used,model,tool_applied,aspect_ratio,dimensions,seed,prompt,negative_prompt,tags,is_trending,created_at';
+      'id,author_name,author_handle,author_avatar,title,preview_url,preview_image_url,image_url,category,masked_summary,masked_prompt_summary,base_remix_fee,author_royalty_cut,total_remixes,remixes_count,likes_count,model_used,tool_applied,aspect_ratio,dimensions,seed,prompt,negative_prompt,tags,is_trending,created_at';
 
   /// Fetches a paginated slice of community creations from Supabase `explore_prompts`
   /// with server-side filtering and background isolate deserialization.
@@ -54,7 +54,7 @@ class ExploreRemoteDataSource {
                           ? 'sdxl'
                           : m.replaceAll(RegExp(r'[^a-z0-9_]'), '');
       if (pattern.isNotEmpty) {
-        query = query.or('model_used.ilike.%$pattern%,model.ilike.%$pattern%');
+        query = query.ilike('model_used', '%$pattern%');
       }
     }
     if (aspectRatios != null &&

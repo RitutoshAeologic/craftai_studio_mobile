@@ -155,7 +155,7 @@ class _PlansViewState extends State<PlansView> {
                     child: GestureDetector(
                       onTap: _onActionTap,
                       child: SizedBox(
-                        height: 58,
+                        height: 56,
                         child: BrandPill(
                           radius: 100,
                           child: Center(

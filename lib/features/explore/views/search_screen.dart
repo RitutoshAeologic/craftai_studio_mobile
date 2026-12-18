@@ -277,15 +277,27 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   late List<String> _suggestions;
   late List<FeedItem> _results;
+  bool _submitted = false;
+  String _lastText = '';
 
   TextEditingController get _text => widget.route.text;
 
   SearchHistory get _history => SearchHistory.instance;
 
+  List<String> _filteredSuggestions(String raw) {
+    final trimmed = raw.trim().toLowerCase();
+    if (_submitted || trimmed.isEmpty) return const [];
+    return _history
+        .matching(raw)
+        .where((s) => s.trim().toLowerCase() != trimmed)
+        .toList();
+  }
+
   @override
   void initState() {
     super.initState();
-    _suggestions = _history.matching(_text.text);
+    _lastText = _text.text;
+    _suggestions = _filteredSuggestions(_text.text);
     _results = filterFeed(query: _text.text);
     _text.addListener(_update);
     _history.addListener(_update);
@@ -299,10 +311,14 @@ class _SearchScreenState extends State<SearchScreen> {
     super.dispose();
   }
 
-  /// Past searches matching what is typed (none for an empty field), and
-  /// the posts it finds, live. Rebuilds only when either list changes.
+  /// Past searches matching what is typed (none for an empty field or exact
+  /// entered text), and the posts it finds, live. Rebuilds only when needed.
   void _update() {
-    final next = _history.matching(_text.text);
+    if (_text.text != _lastText) {
+      _lastText = _text.text;
+      _submitted = false;
+    }
+    final next = _filteredSuggestions(_text.text);
     final found = filterFeed(query: _text.text);
     if (_same(next, _suggestions) &&
         _same(
@@ -321,15 +337,27 @@ class _SearchScreenState extends State<SearchScreen> {
       a.length == b.length &&
       [for (var i = 0; i < a.length; i++) a[i] == b[i]].every((x) => x);
 
-  /// Runs the search: only now does it go into the history.
+  /// Runs the search in place: records history, dismisses keyboard, and keeps
+  /// results visible on [SearchScreen] without popping back to Home.
   void _search(String query) {
     final q = query.trim();
-    _history.add(q);
-    Navigator.of(context).pop(q);
+    if (q.isNotEmpty) {
+      _history.add(q);
+    }
+    widget.route.focus.unfocus();
+    setState(() {
+      _submitted = true;
+      _suggestions = const [];
+      _results = filterFeed(query: q);
+    });
   }
 
   void _pick(String suggestion) {
-    _text.text = suggestion;
+    _lastText = suggestion;
+    _text.value = TextEditingValue(
+      text: suggestion,
+      selection: TextSelection.collapsed(offset: suggestion.length),
+    );
     _search(suggestion);
   }
 
@@ -354,7 +382,13 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: () => Navigator.of(context).maybePop(),
+                onTap: () {
+                  if (_text.text.trim().isNotEmpty || _submitted) {
+                    widget.route.focus.unfocus();
+                    return;
+                  }
+                  Navigator.of(context).maybePop();
+                },
                 child: Stack(
                   children: [
                     const Positioned.fill(
@@ -365,7 +399,12 @@ class _SearchScreenState extends State<SearchScreen> {
                       left: 0,
                       right: 0,
                       top: headerTop,
-                      child: const AppHeader(),
+                      child: AppHeader(
+                        leading: AppBackButton(
+                          onTap: () =>
+                              Navigator.of(context).pop(_text.text.trim()),
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -445,14 +484,39 @@ class _SearchScreenState extends State<SearchScreen> {
                     padding: const EdgeInsets.only(
                       right: SearchRoute.buttonInset,
                     ),
-                    child: Semantics(
-                      button: true,
-                      label: 'Run search',
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => _search(_text.text),
-                        child: const SearchButtonFace(),
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (_text.text.isNotEmpty)
+                          GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () {
+                              _text.clear();
+                              _submitted = false;
+                              widget.route.focus.requestFocus();
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
+                              child: Icon(
+                                Icons.close_rounded,
+                                size: 18,
+                                color: Colors.white.withValues(alpha: 0.7),
+                              ),
+                            ),
+                          ),
+                        Semantics(
+                          button: true,
+                          label: 'Run search',
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => _search(_text.text),
+                            child: const SearchButtonFace(),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),

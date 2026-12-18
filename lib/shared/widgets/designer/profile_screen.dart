@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -10,9 +9,11 @@ import '../../../core/constants/app_strings.dart';
 import '../../../core/design/craft_theme.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../features/auth/presentation/controllers/auth_controller.dart';
+import '../../../features/auth/presentation/widgets/guest_auth_gate.dart';
 import '../../../features/onboarding/controllers/onboarding_controller.dart';
 import '../../../features/onboarding/models/onboarding_options.dart';
 import '../../../features/onboarding/views/preferences_sheet.dart';
+import '../../../features/profile/views/legal_info_screen.dart';
 import '../../../features/wallet/controllers/wallet_controller.dart';
 import 'common.dart';
 import 'profile_route.dart';
@@ -44,14 +45,22 @@ class ProfileScreen extends StatelessWidget {
   final GlobalKey? pillKey;
   final ScrollController? scroll;
 
+  bool get _isGuest =>
+      Get.isRegistered<AuthController>() &&
+      Get.find<AuthController>().isGuest.value &&
+      !Get.find<AuthController>().isAuthenticated;
+
   String get _resolvedName {
     if (Get.isRegistered<AuthController>()) {
-      final user = Get.find<AuthController>().currentUser.value;
+      final auth = Get.find<AuthController>();
+      final user = auth.currentUser.value;
       if (user != null) {
         if (user.displayName != null && user.displayName!.trim().isNotEmpty) {
           return user.displayName!.trim();
         }
         if (user.email.isNotEmpty) return user.email.split('@').first;
+      } else if (auth.isGuest.value) {
+        return 'Guest'.tr;
       }
     }
     return name;
@@ -59,8 +68,12 @@ class ProfileScreen extends StatelessWidget {
 
   String get _resolvedEmail {
     if (Get.isRegistered<AuthController>()) {
-      final userEmail = Get.find<AuthController>().currentUser.value?.email;
+      final auth = Get.find<AuthController>();
+      final userEmail = auth.currentUser.value?.email;
       if (userEmail != null && userEmail.isNotEmpty) return userEmail;
+      if (auth.isGuest.value && !auth.isAuthenticated) {
+        return 'Sign in to sync creations & credits'.tr;
+      }
     }
     return email;
   }
@@ -92,10 +105,16 @@ class ProfileScreen extends StatelessWidget {
     AppStrings.profileMenuRefund,
   ];
 
-  void _soon(BuildContext context, String what) => TopNotification.info(
-    context,
-    '${what.tr}${AppStrings.profileComingSoonSuffix.tr}',
-  );
+  void _openLegal(BuildContext context, String item) {
+    final type = switch (item) {
+      AppStrings.profileMenuTerms => LegalDocType.terms,
+      AppStrings.profileMenuPrivacy => LegalDocType.privacy,
+      _ => LegalDocType.refund,
+    };
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => LegalInfoScreen(type: type)),
+    );
+  }
 
   Future<void> _pickLanguage(
     BuildContext context,
@@ -191,14 +210,17 @@ class ProfileScreen extends StatelessWidget {
         : null;
     Widget buildBody() => SafeArea(
       child: Padding(
-        padding: EdgeInsets.only(top: 6.h, bottom: 12.h),
+        padding: EdgeInsets.only(
+          top: 6.h,
+          bottom: AppDimens.footerBottomPadding.h,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _topBar(context, anim),
-            SizedBox(height: 10.h),
+            SizedBox(height: 6.h),
             Center(child: _bigAvatar(anim)),
-            SizedBox(height: 10.h),
+            SizedBox(height: 6.h),
             reveal(5, _name()),
             SizedBox(height: 3.h),
             reveal(4, _email()),
@@ -209,10 +231,8 @@ class ProfileScreen extends StatelessWidget {
             SizedBox(height: 8.h),
             reveal(1, _menuCard(context)),
             const Spacer(),
-            SizedBox(height: 6.h),
-            reveal(0, _signOut(context)),
             SizedBox(height: 4.h),
-            reveal(0, _deleteAccount(context)),
+            reveal(0, _signOut(context)),
           ],
         ),
       ),
@@ -258,7 +278,6 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget _topBar(BuildContext context, Animation<double> anim) {
-    final backSize = AppDimens.profileBackButtonSize.r;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w),
       child: Row(
@@ -268,37 +287,7 @@ class ProfileScreen extends StatelessWidget {
             animation: anim,
             order: 6,
             rise: 0,
-            child: Semantics(
-              button: true,
-              label: AppStrings.backLabel,
-              child: GestureDetector(
-                onTap: () => Navigator.of(context).maybePop(),
-                child: SizedBox(
-                  width: backSize,
-                  height: backSize,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      ClipOval(
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
-                          child: AppSvg(
-                            'back_circle',
-                            width: backSize,
-                            height: backSize,
-                          ),
-                        ),
-                      ),
-                      AppSvg(
-                        'back_arrow',
-                        width: 17.w,
-                        height: 14.h,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+            child: const AppBackButton(),
           ),
           const Spacer(),
           Semantics(
@@ -383,7 +372,7 @@ class ProfileScreen extends StatelessWidget {
         radius: 77.r,
         child: Center(
           child: Text(
-            plan.tr,
+            _isGuest ? 'Guest Mode'.tr : plan.tr,
             style: AppText.inter(
               size: 12.5.sp,
               weight: FontWeight.w600,
@@ -418,9 +407,21 @@ class ProfileScreen extends StatelessWidget {
           _Tappable(
             label: AppStrings.profileRecharge,
             radius: AppDimens.profileCardRadius.r,
-            onTap: () => Get.toNamed(AppRoutes.creditsBilling),
+            onTap: () async {
+              if (!await GuestAuthGate.ensureSignedIn(
+                context,
+                title: 'Sign in to recharge'.tr,
+                message:
+                    'Sign in to manage your Craft AI credits and billing.'.tr,
+              )) {
+                return;
+              }
+              Get.toNamed(AppRoutes.creditsBilling);
+            },
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 7.h),
+              constraints: BoxConstraints(minWidth: 108.w),
+              height: 34.h,
+              padding: EdgeInsets.symmetric(horizontal: 18.w),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: AppColors.dialogSurface,
@@ -430,7 +431,7 @@ class ProfileScreen extends StatelessWidget {
               ),
               child: Text(
                 AppStrings.profileRecharge.tr,
-                style: AppText.inter(size: 13.5.sp, weight: FontWeight.w600),
+                style: AppText.inter(size: 14.sp, weight: FontWeight.w500),
               ),
             ),
           ),
@@ -445,12 +446,14 @@ class ProfileScreen extends StatelessWidget {
         : null;
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
-      child: Container(
-        padding: EdgeInsets.symmetric(vertical: 6.h),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppDimens.profileCardRadius.r),
-        ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppDimens.profileCardRadius.r),
+        child: Container(
+          padding: EdgeInsets.symmetric(vertical: 6.h),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(AppDimens.profileCardRadius.r),
+          ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -499,10 +502,22 @@ class ProfileScreen extends StatelessWidget {
                     ? () => PreferencesSheet.show(context)
                     : items[i] == AppStrings.profileMenuProfile
                     ? () => _pickLanguage(context, onboarding)
-                    : () => _soon(context, items[i]),
+                    : () => _openLegal(context, items[i]),
+              ),
+            ],
+            if (!_isGuest) ...[
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 22.w),
+                child: AppSvg('divider', width: 340.w, height: 1),
+              ),
+              _MenuRow(
+                label: 'Delete Account'.tr,
+                color: const Color(0xFFFF6B7A),
+                onTap: () => _confirmDeleteAccount(context),
               ),
             ],
           ],
+        ),
         ),
       ),
     );
@@ -512,17 +527,22 @@ class ProfileScreen extends StatelessWidget {
     final auth = Get.isRegistered<AuthController>()
         ? Get.find<AuthController>()
         : null;
+    final guest = _isGuest;
     Widget buildButton(bool signingOut) => Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppDimens.footerHorizontalPadding.w,
+      ),
       child: _Tappable(
-        label: AppStrings.signOutLabel,
+        label: guest ? 'Sign In'.tr : AppStrings.signOutLabel,
         radius: 100.r,
-        onTap: signingOut ? () {} : () => auth?.signOut(),
+        onTap: guest
+            ? () => Get.toNamed(AppRoutes.login)
+            : (signingOut ? () {} : () => auth?.signOut()),
         child: SizedBox(
-          height: AppDimens.profileSignOutHeight.h,
+          height: AppDimens.footerButtonHeight.h,
           child: BrandPill(
             child: Center(
-              child: signingOut
+              child: signingOut && !guest
                   ? SizedBox(
                       width: 20.r,
                       height: 20.r,
@@ -532,7 +552,7 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     )
                   : Text(
-                      AppStrings.signOutLabel.tr,
+                      guest ? 'Sign In'.tr : AppStrings.signOutLabel.tr,
                       style: AppText.inter(
                         size: 15.sp,
                         weight: FontWeight.w600,
@@ -551,59 +571,38 @@ class ProfileScreen extends StatelessWidget {
     return Obx(() => buildButton(auth.isSigningOut.value));
   }
 
-  Widget _deleteAccount(BuildContext context) {
+  Future<void> _confirmDeleteAccount(BuildContext context) async {
     final auth = Get.isRegistered<AuthController>()
         ? Get.find<AuthController>()
         : null;
-    Future<void> confirmDelete() async {
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (c) => AlertDialog(
-          backgroundColor: AppColors.dialogSurface,
-          title: Text('Delete Account?'.tr, style: AppText.inter(size: 18)),
-          content: Text(
-            'This will permanently delete your account, creations, collections, and remaining credits. This action cannot be undone.'.tr,
-            style: AppText.inter(size: 14, color: AppColors.textMuted),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: Text('Cancel'.tr),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(c, true),
-              child: Text(
-                'Delete Account'.tr,
-                style: const TextStyle(color: Colors.redAccent),
-              ),
-            ),
-          ],
+    if (auth?.isSigningOut.value ?? false) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: AppColors.dialogSurface,
+        title: Text('Delete Account?'.tr, style: AppText.inter(size: 18)),
+        content: Text(
+          'This will permanently delete your account, creations, collections, and remaining credits. This action cannot be undone.'.tr,
+          style: AppText.inter(size: 14, color: AppColors.textMuted),
         ),
-      );
-      if (ok == true) {
-        await auth?.deleteAccount();
-      }
-    }
-
-    return Center(
-      child: GestureDetector(
-        onTap: () {
-          if (auth?.isSigningOut.value ?? false) return;
-          confirmDelete();
-        },
-        child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 16.w),
-          child: Text(
-            'Delete Account'.tr,
-            style: AppText.inter(
-              size: 12.5.sp,
-              weight: FontWeight.w500,
-              color: Colors.redAccent.withValues(alpha: 0.85),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: Text('Cancel'.tr),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(
+              'Delete Account'.tr,
+              style: const TextStyle(color: Color(0xFFFF6B7A)),
             ),
           ),
-        ),
+        ],
       ),
     );
+    if (ok == true) {
+      await auth?.deleteAccount();
+    }
   }
 }
 
@@ -656,20 +655,24 @@ class ProfileAvatar extends StatelessWidget {
 }
 
 class _MenuRow extends StatelessWidget {
-  const _MenuRow({required this.label, required this.onTap});
+  const _MenuRow({required this.label, required this.onTap, this.color});
 
   final String label;
   final VoidCallback onTap;
+  final Color? color;
 
   @override
-  Widget build(BuildContext context) => _Tappable(
-    label: label,
-    radius: 0,
-    onTap: onTap,
-    child: SizedBox(
-      height: AppDimens.profileRowHeight.h,
+  Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).height < 700;
+    final rowHeight = compact ? 37.0.h : 46.0.h;
+    return _Tappable(
+      label: label,
+      radius: 0,
+      onTap: onTap,
+      child: SizedBox(
+        height: rowHeight,
       child: Padding(
-        padding: EdgeInsets.only(left: 22.w, right: 26.w),
+        padding: EdgeInsets.only(left: 22.w, right: 22.w),
         child: Row(
           children: [
             Expanded(
@@ -677,15 +680,19 @@ class _MenuRow extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppText.inter(size: 14.5.sp),
+                style: AppText.inter(
+                  size: 15.sp,
+                  color: color ?? Colors.white,
+                ),
               ),
             ),
-            AppSvg('chevron_right', width: 6.95.w, height: 12.2.h),
-          ],
+              AppSvg('chevron_right', width: 7.5.w, height: 13.h),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _Tappable extends StatelessWidget {

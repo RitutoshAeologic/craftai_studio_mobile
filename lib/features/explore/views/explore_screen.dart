@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:get/get.dart';
 
 import '../../../data/models/explore_card_model.dart';
+import '../../auth/presentation/widgets/guest_auth_gate.dart';
 import '../../library/controllers/collection_controller.dart';
 import '../../library/widgets/save_to_collection_sheet.dart';
 import '../controllers/explore_controller.dart';
@@ -413,6 +414,16 @@ class _ExploreScreenState extends State<ExploreScreen> {
             Obx(() {
               if (Get.isRegistered<ExploreController>()) {
                 final ctrl = Get.find<ExploreController>();
+                if (ctrl.isInitialLoading.value) {
+                  return const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 48),
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.brandPink,
+                      ),
+                    ),
+                  );
+                }
                 final remote = ctrl.filteredCards;
                 if (remote.isNotEmpty || ctrl.cards.isNotEmpty) {
                   final items = _mapRemoteCards(_sortRemoteCards(remote));
@@ -1050,6 +1061,13 @@ Future<void> handlePostAction(
 ) async {
   switch (action) {
     case PostAction.like:
+      if (!await GuestAuthGate.ensureSignedIn(
+        context,
+        title: 'Sign in to like posts'.tr,
+        message: 'Sign in to like creations and sync your favorites.'.tr,
+      )) {
+        return;
+      }
       if (Get.isRegistered<ExploreController>()) {
         final ctrl = Get.find<ExploreController>();
         final idx = ctrl.cards.indexWhere((c) => c.id == item.id);
@@ -1070,6 +1088,14 @@ Future<void> handlePostAction(
         ),
       );
     case PostAction.save:
+      if (!await GuestAuthGate.ensureSignedIn(
+        context,
+        title: 'Sign in to save'.tr,
+        message: 'Sign in to save creations to your collections.'.tr,
+      )) {
+        return;
+      }
+      if (!context.mounted) return;
       HapticFeedback.lightImpact();
       if (!Get.isRegistered<CollectionController>()) {
         Get.put(CollectionController());
@@ -1100,11 +1126,13 @@ class MasonryFeed extends StatelessWidget {
       children: [
         for (var i = 0; i < items.length; i++) ...[
           if (i > 0) const SizedBox(height: 12),
-          FeedCard(
-            key: ValueKey(items[i].id),
-            item: items[i],
-            onAction: act,
-            onOpen: () => openPostDetails(context, items[i], onAction: act),
+          RepaintBoundary(
+            child: FeedCard(
+              key: ValueKey(items[i].id),
+              item: items[i],
+              onAction: act,
+              onOpen: () => openPostDetails(context, items[i], onAction: act),
+            ),
           ),
         ],
       ],
