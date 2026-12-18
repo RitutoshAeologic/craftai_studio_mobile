@@ -6,6 +6,8 @@ import '../../features/auth/presentation/views/signup_view.dart';
 import '../../features/auth/presentation/views/forgot_password_view.dart';
 import '../../features/onboarding/views/onboarding_flow_view.dart';
 import '../../features/profile/views/profile_view.dart';
+import '../../features/wallet/views/credits_billing_view.dart';
+import '../../features/wallet/views/plans_view.dart';
 import '../../features/wallet/views/wallet_view.dart';
 import '../../features/explore/views/explore_image_detail_view.dart';
 import '../../features/explore/views/explore_category_view.dart';
@@ -60,6 +62,18 @@ class AppPages {
     GetPage(
       name: AppRoutes.wallet,
       page: () => const WalletView(),
+      transition: Transition.rightToLeft,
+      transitionDuration: const Duration(milliseconds: 250),
+    ),
+    GetPage(
+      name: AppRoutes.creditsBilling,
+      page: () => const CreditsBillingView(),
+      transition: Transition.rightToLeft,
+      transitionDuration: const Duration(milliseconds: 250),
+    ),
+    GetPage(
+      name: AppRoutes.plans,
+      page: () => const PlansView(),
       transition: Transition.rightToLeft,
       transitionDuration: const Duration(milliseconds: 250),
     ),

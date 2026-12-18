@@ -418,7 +418,7 @@ class ProfileScreen extends StatelessWidget {
           _Tappable(
             label: AppStrings.profileRecharge,
             radius: AppDimens.profileCardRadius.r,
-            onTap: () => Get.toNamed(AppRoutes.wallet),
+            onTap: () => Get.toNamed(AppRoutes.creditsBilling),
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 7.h),
               alignment: Alignment.center,
