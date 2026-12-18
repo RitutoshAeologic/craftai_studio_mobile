@@ -39,7 +39,7 @@ class SignupView extends StatelessWidget {
                   const SizedBox(height: 18),
                   CraftAuthBrandHeader(
                     title: 'Create account'.tr,
-                    subtitle: 'Start generating studio-grade visuals in seconds.',
+                    subtitle: 'Start generating studio-grade visuals in seconds.'.tr,
                   ),
                   const SizedBox(height: 28),
                   GlassBox(
@@ -68,7 +68,7 @@ class SignupView extends StatelessWidget {
                             CraftAuthField(
                               controller: ctrl.displayNameCtrl,
                               label: 'Display Name (optional)',
-                              hintText: 'Your creator name',
+                              hintText: 'Your creator name'.tr,
                               prefixIcon: Icons.person_outline_rounded,
                               textInputAction: TextInputAction.next,
                             ),
@@ -76,7 +76,7 @@ class SignupView extends StatelessWidget {
                             Obx(
                               () => CraftAuthField(
                                 controller: ctrl.emailCtrl,
-                                label: 'Email',
+                                label: 'Email'.tr,
                                 hintText: 'you@example.com',
                                 prefixIcon: Icons.email_outlined,
                                 keyboardType: TextInputType.emailAddress,
@@ -97,8 +97,8 @@ class SignupView extends StatelessWidget {
                             Obx(
                               () => CraftAuthField(
                                 controller: ctrl.passwordCtrl,
-                                label: 'Password',
-                                hintText: 'Password should be at least 6 characters.',
+                                label: 'Password'.tr,
+                                hintText: 'Password should be at least 6 characters.'.tr,
                                 prefixIcon: Icons.lock_outline_rounded,
                                 obscureText: !ctrl.isPasswordVisible.value,
                                 textInputAction: TextInputAction.next,
@@ -127,8 +127,8 @@ class SignupView extends StatelessWidget {
                             Obx(
                               () => CraftAuthField(
                                 controller: ctrl.confirmPasswordCtrl,
-                                label: 'Confirm Password',
-                                hintText: 'Re-enter password',
+                                label: 'Confirm Password'.tr,
+                                hintText: 'Re-enter password'.tr,
                                 prefixIcon: Icons.lock_outline_rounded,
                                 obscureText:
                                     !ctrl.isConfirmPasswordVisible.value,
@@ -178,7 +178,7 @@ class SignupView extends StatelessWidget {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
-                        'Already have an account? ',
+                        'Already have an account? '.tr,
                         style: AppText.inter(
                           size: 14,
                           color: AppColors.textMuted,
@@ -190,7 +190,7 @@ class SignupView extends StatelessWidget {
                           Get.back();
                         },
                         child: Text(
-                          'Sign in',
+                          'Sign in'.tr,
                           style: AppText.inter(
                             size: 14,
                             weight: FontWeight.w600,

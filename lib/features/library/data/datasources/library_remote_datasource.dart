@@ -59,7 +59,12 @@ class LibraryRemoteDataSource {
 
     final res = await _supabase
         .from('jobs')
-        .select('*')
+        .select(
+          'id, job_id, type, status, prompt_text, prompt, preview_image_url, '
+          'preview_url, master_image_url, master_url, credits_deducted, '
+          'is_download_unlocked, download_cost, tool_applied, category, '
+          'aspect_ratio, dimensions, seed, metadata, created_at',
+        )
         .eq('user_id', user.id)
         .order('created_at', ascending: false)
         .range(from, to);

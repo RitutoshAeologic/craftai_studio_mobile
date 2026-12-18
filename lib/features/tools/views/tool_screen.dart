@@ -150,7 +150,9 @@ class _ToolScreenState extends State<ToolScreen> {
         if (file == null || !mounted) return;
         setState(() => _imagePath = file.path);
       } catch (_) {
-        if (mounted) _toast('Couldn’t open that image', kind: NotifyKind.error);
+        if (mounted) {
+          _toast('Couldn’t open that image'.tr, kind: NotifyKind.error);
+        }
       }
     });
   }
@@ -204,13 +206,13 @@ class _ToolScreenState extends State<ToolScreen> {
       if (isSameTool) {
         _open(activeJob);
       } else {
-        _toast('Another generation is in progress. Please wait.');
+        _toast('Another generation is in progress. Please wait.'.tr);
       }
       return;
     }
     final path = _imagePath;
     if (_imageRequired && path == null) {
-      _toast('Upload an image from your gallery first');
+      _toast('Upload an image from your gallery first'.tr);
       await _pickImage();
       return;
     }
@@ -219,7 +221,7 @@ class _ToolScreenState extends State<ToolScreen> {
       case AppTool.edit:
         final text = _prompt.text.trim();
         if (text.isEmpty) {
-          _toast('Describe the change you want first');
+          _toast('Describe the change you want first'.tr);
           return;
         }
         await CloudKeys.instance.load();
@@ -254,7 +256,7 @@ class _ToolScreenState extends State<ToolScreen> {
       case AppTool.aiBackground:
         final scene = _prompt.text.trim();
         if (scene.isEmpty) {
-          _toast('Describe the new background, or tap a suggestion');
+          _toast('Describe the new background, or tap a suggestion'.tr);
           return;
         }
         task = ToolTask(
@@ -266,7 +268,7 @@ class _ToolScreenState extends State<ToolScreen> {
       case AppTool.poster:
         final headline = _headline.text.trim();
         if (headline.isEmpty) {
-          _toast('Add a headline for your poster');
+          _toast('Add a headline for your poster'.tr);
           return;
         }
         final theme = _prompt.text.trim().isEmpty
@@ -350,7 +352,8 @@ class _ToolScreenState extends State<ToolScreen> {
                           child: Builder(
                             builder: (_) {
                               final cost = tool.resolveCreditCost();
-                              final suffix = cost > 0 ? '$cost Cr' : 'Free';
+                              final suffix =
+                                  cost > 0 ? '$cost ${'Cr'.tr}' : 'Free'.tr;
                               return ToolButton(
                                 label: '${tool.action.tr} · $suffix',
                                 jobOwner: tool.title,
@@ -384,12 +387,12 @@ class _ToolScreenState extends State<ToolScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                tool.title,
+                tool.title.tr,
                 style: AppText.inter(size: 22, weight: FontWeight.w600),
               ),
               const SizedBox(height: 2),
               Text(
-                tool.subtitle,
+                tool.subtitle.tr,
                 style: AppText.inter(
                   size: 13,
                   color: AppColors.textMuted,
@@ -409,7 +412,9 @@ class _ToolScreenState extends State<ToolScreen> {
     final height = tool == AppTool.poster ? 170.0 : 300.0;
     return Semantics(
       button: true,
-      label: path == null ? 'Upload image from gallery' : 'Replace image',
+      label: path == null
+          ? 'Upload image from gallery'.tr
+          : 'Replace image'.tr,
       child: GestureDetector(
         onTap: _pickImage,
         child: Container(
@@ -439,15 +444,15 @@ class _ToolScreenState extends State<ToolScreen> {
                     const SizedBox(height: 12),
                     Text(
                       optional
-                          ? 'Add a product photo (optional)'
-                          : 'Upload from gallery',
+                          ? 'Add a product photo (optional)'.tr
+                          : 'Upload from gallery'.tr,
                       style: AppText.inter(size: 16),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       optional
-                          ? 'We’ll cut it out and place it on the poster'
-                          : 'JPG, PNG or HEIC from your photos',
+                          ? 'We’ll cut it out and place it on the poster'.tr
+                          : 'JPG, PNG or HEIC from your photos'.tr,
                       style: AppText.inter(
                         size: 13,
                         color: AppColors.textMuted,
@@ -468,7 +473,7 @@ class _ToolScreenState extends State<ToolScreen> {
                       gaplessPlayback: true,
                       errorBuilder: (_, _, _) => Center(
                         child: Text(
-                          'Can’t preview this image',
+                          'Can’t preview this image'.tr,
                           style: AppText.inter(
                             size: 14,
                             color: AppColors.textMuted,
@@ -484,14 +489,14 @@ class _ToolScreenState extends State<ToolScreen> {
                           if (optional) ...[
                             _RoundIcon(
                               icon: Icons.close_rounded,
-                              label: 'Remove photo',
+                              label: 'Remove photo'.tr,
                               onTap: () => setState(() => _imagePath = null),
                             ),
                             const SizedBox(width: 8),
                           ],
                           _RoundIcon(
                             icon: Icons.photo_library_outlined,
-                            label: 'Replace image',
+                            label: 'Replace image'.tr,
                             onTap: _pickImage,
                           ),
                         ],
@@ -516,22 +521,21 @@ class _ToolScreenState extends State<ToolScreen> {
             _PromptBox(
               controller: _prompt,
               hint:
-                  'e.g. make the sky a dramatic sunset, remove the person on '
-                  'the left, turn the jacket red',
+                  'e.g. make the sky a dramatic sunset, remove the person on the left, turn the jacket red'.tr,
             ),
           ),
           gap,
           pad(
             OptionCard(
-              label: 'How much to change',
-              value: _strength.label,
+              label: 'How much to change'.tr,
+              value: _strength.label.tr,
               open: _openPicker == 'Change',
               onTap: (a) => _pick<EditStrength>(
                 a,
-                'Change',
+                'Change'.tr,
                 EditStrength.values,
                 _strength,
-                (e) => e.label,
+                (e) => e.label.tr,
                 (e) => _strength = e,
               ),
             ),
@@ -542,8 +546,7 @@ class _ToolScreenState extends State<ToolScreen> {
           gap,
           pad(
             _hint(
-              'Works best with a clear person, pet or product. '
-              'Cut out on your phone — your photo isn’t uploaded.',
+              'Works best with a clear person, pet or product. Cut out on your phone — your photo isn’t uploaded.'.tr,
             ),
           ),
         ];
@@ -554,8 +557,7 @@ class _ToolScreenState extends State<ToolScreen> {
             _PromptBox(
               controller: _prompt,
               hint:
-                  'Describe the new background, e.g. a cosy café with '
-                  'warm morning light',
+                  'Describe the new background, e.g. a cosy café with warm morning light'.tr,
             ),
           ),
           const SizedBox(height: 10),
@@ -570,27 +572,26 @@ class _ToolScreenState extends State<ToolScreen> {
           pad(
             _Field(
               controller: _headline,
-              hint: 'Headline · e.g. Summer Sale 50% Off',
+              hint: 'Headline · e.g. Summer Sale 50% Off'.tr,
             ),
           ),
           const SizedBox(height: 7),
           pad(
             _Field(
               controller: _details,
-              hint: 'Details · e.g. This weekend only, all stores',
+              hint: 'Details · e.g. This weekend only, all stores'.tr,
               maxLines: 2,
             ),
           ),
           const SizedBox(height: 7),
-          pad(_Field(controller: _cta, hint: 'Button text · e.g. Shop now')),
+          pad(_Field(controller: _cta, hint: 'Button text · e.g. Shop now'.tr)),
           gap,
           pad(
             _PromptBox(
               controller: _prompt,
               height: 96,
               hint:
-                  'Artwork style, e.g. bright tropical fruits, fresh and '
-                  'colourful',
+                  'Artwork style, e.g. bright tropical fruits, fresh and colourful'.tr,
             ),
           ),
           const SizedBox(height: 10),
@@ -604,15 +605,15 @@ class _ToolScreenState extends State<ToolScreen> {
               children: [
                 Expanded(
                   child: OptionCard(
-                    label: 'Format',
-                    value: _format.label,
+                    label: 'Format'.tr,
+                    value: _format.label.tr,
                     open: _openPicker == 'Format',
                     onTap: (a) => _pick<PosterFormat>(
                       a,
-                      'Format',
+                      'Format'.tr,
                       PosterFormat.values,
                       _format,
-                      (f) => f.label,
+                      (f) => f.label.tr,
                       (f) => _format = f,
                     ),
                   ),
@@ -620,15 +621,15 @@ class _ToolScreenState extends State<ToolScreen> {
                 const SizedBox(width: 7),
                 Expanded(
                   child: OptionCard(
-                    label: 'Layout',
-                    value: _layout.label,
+                    label: 'Layout'.tr,
+                    value: _layout.label.tr,
                     open: _openPicker == 'Layout',
                     onTap: (a) => _pick<PosterLayout>(
                       a,
-                      'Layout',
+                      'Layout'.tr,
                       PosterLayout.values,
                       _layout,
-                      (l) => l.label,
+                      (l) => l.label.tr,
                       (l) => _layout = l,
                     ),
                   ),
@@ -642,8 +643,7 @@ class _ToolScreenState extends State<ToolScreen> {
           gap,
           pad(
             _hint(
-              'Enlarges to 4096 px on the long side. Small photos get AI '
-              'detail enhancement in the cloud first (with your free key).',
+              'Enlarges to 4096 px on the long side. Small photos get AI detail enhancement in the cloud first (with your free key).'.tr,
             ),
           ),
         ];
@@ -870,7 +870,7 @@ class _Suggestions extends StatelessWidget {
             color: Colors.white.withValues(alpha: 0.08),
             border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
           ),
-          child: Text(items[i], style: AppText.inter(size: 13)),
+          child: Text(items[i].tr, style: AppText.inter(size: 13)),
         ),
       ),
     ),
@@ -965,8 +965,8 @@ class ToolButton extends StatelessWidget {
         final f = running ? job.fraction : null;
         final text = running
             ? (f == null
-                  ? 'Working… · view'
-                  : 'Working ${(f * 100).round()}% · view')
+                  ? '${'Working…'.tr} · ${'view'.tr}'
+                  : '${'Working'.tr} ${(f * 100).round()}% · ${'view'.tr}')
             : label;
         return Semantics(
           button: true,

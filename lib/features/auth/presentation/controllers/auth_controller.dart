@@ -143,8 +143,15 @@ class AuthController extends GetxController {
     formResetTick.value++;
   }
 
+  bool _recoveryDialogOpen = false;
+
   void _onAuthStateChange(AuthState state) {
     switch (state.event) {
+      case AuthChangeEvent.passwordRecovery:
+        currentUser.value = _repo.currentUser;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _showPasswordRecoveryDialog();
+        });
       case AuthChangeEvent.signedIn:
       case AuthChangeEvent.userUpdated:
         currentUser.value = _repo.currentUser;
@@ -156,6 +163,19 @@ class AuthController extends GetxController {
         }
         if (Get.isRegistered<ShellController>()) {
           Get.find<ShellController>().fetchWalletCredits();
+        }
+        // If user arrived via email verification deep link while on an auth screen,
+        // advance them straight into the onboarding/home flow.
+        if (state.event == AuthChangeEvent.signedIn &&
+            (Get.currentRoute == AppRoutes.login ||
+                Get.currentRoute == AppRoutes.signup ||
+                Get.currentRoute == AppRoutes.forgotPassword)) {
+          if (Get.isRegistered<OnboardingController>()) {
+            final ob = Get.find<OnboardingController>();
+            ob.resetModeForSignIn();
+            ob.restorePreferencesFromCloud();
+          }
+          Get.offAllNamed(AppRoutes.home);
         }
       case AuthChangeEvent.signedOut:
         currentUser.value = null;
@@ -170,6 +190,100 @@ class AuthController extends GetxController {
         }
       default:
         break;
+    }
+  }
+
+  Future<void> _showPasswordRecoveryDialog() async {
+    if (_recoveryDialogOpen || Get.context == null) return;
+    _recoveryDialogOpen = true;
+    final passCtrl = TextEditingController();
+    final confirmCtrl = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    var saving = false;
+
+    try {
+      await Get.dialog<void>(
+        StatefulBuilder(
+          builder: (ctx, setState) => AlertDialog(
+            backgroundColor: AppColors.surface,
+            title: Text(
+              'Set New Password'.tr,
+              style: TextStyle(color: AppColors.textPrimary),
+            ),
+            content: Form(
+              key: formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextFormField(
+                    controller: passCtrl,
+                    obscureText: true,
+                    style: TextStyle(color: AppColors.textPrimary),
+                    decoration: InputDecoration(
+                      labelText: 'New Password'.tr,
+                      hintText: 'Password should be at least 6 characters.'.tr,
+                    ),
+                    validator: validatePassword,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: confirmCtrl,
+                    obscureText: true,
+                    style: TextStyle(color: AppColors.textPrimary),
+                    decoration: InputDecoration(
+                      labelText: 'Confirm Password'.tr,
+                    ),
+                    validator: (v) => validateConfirm(v, passCtrl.text),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: saving ? null : () => Get.back(),
+                child: Text('Cancel'.tr),
+              ),
+              TextButton(
+                onPressed: saving
+                    ? null
+                    : () async {
+                        if (!(formKey.currentState?.validate() ?? false)) return;
+                        setState(() => saving = true);
+                        final failure = await _repo.updatePassword(passCtrl.text);
+                        setState(() => saving = false);
+                        if (failure != null) {
+                          Get.snackbar(
+                            'Notice'.tr,
+                            _toMessage(failure),
+                            snackPosition: SnackPosition.BOTTOM,
+                            backgroundColor: AppColors.surface,
+                            colorText: AppColors.accentWarning,
+                          );
+                          return;
+                        }
+                        Get.back();
+                        Get.snackbar(
+                          'Password Updated'.tr,
+                          'Your password has been updated. You can now continue.'.tr,
+                          snackPosition: SnackPosition.BOTTOM,
+                          backgroundColor: AppColors.surface,
+                          colorText: AppColors.primary,
+                        );
+                        if (Get.currentRoute != AppRoutes.home) {
+                          Get.offAllNamed(AppRoutes.home);
+                        }
+                      },
+                child: Text(saving ? 'Saving...'.tr : 'Save'.tr),
+              ),
+            ],
+          ),
+        ),
+        barrierDismissible: false,
+      );
+    } finally {
+      _recoveryDialogOpen = false;
+      passCtrl.dispose();
+      confirmCtrl.dispose();
     }
   }
 
@@ -416,21 +530,7 @@ class AuthController extends GetxController {
 
       await _repo.signOut();
       currentUser.value = null;
-
-      // Clear in-memory state across active controllers to prevent cross-account session leakage
-      if (Get.isRegistered<LibraryController>()) {
-        Get.find<LibraryController>().clearLocalData();
-      }
-      if (Get.isRegistered<CollectionController>()) {
-        Get.find<CollectionController>().clearLocalData();
-      }
-      if (Get.isRegistered<StudioController>()) {
-        Get.find<StudioController>().clearSession();
-      }
-      LibraryStore.instance.clear();
-      if (Get.isRegistered<OnboardingController>()) {
-        Get.find<OnboardingController>().resetModeForSignIn();
-      }
+      _clearLocalSessionState();
 
       AppLogger.s('User signed out -> Navigating to Login', tag: 'AUTH_UI');
       clearFormFields();
@@ -453,6 +553,57 @@ class AuthController extends GetxController {
       );
     } finally {
       isSigningOut.value = false;
+    }
+  }
+
+  /// Permanently deletes the signed-in user's account via backend admin API,
+  /// clears all local session state, and navigates to [AppRoutes.login].
+  Future<void> deleteAccount() async {
+    if (isSigningOut.value) return;
+    isSigningOut.value = true;
+    try {
+      await ApiClient.instance.delete('/auth/account');
+      try {
+        await _repo.signOut();
+      } catch (_) {}
+      currentUser.value = null;
+      _clearLocalSessionState();
+      clearFormFields();
+      Get.offAllNamed(AppRoutes.login);
+      Get.snackbar(
+        'Account Deleted'.tr,
+        'Your account has been permanently deleted.'.tr,
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: AppColors.surface,
+        colorText: AppColors.primary,
+      );
+    } catch (e, st) {
+      AppLogger.e('Delete account error: $e', tag: 'AUTH_UI', error: e, stackTrace: st);
+      Get.snackbar(
+        'Notice'.tr,
+        'Could not delete account right now. Please check your connection and try again.'.tr,
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: AppColors.surface,
+        colorText: AppColors.accentError,
+      );
+    } finally {
+      isSigningOut.value = false;
+    }
+  }
+
+  void _clearLocalSessionState() {
+    if (Get.isRegistered<LibraryController>()) {
+      Get.find<LibraryController>().clearLocalData();
+    }
+    if (Get.isRegistered<CollectionController>()) {
+      Get.find<CollectionController>().clearLocalData();
+    }
+    if (Get.isRegistered<StudioController>()) {
+      Get.find<StudioController>().clearSession();
+    }
+    LibraryStore.instance.clear();
+    if (Get.isRegistered<OnboardingController>()) {
+      Get.find<OnboardingController>().resetModeForSignIn();
     }
   }
 

@@ -87,7 +87,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
             SizedBox(height: 8.h),
             ListTile(
               leading: Icon(Icons.photo_library, color: AppColors.primary, size: 22.sp),
-              title: Text('Choose from Gallery', style: AppTextStyles.bodyMediumBold),
+              title: Text('Choose from Gallery'.tr, style: AppTextStyles.bodyMediumBold),
               onTap: () {
                 Navigator.pop(context);
                 _pickImage(ImageSource.gallery);
@@ -95,7 +95,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
             ),
             ListTile(
               leading: Icon(Icons.camera_alt, color: AppColors.primary, size: 22.sp),
-              title: Text('Take a Photo', style: AppTextStyles.bodyMediumBold),
+              title: Text('Take a Photo'.tr, style: AppTextStyles.bodyMediumBold),
               onTap: () {
                 Navigator.pop(context);
                 _pickImage(ImageSource.camera);
@@ -111,7 +111,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
   Future<void> _handleGenerate() async {
     final name = _nameCtrl.text.trim();
     if (name.isEmpty) {
-      Get.snackbar('Product Name Required', 'Please provide a name or short title for the product.',
+      Get.snackbar('Product Name Required'.tr, 'Please provide a name or short title for the product.'.tr,
           snackPosition: SnackPosition.BOTTOM, backgroundColor: AppColors.surface, colorText: AppColors.accentWarning);
       return;
     }
@@ -142,7 +142,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
       if (outUrl != null && mounted) {
         ToolResultPreviewSheet.show(
           context: context,
-          title: 'Product Detail Images',
+          title: 'Product Detail Images'.tr,
           resultImageUrl: outUrl,
           originalImageUrl: _selectedImagePath,
           creditsUsed: 10.0,
@@ -198,25 +198,25 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
                 children: [
                   // 1. Pack Mode Selector Toggle
-                  Text('Set up the basics', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+                  Text('Set up the basics'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
                   SizedBox(height: 8.h),
                   Row(
                     children: [
-                      Expanded(child: _buildModeTab(true, '📦 4-Pack (Shopify & Amazon)')),
+                      Expanded(child: _buildModeTab(true, '📦 4-Pack (Shopify & Amazon)'.tr)),
                       SizedBox(width: 8.w),
-                      Expanded(child: _buildModeTab(false, '🛍️ Single Staged Image')),
+                      Expanded(child: _buildModeTab(false, '🛍️ Single Staged Image'.tr)),
                     ],
                   ),
                   SizedBox(height: 16.h),
 
                   // 2. Product Name / Title Input
-                  Text('Product Name / Title *', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+                  Text('Product Name / Title *'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
                   SizedBox(height: 6.h),
                   TextField(
                     controller: _nameCtrl,
                     style: AppTextStyles.bodySmall,
                     decoration: InputDecoration(
-                      hintText: 'e.g. Minimalist Ceramic Coffee Mug',
+                      hintText: 'e.g. Minimalist Ceramic Coffee Mug'.tr,
                       hintStyle: AppTextStyles.caption.copyWith(color: AppColors.textTertiary),
                       filled: true,
                       fillColor: AppColors.surface,
@@ -260,13 +260,13 @@ class _ProductDetailViewState extends State<ProductDetailView> {
               child: Obx(() {
                 final isProcessing = controller.isProcessing.value;
                 return ModernAiButton(
-                  label: _isPackMode ? 'Generate 4-Pack ✦ 10' : 'Generate Listing Set ✦ 10',
+                  label: _isPackMode ? '${'Generate 4-Pack'.tr} ✦ 10' : '${'Generate Listing Set'.tr} ✦ 10',
                   icon: Icon(Icons.storefront, color: Colors.white, size: 18),
                   
                   isLoading: isProcessing,
                   loadingMessage: controller.processingMessage.value.isNotEmpty
                       ? controller.processingMessage.value
-                      : (_isPackMode ? 'Generating 4-pack suite...' : 'Generating product shots...'),
+                      : (_isPackMode ? 'Generating 4-pack suite...'.tr : 'Generating product shots...'.tr),
                   onPressed: isProcessing ? null : _handleGenerate,
                 );
               }),
@@ -312,11 +312,11 @@ class _ProductDetailViewState extends State<ProductDetailView> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Reference Photo (Optional)', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+            Text('Reference Photo (Optional)'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
             if (_selectedImagePath != null)
               BouncyTap(
                 onTap: () => setState(() => _selectedImagePath = null),
-                child: Text('Clear', style: AppTextStyles.captionXs.copyWith(color: AppColors.accentError)),
+                child: Text('Clear'.tr, style: AppTextStyles.captionXs.copyWith(color: AppColors.accentError)),
               ),
           ],
         ),
@@ -344,9 +344,9 @@ class _ProductDetailViewState extends State<ProductDetailView> {
                     children: [
                       Icon(Icons.add_photo_alternate_outlined, size: 26.sp, color: AppColors.primary),
                       SizedBox(height: 6.h),
-                      Text('Upload item photo for realism anchor', style: AppTextStyles.bodySmallBold),
+                      Text('Upload item photo for realism anchor'.tr, style: AppTextStyles.bodySmallBold),
                       SizedBox(height: 2.h),
-                      Text('AI will preserve brand features & silhouette', style: AppTextStyles.captionXs.copyWith(color: AppColors.textTertiary)),
+                      Text('AI will preserve brand features & silhouette'.tr, style: AppTextStyles.captionXs.copyWith(color: AppColors.textTertiary)),
                     ],
                   ),
           ),
@@ -359,7 +359,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Output ratio', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+        Text('Output ratio'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
         SizedBox(height: 6.h),
         Container(
           padding: EdgeInsets.symmetric(horizontal: 12.w),
@@ -389,7 +389,7 @@ class _ProductDetailViewState extends State<ProductDetailView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Text Language', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+        Text('Text Language'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
         SizedBox(height: 6.h),
         Container(
           padding: EdgeInsets.symmetric(horizontal: 12.w),

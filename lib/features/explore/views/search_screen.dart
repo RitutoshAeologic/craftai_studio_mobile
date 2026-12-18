@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../core/design/designer_catalog.dart';
 import '../../../core/design/search_history.dart';
@@ -38,7 +39,7 @@ class SearchPill extends StatelessWidget {
             child:
                 field ??
                 Text(
-                  text.isEmpty ? hint : text,
+                  text.isEmpty ? hint.tr : text,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.inter(size: 16),
@@ -436,7 +437,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     decoration: InputDecoration(
                       isCollapsed: true,
                       border: InputBorder.none,
-                      hintText: SearchPill.hint,
+                      hintText: SearchPill.hint.tr,
                       hintStyle: AppText.inter(size: 16),
                     ),
                   ),

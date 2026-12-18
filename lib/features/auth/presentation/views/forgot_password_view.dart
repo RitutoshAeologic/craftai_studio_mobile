@@ -40,7 +40,7 @@ class ForgotPasswordView extends StatelessWidget {
                   CraftAuthBrandHeader(
                     title: 'Reset password'.tr,
                     subtitle:
-                        'Enter your email and we’ll send a secure reset link.',
+                        'Enter your email and we’ll send a secure reset link.'.tr,
                   ),
                   const SizedBox(height: 32),
                   GlassBox(
@@ -69,7 +69,7 @@ class ForgotPasswordView extends StatelessWidget {
                             Obx(
                               () => CraftAuthField(
                                 controller: ctrl.emailCtrl,
-                                label: 'Email address',
+                                label: 'Email address'.tr,
                                 hintText: 'you@example.com',
                                 prefixIcon: Icons.email_outlined,
                                 keyboardType: TextInputType.emailAddress,

@@ -64,7 +64,7 @@ class _PhotoColorizerViewState extends State<PhotoColorizerView> {
 
   Future<void> _executeColorize() async {
     if (_imagePath == null || _imagePath!.isEmpty) {
-      Get.snackbar('Photo Required 📷', 'Please select a black-and-white or historical photo first.',
+      Get.snackbar('Photo Required 📷'.tr, 'Please select a black-and-white or historical photo first.'.tr,
           snackPosition: SnackPosition.BOTTOM, backgroundColor: AppColors.surface, colorText: AppColors.accentWarning);
       return;
     }
@@ -95,7 +95,7 @@ class _PhotoColorizerViewState extends State<PhotoColorizerView> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          'Vintage Photo Colorizer',
+          'Vintage Photo Colorizer'.tr,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppTextStyles.h2.copyWith(fontSize: 18.sp),
@@ -105,7 +105,7 @@ class _PhotoColorizerViewState extends State<PhotoColorizerView> {
           if (_imagePath != null)
             IconButton(
               icon: Icon(Icons.add_photo_alternate_outlined, color: AppColors.primary),
-              tooltip: 'Replace Photo',
+              tooltip: 'Replace Photo'.tr,
               onPressed: () => _pickImage(ImageSource.gallery),
             ),
         ],
@@ -259,10 +259,10 @@ class _PhotoColorizerViewState extends State<PhotoColorizerView> {
           children: [
             Icon(Icons.photo_library_outlined, size: 48.sp, color: AppColors.textMuted),
             SizedBox(height: 12.h),
-            Text('Select a black & white photo',
+            Text('Select a black & white photo'.tr,
                 style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.textPrimary)),
             SizedBox(height: 4.h),
-            Text('Restore historical portraits, family archives, or vintage scans',
+            Text('Restore historical portraits, family archives, or vintage scans'.tr,
                 style: AppTextStyles.captionXs.copyWith(color: AppColors.textSecondary), textAlign: TextAlign.center),
             SizedBox(height: 16.h),
             ElevatedButton.icon(
@@ -273,7 +273,7 @@ class _PhotoColorizerViewState extends State<PhotoColorizerView> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimens.radiusSm)),
               ),
               icon: const Icon(Icons.add_photo_alternate, size: 16),
-              label: const Text('Choose Photo'),
+              label: Text('Choose Photo'.tr),
             ),
           ],
         ),
@@ -287,8 +287,8 @@ class _PhotoColorizerViewState extends State<PhotoColorizerView> {
             child: BeforeAfterSlider(
               beforeImageUrl: _imagePath!,
               afterImageUrl: _colorizedImageUrl!,
-              beforeLabel: 'ORIGINAL (B&W)',
-              afterLabel: 'RESTORED (COLOR)',
+              beforeLabel: 'ORIGINAL (B&W)'.tr,
+              afterLabel: 'RESTORED (COLOR)'.tr,
               height: 450,
             ),
           ),
@@ -297,22 +297,22 @@ class _PhotoColorizerViewState extends State<PhotoColorizerView> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Drag slider to compare transformation',
+                Text('Drag slider to compare transformation'.tr,
                     style: AppTextStyles.captionXs.copyWith(color: AppColors.textSecondary)),
                 TextButton.icon(
                   onPressed: () {
                     ToolResultPreviewSheet.show(
                       context: context,
-                      title: 'Vintage Photo Colorizer',
+                      title: 'Vintage Photo Colorizer'.tr,
                       resultImageUrl: _colorizedImageUrl!,
                       originalImageUrl: _imagePath,
                       creditsUsed: 0.0,
-                      badgeText: 'Color Restored',
+                      badgeText: 'Color Restored'.tr,
                       enableBeforeAfter: true,
                     );
                   },
                   icon: Icon(Icons.open_in_full_rounded, size: 14.sp, color: AppColors.primary),
-                  label: Text('Export Master', style: TextStyle(color: AppColors.primary, fontSize: 11.sp)),
+                  label: Text('Export Master'.tr, style: TextStyle(color: AppColors.primary, fontSize: 11.sp)),
                 ),
               ],
             ),
@@ -339,7 +339,7 @@ class _PhotoColorizerViewState extends State<PhotoColorizerView> {
               children: [
                 Icon(Icons.filter_b_and_w, size: 12.sp, color: AppColors.textSecondary),
                 SizedBox(width: 4.w),
-                Text('Original Monochrome', style: AppTextStyles.captionXs.copyWith(color: AppColors.textSecondary)),
+                Text('Original Monochrome'.tr, style: AppTextStyles.captionXs.copyWith(color: AppColors.textSecondary)),
               ],
             ),
           ),

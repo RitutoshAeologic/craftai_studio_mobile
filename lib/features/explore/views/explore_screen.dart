@@ -351,7 +351,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 325),
                 child: Text(
-                  'Bring Your ideas to life with CraftAI',
+                  'Bring Your ideas to life with CraftAI'.tr,
                   style: AppText.inter(size: 32, weight: FontWeight.w800),
                 ),
               ),
@@ -1120,7 +1120,7 @@ class MasonryFeed extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Text(
-                'No posts match these filters',
+                'No posts match these filters'.tr,
                 textAlign: TextAlign.center,
                 style: AppText.inter(size: 15, color: AppColors.textMuted),
               ),
@@ -1133,7 +1133,7 @@ class MasonryFeed extends StatelessWidget {
                   child: BrandPill(
                     child: Center(
                       child: Text(
-                        'Clear filters',
+                        'Clear filters'.tr,
                         style: AppText.inter(
                           size: 14,
                           weight: FontWeight.w600,

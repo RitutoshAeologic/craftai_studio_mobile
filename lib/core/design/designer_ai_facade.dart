@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:get/get.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -233,6 +234,7 @@ class ToolTask {
     required this.tool,
     required this.summary,
     required this.run,
+    this.runVideo,
     this.label = '',
     this.repeatable = true,
     this.saveToLibrary = true,
@@ -245,6 +247,7 @@ class ToolTask {
   final bool repeatable;
   final bool saveToLibrary;
   final Future<ui.Image> Function(ToolContext ctx) run;
+  final Future<String> Function(ToolContext ctx)? runVideo;
   final String? beforePath;
 }
 
@@ -505,6 +508,26 @@ abstract final class ToolEngine {
     );
     await f.writeAsBytes(bytes);
     return f.path;
+  }
+
+  /// Resolves an asset, remote URL, or file path into a local `.mp4` file
+  /// so video playback and [Gal.putVideo] always receive a real file path.
+  static Future<String> resolveLocalVideo(String source) async {
+    if (source.startsWith('http://') || source.startsWith('https://')) {
+      return downloadToTemp(source, ext: 'mp4');
+    }
+    if (source.startsWith('assets/')) {
+      final data = await rootBundle.load(source);
+      final dir = await getTemporaryDirectory();
+      final f = File(
+        '${dir.path}/craftai_${DateTime.now().millisecondsSinceEpoch}.mp4',
+      );
+      await f.writeAsBytes(
+        data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+      );
+      return f.path;
+    }
+    return source;
   }
 
   static Future<ui.Image> _bytesToUiImage(Uint8List bytes) =>
@@ -801,12 +824,14 @@ class GenerationService extends ChangeNotifier {
         }
       } else {
         job.status = JobStatus.failed;
-        job.error = 'Generation did not return an image.';
+        job.error =
+            studio.lastErrorMessage.value ??
+            'Generation did not return an image.';
         job.finishedAt = DateTime.now();
       }
     } catch (e) {
       job.status = JobStatus.failed;
-      job.error = e.toString();
+      job.error = friendlyError(e);
       job.finishedAt = DateTime.now();
     } finally {
       notifyListeners();
@@ -817,6 +842,41 @@ class GenerationService extends ChangeNotifier {
   Future<void> _runToolTask(GenJob job, ToolTask task) async {
     try {
       final ctx = ToolContext(job);
+      if (task.runVideo != null) {
+        final videoPath = await task.runVideo!(ctx);
+        if (job.cancelRequested) return;
+        final item = LibraryItem(
+          id: job.id.toString(),
+          imagePath: videoPath,
+          thumbPath: videoPath,
+          prompt: task.summary,
+          model: 'CraftAI Studio',
+          width: 720,
+          height: 1280,
+          resolution: task.label,
+          aspect: '9:16',
+          style: task.tool,
+          seed: 0,
+          steps: 0,
+          cfg: 0,
+          sampler: 'tool',
+          scheduler: 'none',
+          hasReference: task.beforePath != null,
+          createdAt: DateTime.now(),
+          durationMs: job.elapsed.inMilliseconds,
+          mediaType: 'video',
+          tool: task.tool,
+          beforePath: task.beforePath,
+        );
+        job.item = item;
+        job.status = JobStatus.succeeded;
+        job.finishedAt = DateTime.now();
+        job.progress = const GenProgress(GenStage.done, fraction: 1.0);
+        if (task.saveToLibrary) {
+          LibraryStore.instance.add(item);
+        }
+        return;
+      }
       final img = await task.run(ctx);
       if (job.cancelRequested) return;
       final png = await ImageUtils.png(img);
@@ -859,12 +919,45 @@ class GenerationService extends ChangeNotifier {
     } catch (e) {
       job.status =
           job.cancelRequested ? JobStatus.cancelled : JobStatus.failed;
-      job.error = e.toString();
+      job.error = friendlyError(e);
       job.finishedAt = DateTime.now();
     } finally {
       notifyListeners();
       onFinished?.call(job);
     }
+  }
+
+  /// Maps raw exceptions into clean user-facing error copy.
+  static String friendlyError(Object e) {
+    if (e is CloudException) return e.message;
+    if (e is DioException) {
+      final code = e.response?.statusCode;
+      final detail = e.response?.data is Map
+          ? (e.response?.data['detail'] ?? e.response?.data['message'])?.toString()
+          : null;
+      if (detail != null && detail.trim().isNotEmpty && !detail.contains('DioException')) {
+        return detail.trim();
+      }
+      if (code == 402) return 'Insufficient credits. Please top up and try again.';
+      if (code == 429) return 'Too many requests. Please wait a moment and try again.';
+      if (code != null && code >= 500) {
+        return 'Generation service is temporarily unavailable. Please try again.';
+      }
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout) {
+        return 'Connection timed out. Please try again.';
+      }
+      return 'Network error. Please check your internet connection and try again.';
+    }
+    if (e is SocketException) {
+      return 'No internet connection. Please check your network and try again.';
+    }
+    final raw = e.toString().replaceFirst(RegExp(r'^Exception:\s*'), '').trim();
+    if (raw.isEmpty || raw.contains('DioException') || raw.contains('SocketException')) {
+      return 'Something went wrong. Please try again.';
+    }
+    return raw;
   }
 }
 

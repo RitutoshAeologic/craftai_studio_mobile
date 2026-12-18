@@ -89,7 +89,7 @@ class _AiExpandViewState extends State<AiExpandView> {
               SizedBox(height: 8.h),
               ListTile(
                 leading: Icon(Icons.photo_library, color: AppColors.primary, size: 22.sp),
-                title: Text('Choose from Gallery', style: AppTextStyles.bodyMediumBold),
+                title: Text('Choose from Gallery'.tr, style: AppTextStyles.bodyMediumBold),
                 onTap: () {
                   Navigator.pop(context);
                   _pickImage(ImageSource.gallery);
@@ -97,7 +97,7 @@ class _AiExpandViewState extends State<AiExpandView> {
               ),
               ListTile(
                 leading: Icon(Icons.camera_alt, color: AppColors.primary, size: 22.sp),
-                title: Text('Take a Photo', style: AppTextStyles.bodyMediumBold),
+                title: Text('Take a Photo'.tr, style: AppTextStyles.bodyMediumBold),
                 onTap: () {
                   Navigator.pop(context);
                   _pickImage(ImageSource.camera);
@@ -109,7 +109,7 @@ class _AiExpandViewState extends State<AiExpandView> {
                   padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('Recent Creations', style: AppTextStyles.captionBold.copyWith(color: AppColors.textSecondary)),
+                    child: Text('Recent Creations'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textSecondary)),
                   ),
                 ),
                 SizedBox(
@@ -145,7 +145,7 @@ class _AiExpandViewState extends State<AiExpandView> {
 
   Future<void> _handleExpand() async {
     if (_selectedImagePath == null) {
-      Get.snackbar('Image Required', 'Please upload a photo to expand.',
+      Get.snackbar('Image Required'.tr, 'Please upload a photo to expand.'.tr,
           snackPosition: SnackPosition.BOTTOM, backgroundColor: AppColors.surface, colorText: AppColors.accentWarning);
       return;
     }
@@ -165,7 +165,7 @@ class _AiExpandViewState extends State<AiExpandView> {
       final engineLabel = _selectedEngine == 'diffusion' ? 'HD Generative' : 'Fast';
       ToolResultPreviewSheet.show(
         context: context,
-        title: 'AI Expand',
+        title: 'AI Expand'.tr,
         resultImageUrl: outUrl,
         originalImageUrl: _selectedImagePath,
         creditsUsed: _selectedQuality == '1k' ? 10.0 : 14.0,
@@ -252,13 +252,13 @@ class _AiExpandViewState extends State<AiExpandView> {
               child: Obx(() {
                 final isProcessing = controller.isProcessing.value;
                 return ModernAiButton(
-                  label: 'Expand image ✦ $creditCost',
+                  label: '${'Expand image'.tr} ✦ $creditCost',
                   icon: Icon(Icons.aspect_ratio, color: Colors.white, size: 18),
                   
                   isLoading: isProcessing,
                   loadingMessage: controller.processingMessage.value.isNotEmpty
                       ? controller.processingMessage.value
-                      : 'Outpainting canvas...',
+                      : 'Outpainting canvas...'.tr,
                   onPressed: isProcessing ? null : _handleExpand,
                 );
               }),
@@ -276,11 +276,11 @@ class _AiExpandViewState extends State<AiExpandView> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Input photo', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+            Text('Input photo'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
             if (_selectedImagePath != null)
               BouncyTap(
                 onTap: () => setState(() => _selectedImagePath = null),
-                child: Text('Clear', style: AppTextStyles.captionXs.copyWith(color: AppColors.accentError)),
+                child: Text('Clear'.tr, style: AppTextStyles.captionXs.copyWith(color: AppColors.accentError)),
               ),
           ],
         ),
@@ -311,9 +311,9 @@ class _AiExpandViewState extends State<AiExpandView> {
                     children: [
                       Icon(Icons.add_photo_alternate_outlined, size: 28.sp, color: AppColors.primary),
                       SizedBox(height: 6.h),
-                      Text('Upload photo to outpaint / extend', style: AppTextStyles.bodySmallBold),
+                      Text('Upload photo to outpaint / extend'.tr, style: AppTextStyles.bodySmallBold),
                       SizedBox(height: 2.h),
-                      Text('Select any vertical, square, or wide photo', style: AppTextStyles.captionXs.copyWith(color: AppColors.textTertiary)),
+                      Text('Select any vertical, square, or wide photo'.tr, style: AppTextStyles.captionXs.copyWith(color: AppColors.textTertiary)),
                     ],
                   ),
           ),
@@ -326,7 +326,7 @@ class _AiExpandViewState extends State<AiExpandView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Target ratio', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+        Text('Target ratio'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
         SizedBox(height: 8.h),
         SizedBox(
           height: 38.h,
@@ -381,7 +381,7 @@ class _AiExpandViewState extends State<AiExpandView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Subject Placement', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+        Text('Subject Placement'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
         SizedBox(height: 8.h),
         Wrap(
           spacing: 8.w,
@@ -420,16 +420,16 @@ class _AiExpandViewState extends State<AiExpandView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Outpainting Engine', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+        Text('Outpainting Engine'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
         SizedBox(height: 8.h),
         Row(
           children: [
             Expanded(
-              child: _buildEngineOption('diffusion', 'HD Generative (Flux)', 'Rich detail, high coherence'),
+              child: _buildEngineOption('diffusion', 'HD Generative (Flux)'.tr, 'Rich detail, high coherence'.tr),
             ),
             SizedBox(width: 8.w),
             Expanded(
-              child: _buildEngineOption('fast', 'Fast Outpaint', 'Instant fill, lower detail'),
+              child: _buildEngineOption('fast', 'Fast Outpaint'.tr, 'Instant fill, lower detail'.tr),
             ),
           ],
         ),
@@ -476,13 +476,13 @@ class _AiExpandViewState extends State<AiExpandView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Prompt Guidance (Optional)', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+        Text('Prompt Guidance (Optional)'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
         SizedBox(height: 6.h),
         TextField(
           controller: _promptController,
           style: AppTextStyles.bodySmall,
           decoration: InputDecoration(
-            hintText: 'e.g. Luxurious modern living room with large glass windows',
+            hintText: 'e.g. Luxurious modern living room with large glass windows'.tr,
             hintStyle: AppTextStyles.caption.copyWith(color: AppColors.textTertiary),
             filled: true,
             fillColor: AppColors.surface,
@@ -509,13 +509,13 @@ class _AiExpandViewState extends State<AiExpandView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Quality preset', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+        Text('Quality preset'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
         SizedBox(height: 6.h),
         Row(
           children: [
-            Expanded(child: _buildQualityOption('1k', '1K Standard', '10 Cr')),
+            Expanded(child: _buildQualityOption('1k', '1K Standard'.tr, '10 ${'Cr'.tr}')),
             SizedBox(width: 8.w),
-            Expanded(child: _buildQualityOption('2k', '2K Ultra HD', '14 Cr')),
+            Expanded(child: _buildQualityOption('2k', '2K Ultra HD'.tr, '14 ${'Cr'.tr}')),
           ],
         ),
       ],

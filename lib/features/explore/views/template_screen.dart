@@ -827,7 +827,7 @@ class _TemplateScreenState extends State<TemplateScreen> {
               decoration: InputDecoration(
                 isDense: true,
                 border: InputBorder.none,
-                hintText: 'Or describe your own edit…',
+                hintText: 'Or describe your own edit…'.tr,
                 hintStyle: AppText.inter(size: 14.5, color: AppColors.textHint),
               ),
             ),

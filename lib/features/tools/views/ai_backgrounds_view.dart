@@ -152,7 +152,7 @@ class _AiBackgroundsViewState extends State<AiBackgroundsView> {
               SizedBox(height: 8.h),
               ListTile(
                 leading: Icon(Icons.photo_library, color: AppColors.primary, size: 22.sp),
-                title: Text('Choose from Gallery', style: AppTextStyles.bodyMediumBold),
+                title: Text('Choose from Gallery'.tr, style: AppTextStyles.bodyMediumBold),
                 onTap: () {
                   Navigator.pop(context);
                   _pickImage(ImageSource.gallery);
@@ -160,7 +160,7 @@ class _AiBackgroundsViewState extends State<AiBackgroundsView> {
               ),
               ListTile(
                 leading: Icon(Icons.camera_alt, color: AppColors.primary, size: 22.sp),
-                title: Text('Take a Photo', style: AppTextStyles.bodyMediumBold),
+                title: Text('Take a Photo'.tr, style: AppTextStyles.bodyMediumBold),
                 onTap: () {
                   Navigator.pop(context);
                   _pickImage(ImageSource.camera);
@@ -172,7 +172,7 @@ class _AiBackgroundsViewState extends State<AiBackgroundsView> {
                   padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('Recent Creations', style: AppTextStyles.captionBold.copyWith(color: AppColors.textSecondary)),
+                    child: Text('Recent Creations'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textSecondary)),
                   ),
                 ),
                 SizedBox(
@@ -208,7 +208,7 @@ class _AiBackgroundsViewState extends State<AiBackgroundsView> {
 
   Future<void> _handleReplaceBackground() async {
     if (_selectedImagePath == null) {
-      Get.snackbar('Image Required', 'Please upload a photo first.',
+      Get.snackbar('Image Required'.tr, 'Please upload a photo first.'.tr,
           snackPosition: SnackPosition.BOTTOM, backgroundColor: AppColors.surface, colorText: AppColors.accentWarning);
       return;
     }
@@ -226,7 +226,7 @@ class _AiBackgroundsViewState extends State<AiBackgroundsView> {
     if (outUrl != null && mounted) {
       ToolResultPreviewSheet.show(
         context: context,
-        title: 'AI Backgrounds',
+        title: 'AI Backgrounds'.tr,
         resultImageUrl: outUrl,
         originalImageUrl: _selectedImagePath,
         creditsUsed: _selectedMode == 'pure_white' ? 0.0 : (_selectedQuality == '1k' ? 10.0 : 14.0),
@@ -385,11 +385,11 @@ class _AiBackgroundsViewState extends State<AiBackgroundsView> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Input photo', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+            Text('Input photo'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
             if (_selectedImagePath != null)
               BouncyTap(
                 onTap: () => setState(() => _selectedImagePath = null),
-                child: Text('Clear', style: AppTextStyles.captionXs.copyWith(color: AppColors.accentError)),
+                child: Text('Clear'.tr, style: AppTextStyles.captionXs.copyWith(color: AppColors.accentError)),
               ),
           ],
         ),
@@ -420,9 +420,9 @@ class _AiBackgroundsViewState extends State<AiBackgroundsView> {
                     children: [
                       Icon(Icons.add_photo_alternate_outlined, size: 28.sp, color: AppColors.primary),
                       SizedBox(height: 6.h),
-                      Text('Upload photo to replace backdrop', style: AppTextStyles.bodySmallBold),
+                      Text('Upload photo to replace backdrop'.tr, style: AppTextStyles.bodySmallBold),
                       SizedBox(height: 2.h),
-                      Text('Supports JPG, PNG, WEBP', style: AppTextStyles.captionXs.copyWith(color: AppColors.textTertiary)),
+                      Text('Supports JPG, PNG, WEBP'.tr, style: AppTextStyles.captionXs.copyWith(color: AppColors.textTertiary)),
                     ],
                   ),
           ),
@@ -435,7 +435,7 @@ class _AiBackgroundsViewState extends State<AiBackgroundsView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Choose a background', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+        Text('Choose a background'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
         SizedBox(height: 8.h),
         SizedBox(
           height: (112.h).clamp(108.0, 130.0),
@@ -525,7 +525,7 @@ class _AiBackgroundsViewState extends State<AiBackgroundsView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Output ratio', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+        Text('Output ratio'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
         SizedBox(height: 6.h),
         Container(
           padding: EdgeInsets.symmetric(horizontal: 12.w),
@@ -570,12 +570,12 @@ class _AiBackgroundsViewState extends State<AiBackgroundsView> {
                   children: [
                     Icon(Icons.wb_sunny_outlined, size: 14.sp, color: AppColors.primary),
                     SizedBox(width: 6.w),
-                    Text('Lighting Harmonization', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+                    Text('Lighting Harmonization'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
                   ],
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  'Synthesize rim lighting & color bounce between subject and backdrop',
+                  'Synthesize rim lighting & color bounce between subject and backdrop'.tr,
                   style: AppTextStyles.captionXs.copyWith(color: AppColors.textSecondary),
                 ),
               ],
@@ -595,12 +595,12 @@ class _AiBackgroundsViewState extends State<AiBackgroundsView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Quality preset', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+        Text('Quality preset'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
         SizedBox(height: 6.h),
         Row(
           children: [
             Expanded(
-              child: _buildQualityOption('1k', '1K Standard', '10 Cr'),
+              child: _buildQualityOption('1k', '1K Standard'.tr, '10 ${'Cr'.tr}'),
             ),
             SizedBox(width: 8.w),
             Expanded(

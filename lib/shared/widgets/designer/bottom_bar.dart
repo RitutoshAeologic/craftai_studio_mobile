@@ -160,7 +160,7 @@ class _NavPillState extends State<NavPill> with TickerProviderStateMixin {
                     child: const _Highlight(),
                   ),
                   _TabContent(
-                    label: 'Explore',
+                    label: 'Explore'.tr,
                     icon: 'nav_explore',
                     iconIdle: 'nav_explore_alt',
                     // Selected: 18px into the highlight. Idle: centred in 80px.
@@ -168,7 +168,7 @@ class _NavPillState extends State<NavPill> with TickerProviderStateMixin {
                     selectedness: explore,
                   ),
                   _TabContent(
-                    label: 'Library',
+                    label: 'Library'.tr,
                     icon: 'nav_library_alt',
                     iconIdle: 'nav_library',
                     iconX: lerpDouble(
@@ -185,7 +185,7 @@ class _NavPillState extends State<NavPill> with TickerProviderStateMixin {
                     bottom: 0,
                     width: widget.tab == HomeTab.explore ? _selW : _idleW,
                     child: _TapTarget(
-                      label: 'Explore',
+                      label: 'Explore'.tr,
                       selected: widget.tab == HomeTab.explore,
                       onTap: () => _select(HomeTab.explore),
                     ),
@@ -196,7 +196,7 @@ class _NavPillState extends State<NavPill> with TickerProviderStateMixin {
                     bottom: 0,
                     width: widget.tab == HomeTab.library ? _selW : _idleW,
                     child: _TapTarget(
-                      label: 'Library',
+                      label: 'Library'.tr,
                       selected: widget.tab == HomeTab.library,
                       onTap: () => _select(HomeTab.library),
                     ),
@@ -482,7 +482,7 @@ class _MenuItem extends StatelessWidget {
             const SizedBox(width: 14),
             Expanded(
               child: Text(
-                tool.label,
+                tool.label.tr,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppText.inter(

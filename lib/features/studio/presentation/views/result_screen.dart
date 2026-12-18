@@ -155,7 +155,12 @@ class _JobViewState extends State<_JobView>
       }
       var localPath = item.imagePath;
       if (localPath.startsWith('http://') || localPath.startsWith('https://')) {
-        localPath = await ToolEngine.downloadToTemp(localPath);
+        localPath = await ToolEngine.downloadToTemp(
+          localPath,
+          ext: item.isVideo ? 'mp4' : 'png',
+        );
+      } else if (item.isVideo && localPath.startsWith('assets/')) {
+        localPath = await ToolEngine.resolveLocalVideo(localPath);
       }
       if (item.isVideo) {
         await Gal.putVideo(localPath);

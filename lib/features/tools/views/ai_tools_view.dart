@@ -525,8 +525,8 @@ class AiToolsView extends StatelessWidget {
                   ),
                   child: Icon(Icons.photo_library_outlined, color: AppColors.primary, size: 20.sp),
                 ),
-                title: Text('From Device Gallery', style: AppTextStyles.bodyMediumBold),
-                subtitle: Text('Upload any local image from photo library', style: AppTextStyles.captionXs),
+                title: Text('From Device Gallery'.tr, style: AppTextStyles.bodyMediumBold),
+                subtitle: Text('Upload any local image from photo library'.tr, style: AppTextStyles.captionXs),
                 onTap: () async {
                   Get.back();
                   final picked = await ImageUploadTracker.run<XFile>(
@@ -561,8 +561,8 @@ class AiToolsView extends StatelessWidget {
                   ),
                   child: Icon(Icons.camera_alt_outlined, color: AppColors.primary, size: 20.sp),
                 ),
-                title: Text('Take Camera Selfie', style: AppTextStyles.bodyMediumBold),
-                subtitle: Text('Capture a live portrait or reference photo', style: AppTextStyles.captionXs),
+                title: Text('Take Camera Selfie'.tr, style: AppTextStyles.bodyMediumBold),
+                subtitle: Text('Capture a live portrait or reference photo'.tr, style: AppTextStyles.captionXs),
                 onTap: () async {
                   Get.back();
                   final picked = await ImageUploadTracker.run<XFile>(
@@ -597,8 +597,8 @@ class AiToolsView extends StatelessWidget {
                   ),
                   child: Icon(Icons.explore_outlined, color: AppColors.primary, size: 20.sp),
                 ),
-                title: Text('Browse Community Explore', style: AppTextStyles.bodyMediumBold),
-                subtitle: Text('Remix trending community styles & prompts', style: AppTextStyles.captionXs),
+                title: Text('Browse Community Explore'.tr, style: AppTextStyles.bodyMediumBold),
+                subtitle: Text('Remix trending community styles & prompts'.tr, style: AppTextStyles.captionXs),
                 onTap: () {
                   Get.back();
                   shellCtrl.switchTab(0); // Switch to Explore Tab

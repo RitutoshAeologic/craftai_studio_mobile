@@ -37,9 +37,9 @@ class PreferencesSheet extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: const Color(0xFF141720),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
       ),
       padding: EdgeInsets.fromLTRB(
         20,
@@ -234,9 +234,10 @@ class PreferencesSheet extends StatelessWidget {
             }
 
             return Dialog(
-              backgroundColor: AppColors.surface,
+              backgroundColor: const Color(0xFF141720),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(24),
+                side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(20),

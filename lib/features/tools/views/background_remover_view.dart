@@ -89,7 +89,7 @@ class _BackgroundRemoverViewState extends State<BackgroundRemoverView> {
               SizedBox(height: 8.h),
               ListTile(
                 leading: Icon(Icons.photo_library, color: AppColors.primary, size: 22.sp),
-                title: Text('Choose from Gallery', style: AppTextStyles.bodyMediumBold),
+                title: Text('Choose from Gallery'.tr, style: AppTextStyles.bodyMediumBold),
                 onTap: () {
                   Navigator.pop(context);
                   _pickImage(ImageSource.gallery);
@@ -97,7 +97,7 @@ class _BackgroundRemoverViewState extends State<BackgroundRemoverView> {
               ),
               ListTile(
                 leading: Icon(Icons.camera_alt, color: AppColors.primary, size: 22.sp),
-                title: Text('Take a Photo', style: AppTextStyles.bodyMediumBold),
+                title: Text('Take a Photo'.tr, style: AppTextStyles.bodyMediumBold),
                 onTap: () {
                   Navigator.pop(context);
                   _pickImage(ImageSource.camera);
@@ -174,11 +174,11 @@ class _BackgroundRemoverViewState extends State<BackgroundRemoverView> {
     if (controller.resultImageUrl.value != null && mounted) {
       ToolResultPreviewSheet.show(
         context: context,
-        title: 'Background Remover',
+        title: 'Background Remover'.tr,
         resultImageUrl: controller.resultImageUrl.value!,
         originalImageUrl: activePath,
         creditsUsed: 0.0,
-        badgeText: 'Instant Cutout',
+        badgeText: 'Instant Cutout'.tr,
         enableBeforeAfter: true,
       );
     }
@@ -287,13 +287,13 @@ class _BackgroundRemoverViewState extends State<BackgroundRemoverView> {
                     SizedBox(height: 20.h),
 
                     // Feature highlights / Tips
-                    Text('Tips for best results', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+                    Text('Tips for best results'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
                     SizedBox(height: 8.h),
-                    _buildTipRow(Icons.check_circle_outline, 'Clear contrast between foreground object and background'),
+                    _buildTipRow(Icons.check_circle_outline, 'Clear contrast between foreground object and background'.tr),
                     SizedBox(height: 6.h),
-                    _buildTipRow(Icons.check_circle_outline, 'Ideal for products, portraits, pets, and studio items'),
+                    _buildTipRow(Icons.check_circle_outline, 'Ideal for products, portraits, pets, and studio items'.tr),
                     SizedBox(height: 6.h),
-                    _buildTipRow(Icons.check_circle_outline, 'Exported cutouts can be used in Studio as reference photos'),
+                    _buildTipRow(Icons.check_circle_outline, 'Exported cutouts can be used in Studio as reference photos'.tr),
                   ],
                 ),
               ),
@@ -325,7 +325,7 @@ class _BackgroundRemoverViewState extends State<BackgroundRemoverView> {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimens.radiusMd)),
                           ),
                           icon: Icon(Icons.refresh, size: 16.sp, color: AppColors.textSecondary),
-                          label: Text('New Photo', style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.textPrimary)),
+                          label: Text('New Photo'.tr, style: AppTextStyles.bodySmallBold.copyWith(color: AppColors.textPrimary)),
                         ),
                       ),
                       SizedBox(width: 10.w),
@@ -340,8 +340,8 @@ class _BackgroundRemoverViewState extends State<BackgroundRemoverView> {
                               Get.find<ShellController>().switchTab(1);
                               Navigator.of(context).popUntil((route) => route.isFirst);
                               Get.snackbar(
-                                'Cutout Injected! 🎨',
-                                'Transparent cutout loaded as Studio reference photo.',
+                                'Cutout Injected! 🎨'.tr,
+                                'Transparent cutout loaded as Studio reference photo.'.tr,
                                 snackPosition: SnackPosition.BOTTOM,
                                 backgroundColor: AppColors.surface,
                                 colorText: AppColors.primary,
@@ -355,7 +355,7 @@ class _BackgroundRemoverViewState extends State<BackgroundRemoverView> {
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimens.radiusMd)),
                           ),
                           icon: Icon(Icons.palette_outlined, size: 16.sp, color: Colors.white),
-                          label: Text('Use in Studio', style: AppTextStyles.bodySmallBold.copyWith(color: Colors.white)),
+                          label: Text('Use in Studio'.tr, style: AppTextStyles.bodySmallBold.copyWith(color: Colors.white)),
                         ),
                       ),
                     ],
@@ -366,13 +366,13 @@ class _BackgroundRemoverViewState extends State<BackgroundRemoverView> {
               return Padding(
                 padding: EdgeInsets.all(16.r),
                 child: ModernAiButton(
-                  label: 'Remove Background (Free)',
+                  label: 'Remove Background (Free)'.tr,
                   icon: Icon(Icons.auto_fix_high, color: Colors.white, size: 18),
                   
                   isLoading: isProcessing,
                   loadingMessage: controller.processingMessage.value.isNotEmpty
                       ? controller.processingMessage.value
-                      : 'Removing background...',
+                      : 'Removing background...'.tr,
                   onPressed: (!hasImage || isProcessing) ? null : _executeRemoveBackground,
                 ),
               );
@@ -505,13 +505,13 @@ class _BackgroundRemoverViewState extends State<BackgroundRemoverView> {
                   children: [
                     Icon(Icons.image_outlined, size: 16.sp, color: AppColors.textSecondary),
                     SizedBox(width: 6.w),
-                    Text('Photo selected', style: AppTextStyles.captionBold.copyWith(color: AppColors.textSecondary)),
+                    Text('Photo selected'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textSecondary)),
                   ],
                 ),
                 TextButton.icon(
                   onPressed: _showImagePickerSheet,
                   icon: Icon(Icons.swap_horiz, size: 16.sp, color: AppColors.primary),
-                  label: Text('Change', style: AppTextStyles.captionBold.copyWith(color: AppColors.primary)),
+                  label: Text('Change'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.primary)),
                 ),
               ],
             ),
@@ -558,7 +558,7 @@ class _BackgroundRemoverViewState extends State<BackgroundRemoverView> {
                         borderRadius: BorderRadius.circular(4.r),
                       ),
                       child: Text(
-                        'Cutout Ready',
+                        'Cutout Ready'.tr,
                         style: AppTextStyles.captionXs.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
@@ -573,11 +573,11 @@ class _BackgroundRemoverViewState extends State<BackgroundRemoverView> {
                       onTap: () {
                         ToolResultPreviewSheet.show(
                           context: context,
-                          title: 'Background Remover',
+                          title: 'Background Remover'.tr,
                           resultImageUrl: resultUrl,
                           originalImageUrl: originalPath ?? resultUrl,
                           creditsUsed: 0.0,
-                          badgeText: 'Instant Cutout',
+                          badgeText: 'Instant Cutout'.tr,
                           enableBeforeAfter: originalPath != null,
                         );
                       },
@@ -593,7 +593,7 @@ class _BackgroundRemoverViewState extends State<BackgroundRemoverView> {
                           children: [
                             Icon(Icons.compare, size: 14.sp, color: AppColors.textPrimary),
                             SizedBox(width: 4.w),
-                            Text('Compare', style: AppTextStyles.captionXs.copyWith(color: AppColors.textPrimary)),
+                            Text('Compare'.tr, style: AppTextStyles.captionXs.copyWith(color: AppColors.textPrimary)),
                           ],
                         ),
                       ),
@@ -609,12 +609,12 @@ class _BackgroundRemoverViewState extends State<BackgroundRemoverView> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Transparent PNG format',
+                  'Transparent PNG format'.tr,
                   style: AppTextStyles.captionXs.copyWith(color: AppColors.textSecondary),
                 ),
                 TextButton(
                   onPressed: _showImagePickerSheet,
-                  child: Text('Change Source Photo', style: AppTextStyles.captionBold.copyWith(color: AppColors.primary)),
+                  child: Text('Change Source Photo'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.primary)),
                 ),
               ],
             ),

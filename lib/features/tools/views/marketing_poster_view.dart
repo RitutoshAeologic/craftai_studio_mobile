@@ -93,7 +93,7 @@ class _MarketingPosterViewState extends State<MarketingPosterView> {
             SizedBox(height: 8.h),
             ListTile(
               leading: Icon(Icons.photo_library, color: AppColors.primary, size: 22.sp),
-              title: Text('Choose from Gallery', style: AppTextStyles.bodyMediumBold),
+              title: Text('Choose from Gallery'.tr, style: AppTextStyles.bodyMediumBold),
               onTap: () {
                 Navigator.pop(context);
                 _pickImage(ImageSource.gallery);
@@ -101,7 +101,7 @@ class _MarketingPosterViewState extends State<MarketingPosterView> {
             ),
             ListTile(
               leading: Icon(Icons.camera_alt, color: AppColors.primary, size: 22.sp),
-              title: Text('Take a Photo', style: AppTextStyles.bodyMediumBold),
+              title: Text('Take a Photo'.tr, style: AppTextStyles.bodyMediumBold),
               onTap: () {
                 Navigator.pop(context);
                 _pickImage(ImageSource.camera);
@@ -117,7 +117,7 @@ class _MarketingPosterViewState extends State<MarketingPosterView> {
   Future<void> _handleGenerate() async {
     final topic = _topicCtrl.text.trim();
     if (topic.isEmpty) {
-      Get.snackbar('Topic Required', 'Please enter a poster theme, prompt, or promo subject.',
+      Get.snackbar('Topic Required'.tr, 'Please enter a poster theme, prompt, or promo subject.'.tr,
           snackPosition: SnackPosition.BOTTOM, backgroundColor: AppColors.surface, colorText: AppColors.accentWarning);
       return;
     }
@@ -138,7 +138,7 @@ class _MarketingPosterViewState extends State<MarketingPosterView> {
     if (outUrl != null && mounted) {
       ToolResultPreviewSheet.show(
         context: context,
-        title: 'Marketing Poster',
+        title: 'Marketing Poster'.tr,
         resultImageUrl: outUrl,
         originalImageUrl: _selectedImagePath,
         creditsUsed: _selectedQuality == '1k' ? 10.0 : 14.0,
@@ -162,7 +162,7 @@ class _MarketingPosterViewState extends State<MarketingPosterView> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          'Marketing Poster',
+          'Marketing Poster'.tr,
           style: AppTextStyles.h2.copyWith(fontSize: 18.sp, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
@@ -193,15 +193,15 @@ class _MarketingPosterViewState extends State<MarketingPosterView> {
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
                 children: [
                   // 1. Topic Input
-                  Text('Set up the basics', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+                  Text('Set up the basics'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
                   SizedBox(height: 8.h),
-                  Text('Poster Topic / Description *', style: AppTextStyles.captionBold.copyWith(color: AppColors.textSecondary)),
+                  Text('Poster Topic / Description *'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textSecondary)),
                   SizedBox(height: 6.h),
                   TextField(
                     controller: _topicCtrl,
                     style: AppTextStyles.bodySmall,
                     decoration: InputDecoration(
-                      hintText: 'e.g. Artisanal Cold Brew Coffee Launch',
+                      hintText: 'e.g. Artisanal Cold Brew Coffee Launch'.tr,
                       hintStyle: AppTextStyles.caption.copyWith(color: AppColors.textTertiary),
                       filled: true,
                       fillColor: AppColors.surface,
@@ -223,7 +223,7 @@ class _MarketingPosterViewState extends State<MarketingPosterView> {
                   SizedBox(height: 16.h),
 
                   // 2. Poster Category Chips
-                  Text('Poster Category', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+                  Text('Poster Category'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
                   SizedBox(height: 8.h),
                   SizedBox(
                     height: 38.h,
@@ -264,13 +264,13 @@ class _MarketingPosterViewState extends State<MarketingPosterView> {
                   SizedBox(height: 16.h),
 
                   // 3. Headline Copy
-                  Text('Headline Copy', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+                  Text('Headline Copy'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
                   SizedBox(height: 6.h),
                   TextField(
                     controller: _headlineCtrl,
                     style: AppTextStyles.bodySmall,
                     decoration: InputDecoration(
-                      hintText: 'e.g. Pure Energy in Every Drop',
+                      hintText: 'e.g. Pure Energy in Every Drop'.tr,
                       hintStyle: AppTextStyles.caption.copyWith(color: AppColors.textTertiary),
                       filled: true,
                       fillColor: AppColors.surface,
@@ -284,13 +284,13 @@ class _MarketingPosterViewState extends State<MarketingPosterView> {
                   SizedBox(height: 16.h),
 
                   // 4. Subtitle / Description
-                  Text('Subtitle / Description', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+                  Text('Subtitle / Description'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
                   SizedBox(height: 6.h),
                   TextField(
                     controller: _subtextCtrl,
                     style: AppTextStyles.bodySmall,
                     decoration: InputDecoration(
-                      hintText: 'e.g. Brewed for 24 hours with organic beans',
+                      hintText: 'e.g. Brewed for 24 hours with organic beans'.tr,
                       hintStyle: AppTextStyles.caption.copyWith(color: AppColors.textTertiary),
                       filled: true,
                       fillColor: AppColors.surface,
@@ -304,13 +304,13 @@ class _MarketingPosterViewState extends State<MarketingPosterView> {
                   SizedBox(height: 16.h),
 
                   // 5. Discount / Promo Badge
-                  Text('Discount / Promo Badge', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+                  Text('Discount / Promo Badge'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
                   SizedBox(height: 6.h),
                   TextField(
                     controller: _discountCtrl,
                     style: AppTextStyles.bodySmall,
                     decoration: InputDecoration(
-                      hintText: 'e.g. 20% OFF THIS WEEKEND',
+                      hintText: 'e.g. 20% OFF THIS WEEKEND'.tr,
                       hintStyle: AppTextStyles.caption.copyWith(color: AppColors.textTertiary),
                       filled: true,
                       fillColor: AppColors.surface,
@@ -347,13 +347,13 @@ class _MarketingPosterViewState extends State<MarketingPosterView> {
               child: Obx(() {
                 final isProcessing = controller.isProcessing.value;
                 return ModernAiButton(
-                  label: 'Generate Poster ✦ $creditCost',
+                  label: '${'Generate Poster'.tr} ✦ $creditCost',
                   icon: Icon(Icons.campaign_rounded, color: Colors.white, size: 18),
                   
                   isLoading: isProcessing,
                   loadingMessage: controller.processingMessage.value.isNotEmpty
                       ? controller.processingMessage.value
-                      : 'Designing commercial poster...',
+                      : 'Designing commercial poster...'.tr,
                   onPressed: isProcessing ? null : _handleGenerate,
                 );
               }),
@@ -371,11 +371,11 @@ class _MarketingPosterViewState extends State<MarketingPosterView> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Anchor Product Image (Optional)', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+            Text('Anchor Product Image (Optional)'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
             if (_selectedImagePath != null)
               BouncyTap(
                 onTap: () => setState(() => _selectedImagePath = null),
-                child: Text('Clear', style: AppTextStyles.captionXs.copyWith(color: AppColors.accentError)),
+                child: Text('Clear'.tr, style: AppTextStyles.captionXs.copyWith(color: AppColors.accentError)),
               ),
           ],
         ),
@@ -403,9 +403,9 @@ class _MarketingPosterViewState extends State<MarketingPosterView> {
                     children: [
                       Icon(Icons.add_photo_alternate_outlined, size: 26.sp, color: AppColors.primary),
                       SizedBox(height: 6.h),
-                      Text('Upload bottle, model, or item photo', style: AppTextStyles.bodySmallBold),
+                      Text('Upload bottle, model, or item photo'.tr, style: AppTextStyles.bodySmallBold),
                       SizedBox(height: 2.h),
-                      Text('AI will place it realistically in the poster', style: AppTextStyles.captionXs.copyWith(color: AppColors.textTertiary)),
+                      Text('AI will place it realistically in the poster'.tr, style: AppTextStyles.captionXs.copyWith(color: AppColors.textTertiary)),
                     ],
                   ),
           ),
@@ -418,7 +418,7 @@ class _MarketingPosterViewState extends State<MarketingPosterView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Output ratio', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+        Text('Output ratio'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
         SizedBox(height: 6.h),
         Container(
           padding: EdgeInsets.symmetric(horizontal: 12.w),
@@ -449,7 +449,7 @@ class _MarketingPosterViewState extends State<MarketingPosterView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Poster text language', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+        Text('Poster text language'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
         SizedBox(height: 6.h),
         DropdownButtonFormField<String>(
           initialValue: _selectedLanguage,
@@ -476,13 +476,13 @@ class _MarketingPosterViewState extends State<MarketingPosterView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Quality preset', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+        Text('Quality preset'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
         SizedBox(height: 6.h),
         Row(
           children: [
-            Expanded(child: _buildQualityOption('1k', '1K Standard', '10 Cr')),
+            Expanded(child: _buildQualityOption('1k', '1K Standard'.tr, '10 ${'Cr'.tr}')),
             SizedBox(width: 8.w),
-            Expanded(child: _buildQualityOption('2k', '2K Ultra HD', '14 Cr')),
+            Expanded(child: _buildQualityOption('2k', '2K Ultra HD'.tr, '14 ${'Cr'.tr}')),
           ],
         ),
       ],

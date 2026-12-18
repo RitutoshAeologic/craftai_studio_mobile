@@ -249,7 +249,7 @@ void main() {
       onboarding.completed.value = true;
 
       onboarding.resetModeForSignIn();
-      expect(onboarding.language.value, isNull);
+      expect(onboarding.language.value, AppLanguage.hindi);
       expect(onboarding.mode.value, isNull);
       expect(onboarding.religions, contains(AppReligion.all));
 

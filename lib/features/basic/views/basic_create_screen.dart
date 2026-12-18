@@ -200,7 +200,7 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
             cursorColor: Colors.white,
             onChanged: (_) => set(() {}),
             decoration: InputDecoration(
-              hintText: 'Type any text',
+              hintText: 'Type any text'.tr,
               hintStyle: AppText.inter(size: 16, color: AppColors.textMuted),
               counterStyle: AppText.inter(size: 11, color: AppColors.textMuted),
               filled: true,
@@ -561,6 +561,12 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
           summary: card.title,
           label: card.title,
           saveToLibrary: false,
+          runVideo: (card.videoPath != null && card.videoPath!.isNotEmpty)
+              ? (ctx) {
+                  ctx.note('Preparing local video…');
+                  return ToolEngine.resolveLocalVideo(card.videoPath!);
+                }
+              : null,
           run: (ctx) async {
             ctx.note('Preparing local video…');
             final localTemplate = await TemplateRemoteDataSource()

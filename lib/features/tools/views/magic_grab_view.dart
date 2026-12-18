@@ -199,13 +199,13 @@ class _MagicGrabViewState extends State<MagicGrabView> {
 
   Future<void> _executeGrab() async {
     if (_imagePath == null || _decodedImage == null) {
-      Get.snackbar('Image Required', 'Please select a photo first.',
+      Get.snackbar('Image Required'.tr, 'Please select a photo first.'.tr,
           snackPosition: SnackPosition.BOTTOM, backgroundColor: AppColors.surface, colorText: AppColors.accentWarning);
       return;
     }
 
     if (_strokes.isEmpty) {
-      Get.snackbar('Select Object 🖐️', 'Brush over the subject you want to grab and reposition.',
+      Get.snackbar('Select Object 🖐️'.tr, 'Brush over the subject you want to grab and reposition.'.tr,
           snackPosition: SnackPosition.BOTTOM, backgroundColor: AppColors.surface, colorText: AppColors.accentWarning);
       return;
     }
@@ -267,16 +267,16 @@ class _MagicGrabViewState extends State<MagicGrabView> {
       if (mounted) {
         ToolResultPreviewSheet.show(
           context: context,
-          title: 'Magic Grab Composition',
+          title: 'Magic Grab Composition'.tr,
           resultImageUrl: dataUri,
           originalImageUrl: _imagePath,
           creditsUsed: 0.0,
-          badgeText: 'Live Repositioned Layer',
+          badgeText: 'Live Repositioned Layer'.tr,
           enableBeforeAfter: true,
         );
       }
     } catch (e) {
-      Get.snackbar('Export Failed', 'Could not export composed image: $e',
+      Get.snackbar('Export Failed'.tr, '${'Could not export composed image:'.tr} $e',
           snackPosition: SnackPosition.BOTTOM, backgroundColor: AppColors.surface, colorText: AppColors.accentWarning);
     }
   }
@@ -293,7 +293,7 @@ class _MagicGrabViewState extends State<MagicGrabView> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          _isGrabbed ? 'Reposition Object' : 'Magic Grab',
+          _isGrabbed ? 'Reposition Object'.tr : 'Magic Grab'.tr,
           style: AppTextStyles.h2.copyWith(fontSize: 18.sp),
         ),
         centerTitle: true,
@@ -301,13 +301,13 @@ class _MagicGrabViewState extends State<MagicGrabView> {
           if (_imagePath != null && !_isGrabbed)
             IconButton(
               icon: Icon(Icons.add_photo_alternate_outlined, color: AppColors.primary),
-              tooltip: 'Replace Photo',
+              tooltip: 'Replace Photo'.tr,
               onPressed: () => _pickImage(ImageSource.gallery),
             )
           else if (_isGrabbed)
             TextButton.icon(
               icon: Icon(Icons.refresh, size: 16, color: AppColors.textSecondary),
-              label: Text('Reset', style: AppTextStyles.captionBold.copyWith(color: AppColors.textSecondary)),
+              label: Text('Reset'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textSecondary)),
               onPressed: () {
                 setState(() {
                   _cutoutOffset = Offset.zero;
@@ -384,12 +384,12 @@ class _MagicGrabViewState extends State<MagicGrabView> {
           ),
         ),
         SizedBox(height: 16.h),
-        Text('Select Photo to Grab Object', style: AppTextStyles.bodyMediumBold.copyWith(fontSize: 16.sp)),
+        Text('Select Photo to Grab Object'.tr, style: AppTextStyles.bodyMediumBold.copyWith(fontSize: 16.sp)),
         SizedBox(height: 6.h),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 32.w),
           child: Text(
-            'Lifts any person or item into an interactive layer, seamlessly inpainting the background like Canva & Google Pixel.',
+            'Lifts any person or item into an interactive layer, seamlessly inpainting the background like Canva & Google Pixel.'.tr,
             textAlign: TextAlign.center,
             style: AppTextStyles.captionXs.copyWith(color: AppColors.textSecondary),
           ),
@@ -403,7 +403,7 @@ class _MagicGrabViewState extends State<MagicGrabView> {
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimens.radiusRound)),
           ),
           icon: const Icon(Icons.photo_library, size: 18),
-          label: const Text('Choose Photo'),
+          label: Text('Choose Photo'.tr),
           onPressed: () => _pickImage(ImageSource.gallery),
         ),
       ],
@@ -644,7 +644,7 @@ class _MagicGrabViewState extends State<MagicGrabView> {
                 children: [
                   Icon(Icons.wb_twilight, size: 16.sp, color: AppColors.textSecondary),
                   SizedBox(width: 6.w),
-                  Text('Ground Shadow', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+                  Text('Ground Shadow'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
                 ],
               ),
               Switch.adaptive(
@@ -667,7 +667,7 @@ class _MagicGrabViewState extends State<MagicGrabView> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimens.radiusMd)),
                   ),
                   icon: Icon(Icons.brush, size: 16, color: AppColors.textSecondary),
-                  label: Text('Re-brush', style: AppTextStyles.captionBold.copyWith(color: AppColors.textSecondary)),
+                  label: Text('Re-brush'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textSecondary)),
                   onPressed: () {
                     setState(() {
                       _isGrabbed = false;

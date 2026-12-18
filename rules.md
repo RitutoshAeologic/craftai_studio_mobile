@@ -316,3 +316,14 @@ A release that exceeds any budget without a documented justification is not prom
 - Never delete a rule from this file without a PR comment explaining why it was removed — a missing rule with no explanation looks like an accidental omission, not an intentional decision.
 - Outdated sections get an `> ⚠️ **Stale:** This section reflects the state as of [date]. Updated in [link].` notice at the top of the section rather than silent deletion — preserves history while signaling staleness.
 - Any new third-party SDK added via `pubspec.yaml` triggers an update to: (1) `architecture.md §13` privacy manifest audit note, (2) the `prod.md §7` data collection inventory, and (3) this file's §3 security rules if the SDK introduces a new data-access surface.
+
+---
+
+## 16. Mandatory Localization (i18n) & Zero Hardcoded UI Strings
+
+- **Every user-facing string MUST be localized via GetX `.tr`:** All visible titles, buttons, hints, tabs, snackbars, dialogs, empty states, and dropdown options in `lib/features/` and `lib/shared/` must use `.tr` backed by `AppTranslations` (`lib/core/localization/app_translations.dart`).
+- **4-Locale Parity (`en`, `hi`, `pa`, `ur`):** Whenever a new `.tr` key is added, translations for **all 4 supported locales** (`en`, `hi`, `pa`, `ur`) must be added in the same change. Partial single-locale additions are not permitted.
+- **No `const` with `.tr`:** Never place `.tr` inside a `const` widget constructor (`const Text('...'.tr)` fails compilation).
+- **Locale Preservation:** `GetMaterialApp.locale` must read `Get.locale ?? Locale(savedLang ?? 'en')` so widget/ScreenUtil rebuilds or mode switches never revert the user's selected language back to English.
+- **Automated CI Gate:** Run `flutter test --no-pub test/smoke/localization_parity_test.dart` before every commit to guarantee 100% key parity across `en`, `hi`, `pa`, and `ur` and zero missing `.tr` keys.
+

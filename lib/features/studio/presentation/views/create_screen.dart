@@ -116,7 +116,7 @@ class _CreateScreenState extends State<CreateScreen> {
   static const _cloudKey = 'Cloud API key…';
 
   static String _engineTag(AiModel m) => m.id == ModelCatalog.auto.id
-      ? 'Best available'
+      ? 'Best available'.tr
       : m.cloud!.paid
       ? 'Paid Pollen'
       : 'Free Cloud';
@@ -394,11 +394,8 @@ class _CreateScreenState extends State<CreateScreen> {
     );
     Uint8List? referencePng;
     if (reference != null) {
-      final rgb = await ImageUtils.toRgbCover(reference, w, h);
       reference.dispose();
-      final img = await ImageUtils.fromRgb(rgb, w, h);
-      referencePng = await ImageUtils.png(img);
-      img.dispose();
+      referencePng = await File(_referencePath!).readAsBytes();
     }
     final style = StylePreset.byName(_style);
     final editing = referencePng != null;
@@ -613,7 +610,7 @@ class _CreateScreenState extends State<CreateScreen> {
                                         ),
                                         const SizedBox(height: 14),
                                         Text(
-                                          'AI Video Creation',
+                                          'AI Video Creation'.tr,
                                           style: AppText.inter(
                                             size: 20,
                                             weight: FontWeight.w600,
@@ -622,7 +619,7 @@ class _CreateScreenState extends State<CreateScreen> {
                                         ),
                                         const SizedBox(height: 8),
                                         Text(
-                                          'Pro video generation is coming soon. Switch to Create Image to generate visuals right now.',
+                                          'Pro video generation is coming soon. Switch to Create Image to generate visuals right now.'.tr,
                                           textAlign: TextAlign.center,
                                           style: AppText.inter(
                                             size: 13,
@@ -686,7 +683,7 @@ class _CreateScreenState extends State<CreateScreen> {
             child: Row(
               children: [
                 Text(
-                  'Select Style Preset',
+                  'Select Style Preset'.tr,
                   maxLines: 1,
                   style: AppText.inter(size: 16),
                 ),
@@ -734,7 +731,7 @@ class _CreateScreenState extends State<CreateScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Prompt', style: AppText.inter(size: 16)),
+                      Text('Prompt'.tr, style: AppText.inter(size: 16)),
                       Expanded(
                         child: Stack(
                           children: [
@@ -756,10 +753,10 @@ class _CreateScreenState extends State<CreateScreen> {
                                   isCollapsed: true,
                                   border: InputBorder.none,
                                   hintText: video
-                                      ? 'Describe the scene and the motion...'
+                                      ? 'Describe the scene and the motion...'.tr
                                       : _referencePath != null
-                                      ? 'Describe the edit: add, change, remove, replace, restyle...'
-                                      : 'Describe anything you want to create...',
+                                      ? 'Describe the edit: add, change, remove, replace, restyle...'.tr
+                                      : 'Describe anything you want to create...'.tr,
                                   hintStyle: AppText.inter(
                                     size: 14,
                                     color: AppColors.textHint,
@@ -816,7 +813,7 @@ class _CreateScreenState extends State<CreateScreen> {
                         : _ReferenceThumb(path: _referencePath!),
                     iconLeft: _referencePath == null ? 24 : 9,
                     labelLeft: 41,
-                    label: 'Reference',
+                    label: 'Reference'.tr,
                     semanticsValue: _referencePath == null
                         ? null
                         : 'Image added',
@@ -843,7 +840,7 @@ class _CreateScreenState extends State<CreateScreen> {
                   busy: _polishing,
                   iconLeft: 13 + 3,
                   labelLeft: 46,
-                  label: 'Polish',
+                  label: 'Polish'.tr,
                   semanticsValue: _polishing ? 'Polishing, tap to stop' : null,
                   onTap: (_) => _polish(),
                 ),
@@ -975,7 +972,7 @@ class _CreateScreenState extends State<CreateScreen> {
                     _resolution,
                     (v) => _resolution = v,
                   ),
-                  child: _TwoLine(label: 'Resolution', value: _resolution),
+                  child: _TwoLine(label: 'Resolution'.tr, value: _resolution),
                 ),
               ),
               const SizedBox(width: 7),
@@ -993,7 +990,7 @@ class _CreateScreenState extends State<CreateScreen> {
                     _aspect,
                     (v) => _aspect = v,
                   ),
-                  child: _TwoLine(label: 'Aspect ratio', value: _aspect),
+                  child: _TwoLine(label: 'Aspect ratio'.tr, value: _aspect),
                 ),
               ),
             ],
@@ -1389,7 +1386,9 @@ class _GenerateButton extends StatelessWidget {
         final cost = Get.isRegistered<StudioController>()
             ? Get.find<StudioController>().calculatedCreditCost
             : 0;
-        final baseLabel = cost > 0 ? 'Generate · $cost Cr' : 'Generate · Free';
+        final baseLabel = cost > 0
+            ? '${'Generate'.tr} · $cost ${'Cr'.tr}'
+            : '${'Generate'.tr} · ${'Free'.tr}';
         final label = running
             ? (f == null
                   ? 'Generating… · view'

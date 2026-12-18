@@ -279,7 +279,12 @@ class _BasicLibraryViewerState extends State<BasicLibraryViewer> {
       }
       var localPath = widget.item.imagePath;
       if (localPath.startsWith('http://') || localPath.startsWith('https://')) {
-        localPath = await ToolEngine.downloadToTemp(localPath);
+        localPath = await ToolEngine.downloadToTemp(
+          localPath,
+          ext: widget.item.isVideo ? 'mp4' : 'png',
+        );
+      } else if (widget.item.isVideo && localPath.startsWith('assets/')) {
+        localPath = await ToolEngine.resolveLocalVideo(localPath);
       }
       if (widget.item.isVideo) {
         await Gal.putVideo(localPath);
@@ -289,7 +294,7 @@ class _BasicLibraryViewerState extends State<BasicLibraryViewer> {
       if (!mounted) return;
       HapticFeedback.lightImpact();
       setState(() => _saved = true);
-      TopNotification.success(context, 'Saved to your gallery');
+      TopNotification.success(context, 'Saved to your gallery'.tr);
     } on GalException catch (e) {
       if (mounted) {
         TopNotification.error(
@@ -326,7 +331,7 @@ class _BasicLibraryViewerState extends State<BasicLibraryViewer> {
           TextButton(
             onPressed: () => Navigator.pop(c, true),
             child: Text(
-              'Delete',
+              'Delete'.tr,
               style: AppText.inter(
                 size: 15,
                 weight: FontWeight.w600,
@@ -395,7 +400,7 @@ class _BasicLibraryViewerState extends State<BasicLibraryViewer> {
               children: [
                 Semantics(
                   button: true,
-                  label: 'Delete',
+                  label: 'Delete'.tr,
                   child: GestureDetector(
                     onTap: _delete,
                     child: const GlassBox(
@@ -415,7 +420,7 @@ class _BasicLibraryViewerState extends State<BasicLibraryViewer> {
                 Expanded(
                   child: Semantics(
                     button: true,
-                    label: _saved ? 'Saved' : 'Save to gallery',
+                    label: _saved ? 'Saved'.tr : 'Save to gallery'.tr,
                     excludeSemantics: true,
                     child: GestureDetector(
                       onTap: _saved ? null : _save,
@@ -424,7 +429,7 @@ class _BasicLibraryViewerState extends State<BasicLibraryViewer> {
                         child: BrandPill(
                           child: Center(
                             child: Text(
-                              _saved ? 'Saved' : 'Save to gallery',
+                              _saved ? 'Saved'.tr : 'Save to gallery'.tr,
                               style: AppText.inter(
                                 size: 16,
                                 weight: FontWeight.w600,
@@ -440,7 +445,7 @@ class _BasicLibraryViewerState extends State<BasicLibraryViewer> {
                 const SizedBox(width: 12),
                 Semantics(
                   button: true,
-                  label: 'Share',
+                  label: 'Share'.tr,
                   excludeSemantics: true,
                   child: GestureDetector(
                     onTap: () => showShareSheet(context, widget.item),

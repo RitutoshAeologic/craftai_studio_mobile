@@ -11,6 +11,7 @@ import '../../../core/design/craft_theme.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../features/auth/presentation/controllers/auth_controller.dart';
 import '../../../features/onboarding/controllers/onboarding_controller.dart';
+import '../../../features/onboarding/models/onboarding_options.dart';
 import '../../../features/onboarding/views/preferences_sheet.dart';
 import '../../../features/wallet/controllers/wallet_controller.dart';
 import 'common.dart';
@@ -96,6 +97,87 @@ class ProfileScreen extends StatelessWidget {
     '${what.tr}${AppStrings.profileComingSoonSuffix.tr}',
   );
 
+  Future<void> _pickLanguage(
+    BuildContext context,
+    OnboardingController? onboarding,
+  ) async {
+    if (onboarding == null) return;
+    final chosen = await showDialog<AppLanguage>(
+      context: context,
+      builder: (ctx) => Dialog(
+        backgroundColor: const Color(0xFF141720),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Select Language'.tr,
+                style: AppText.inter(
+                  size: 18,
+                  weight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 14),
+              for (final lang in AppLanguage.values) ...[
+                GestureDetector(
+                  onTap: () => Navigator.of(ctx).pop(lang),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    margin: const EdgeInsets.only(bottom: 8),
+                    decoration: BoxDecoration(
+                      color: onboarding.language.value == lang
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.06),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            lang.label,
+                            style: AppText.inter(
+                              size: 15,
+                              weight: FontWeight.w500,
+                              color: onboarding.language.value == lang
+                                  ? Colors.black
+                                  : Colors.white,
+                            ),
+                          ),
+                        ),
+                        if (onboarding.language.value == lang)
+                          const Icon(
+                            Icons.check_rounded,
+                            color: Colors.black,
+                            size: 18,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+    if (chosen != null) {
+      await onboarding.setLanguage(chosen);
+      if (context.mounted) {
+        TopNotification.info(context, 'Language: ${chosen.label}');
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final padding = MediaQuery.paddingOf(context);
@@ -103,6 +185,38 @@ class ProfileScreen extends StatelessWidget {
     final anim = ModalRoute.of(context)?.animation ?? kAlwaysCompleteAnimation;
     Widget reveal(int order, Widget child) =>
         ProfileReveal(animation: anim, order: order, child: child);
+
+    final auth = Get.isRegistered<AuthController>()
+        ? Get.find<AuthController>()
+        : null;
+    Widget buildBody() => SafeArea(
+      child: Padding(
+        padding: EdgeInsets.only(top: 6.h, bottom: 12.h),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _topBar(context, anim),
+            SizedBox(height: 10.h),
+            Center(child: _bigAvatar(anim)),
+            SizedBox(height: 10.h),
+            reveal(5, _name()),
+            SizedBox(height: 3.h),
+            reveal(4, _email()),
+            SizedBox(height: 6.h),
+            reveal(3, _plan()),
+            SizedBox(height: 8.h),
+            reveal(2, _billingCard(context)),
+            SizedBox(height: 8.h),
+            reveal(1, _menuCard(context)),
+            const Spacer(),
+            SizedBox(height: 6.h),
+            reveal(0, _signOut(context)),
+            SizedBox(height: 4.h),
+            reveal(0, _deleteAccount(context)),
+          ],
+        ),
+      ),
+    );
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -125,32 +239,19 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
           ),
-          SafeArea(
-            child: Padding(
-              padding: EdgeInsets.only(top: 6.h, bottom: 12.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _topBar(context, anim),
-                  SizedBox(height: 10.h),
-                  Center(child: _bigAvatar(anim)),
-                  SizedBox(height: 10.h),
-                  reveal(5, _name()),
-                  SizedBox(height: 3.h),
-                  reveal(4, _email()),
-                  SizedBox(height: 6.h),
-                  reveal(3, _plan()),
-                  SizedBox(height: 14.h),
-                  reveal(2, _billingCard(context)),
-                  SizedBox(height: 8.h),
-                  reveal(1, _menuCard(context)),
-                  const Spacer(),
-                  SizedBox(height: 10.h),
-                  reveal(0, _signOut(context)),
-                ],
-              ),
-            ),
-          ),
+          if (auth != null)
+            Obx(() {
+              final signingOut = auth.isSigningOut.value;
+              return PopScope(
+                canPop: !signingOut,
+                child: AbsorbPointer(
+                  absorbing: signingOut,
+                  child: buildBody(),
+                ),
+              );
+            })
+          else
+            buildBody(),
         ],
       ),
     );
@@ -391,9 +492,13 @@ class ProfileScreen extends StatelessWidget {
               _MenuRow(
                 label: items[i] == AppStrings.profileMenuGeneral
                     ? 'Preferences'.tr
+                    : items[i] == AppStrings.profileMenuProfile
+                    ? '${'Language'.tr}${onboarding?.language.value != null ? ' · ${onboarding!.language.value!.label}' : ''}'
                     : items[i].tr,
                 onTap: items[i] == AppStrings.profileMenuGeneral
                     ? () => PreferencesSheet.show(context)
+                    : items[i] == AppStrings.profileMenuProfile
+                    ? () => _pickLanguage(context, onboarding)
                     : () => _soon(context, items[i]),
               ),
             ],
@@ -444,6 +549,61 @@ class ProfileScreen extends StatelessWidget {
 
     if (auth == null) return buildButton(false);
     return Obx(() => buildButton(auth.isSigningOut.value));
+  }
+
+  Widget _deleteAccount(BuildContext context) {
+    final auth = Get.isRegistered<AuthController>()
+        ? Get.find<AuthController>()
+        : null;
+    Future<void> confirmDelete() async {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          backgroundColor: AppColors.dialogSurface,
+          title: Text('Delete Account?'.tr, style: AppText.inter(size: 18)),
+          content: Text(
+            'This will permanently delete your account, creations, collections, and remaining credits. This action cannot be undone.'.tr,
+            style: AppText.inter(size: 14, color: AppColors.textMuted),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: Text('Cancel'.tr),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: Text(
+                'Delete Account'.tr,
+                style: const TextStyle(color: Colors.redAccent),
+              ),
+            ),
+          ],
+        ),
+      );
+      if (ok == true) {
+        await auth?.deleteAccount();
+      }
+    }
+
+    return Center(
+      child: GestureDetector(
+        onTap: () {
+          if (auth?.isSigningOut.value ?? false) return;
+          confirmDelete();
+        },
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 16.w),
+          child: Text(
+            'Delete Account'.tr,
+            style: AppText.inter(
+              size: 12.5.sp,
+              weight: FontWeight.w500,
+              color: Colors.redAccent.withValues(alpha: 0.85),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

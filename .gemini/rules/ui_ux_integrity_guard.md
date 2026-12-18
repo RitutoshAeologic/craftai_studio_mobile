@@ -25,3 +25,7 @@ Before ending any turn touching UI:
 1. Run `flutter analyze` to ensure 0 errors and 0 warnings.
 2. Run `flutter test` to ensure 100% of test suites pass.
 3. Check button labels vs icons to ensure zero duplicate symbols.
+
+## Localization (i18n) Guard
+- All new or modified user-facing strings (titles, buttons, hints, dialogs, snackbars, empty states) MUST use `.tr` and have entries in all 4 locales (`en`, `hi`, `pa`, `ur`) inside `lib/core/localization/app_translations.dart`.
+- Always verify parity with `flutter test --no-pub test/smoke/localization_parity_test.dart`.

@@ -42,46 +42,38 @@ class _OnboardingFlowViewState extends State<OnboardingFlowView> {
       final mode = onboarding.mode.value;
       final done = onboarding.completed.value;
 
-      // 1. LanguageScreen (dissolves over ModeScreen when onLeave fires)
-      if (!hasLang) {
-        return Stack(
-          children: [
-            if (_langLeaving)
-              ModeScreen(
-                key: const ValueKey('mode-under-lang'),
-                onBasic: () => onboarding.setMode(AppMode.basic),
-                onPro: () => onboarding.setMode(AppMode.pro),
-              ),
-            LanguageScreen(
-              key: const ValueKey('lang-screen'),
-              onLeave: () {
-                if (mounted && !_langLeaving) {
-                  setState(() => _langLeaving = true);
-                }
-              },
-              onChosen: (lang) async {
-                await onboarding.setLanguage(lang);
-                if (mounted) setState(() => _langLeaving = false);
-              },
-            ),
-          ],
-        );
-      }
-
-      // 2. ModeScreen (Basic / Pro)
-      if (mode == null) {
+      // 1 & 2. LanguageScreen → ModeScreen (single persistent ModeScreen so
+      // changing language never mounts ModeScreen twice).
+      if (!hasLang || mode == null) {
         return PopScope(
           canPop: false,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) onboarding.clearLanguage();
+            if (!didPop && hasLang) {
+              onboarding.clearLanguage();
+            }
           },
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            child: ModeScreen(
-              key: const ValueKey('mode-screen'),
-              onBasic: () => onboarding.setMode(AppMode.basic),
-              onPro: () => onboarding.setMode(AppMode.pro),
-            ),
+          child: Stack(
+            children: [
+              if (hasLang || _langLeaving)
+                ModeScreen(
+                  key: const ValueKey('mode-screen'),
+                  onBasic: () => onboarding.setMode(AppMode.basic),
+                  onPro: () => onboarding.setMode(AppMode.pro),
+                ),
+              if (!hasLang)
+                LanguageScreen(
+                  key: const ValueKey('lang-screen'),
+                  onLeave: () {
+                    if (mounted && !_langLeaving) {
+                      setState(() => _langLeaving = true);
+                    }
+                  },
+                  onChosen: (lang) async {
+                    await onboarding.setLanguage(lang);
+                    if (mounted) setState(() => _langLeaving = false);
+                  },
+                ),
+            ],
           ),
         );
       }

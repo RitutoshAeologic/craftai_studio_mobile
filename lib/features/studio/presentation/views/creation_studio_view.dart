@@ -731,7 +731,7 @@ class CreationStudioView extends StatelessWidget {
                     null,
                 style: AppTextStyles.bodyMedium,
                 decoration: InputDecoration(
-                  hintText: 'Describe anything you want to create...',
+                  hintText: 'Describe anything you want to create...'.tr,
                   hintStyle: AppTextStyles.bodyMedium
                       .copyWith(color: AppColors.textMuted),
                   border: InputBorder.none,

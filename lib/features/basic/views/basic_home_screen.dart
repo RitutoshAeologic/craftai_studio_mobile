@@ -521,7 +521,7 @@ class _BasicHomeScreenState extends State<BasicHomeScreen> {
                           child: Opacity(
                             opacity: 1 - fade(0, 0.16),
                             child: Text(
-                              hasQuery ? _query : SearchPill.hint,
+                              hasQuery ? _query : SearchPill.hint.tr,
                               maxLines: 1,
                               softWrap: false,
                               overflow: TextOverflow.clip,
@@ -930,7 +930,7 @@ class BasicSuggestionCard extends StatelessWidget {
                           left: 48,
                           top: 14,
                           child: Text(
-                            'Create | ${card.cost} Pts',
+                            '${'Create'.tr} | ${card.cost} ${'Pts'.tr}',
                             style: AppText.inter(
                               size: card.labelSize,
                               weight: FontWeight.w600,

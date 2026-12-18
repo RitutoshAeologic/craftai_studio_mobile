@@ -68,6 +68,12 @@ class OnboardingController extends GetxController {
     Get.updateLocale(Locale(lang.code));
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kLanguageKey, lang.code);
+    if (Get.isRegistered<TemplateController>()) {
+      final tc = Get.find<TemplateController>();
+      tc.activeLang.value = lang.code;
+      tc.refreshCatalog();
+    }
+    await _syncPreferencesToCloud();
   }
 
   Future<void> clearLanguage() async {
@@ -195,11 +201,10 @@ class OnboardingController extends GetxController {
     await prefs.setBool(_kCompletedKey, true);
   }
 
-  /// Clears the active language and mode after Sign In / Sign Out so the user
-  /// sees Language Selection -> Basic/Pro Mode right after signing in (while
-  /// preserving religion and feed preferences).
+  /// Clears the active mode after Sign In / Sign Out so the user can always
+  /// choose Basic or Pro Mode right after signing in (while preserving saved
+  /// language, religion, and feed preferences).
   void resetModeForSignIn() {
-    language.value = null;
     mode.value = null;
   }
 

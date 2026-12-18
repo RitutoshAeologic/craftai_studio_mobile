@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import '../../../../core/design/craft_theme.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../shared/widgets/designer/common.dart';
+import '../../../onboarding/controllers/onboarding_controller.dart';
+import '../../../onboarding/models/onboarding_options.dart';
 import '../controllers/auth_controller.dart';
 import '../widgets/craft_auth_chrome.dart';
 
@@ -21,10 +23,54 @@ class LoginView extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: 52),
-            const CraftAuthBrandHeader(
-              title: 'Welcome back',
-              subtitle: 'Sign in to create, remix, and manage your library.',
+            const SizedBox(height: 16),
+            if (Get.isRegistered<OnboardingController>())
+              Align(
+                alignment: Alignment.centerRight,
+                child: Obx(() {
+                  final ob = Get.find<OnboardingController>();
+                  final current = ob.language.value ?? AppLanguage.english;
+                  return GestureDetector(
+                    onTap: () => _pickLanguage(context, ob),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.14),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.language_rounded,
+                            size: 16,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            current.label,
+                            style: AppText.inter(
+                              size: 13,
+                              weight: FontWeight.w500,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            const SizedBox(height: 24),
+            CraftAuthBrandHeader(
+              title: 'Welcome back'.tr,
+              subtitle: 'Sign in to create, remix, and manage your library.'.tr,
             ),
             const SizedBox(height: 36),
             GlassBox(
@@ -51,7 +97,7 @@ class LoginView extends StatelessWidget {
                         () => CraftAuthField(
                           formFieldKey: ctrl.emailFieldKey,
                           controller: ctrl.emailCtrl,
-                          label: 'Email',
+                          label: 'Email'.tr,
                           hintText: 'you@example.com',
                           prefixIcon: Icons.email_outlined,
                           keyboardType: TextInputType.emailAddress,
@@ -72,7 +118,7 @@ class LoginView extends StatelessWidget {
                         () => CraftAuthField(
                           formFieldKey: ctrl.passwordFieldKey,
                           controller: ctrl.passwordCtrl,
-                          label: 'Password',
+                          label: 'Password'.tr,
                           hintText: '••••••••',
                           prefixIcon: Icons.lock_outline_rounded,
                           obscureText: !ctrl.isPasswordVisible.value,
@@ -108,7 +154,7 @@ class LoginView extends StatelessWidget {
                             Get.toNamed(AppRoutes.forgotPassword);
                           },
                           child: Text(
-                            'Forgot password?',
+                            'Forgot password?'.tr,
                             style: AppText.inter(
                               size: 13,
                               weight: FontWeight.w500,
@@ -141,7 +187,7 @@ class LoginView extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  'New to CraftAI? ',
+                  'New to CraftAI? '.tr,
                   style: AppText.inter(size: 14, color: AppColors.textMuted),
                 ),
                 GestureDetector(
@@ -165,5 +211,81 @@ class LoginView extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _pickLanguage(
+    BuildContext context,
+    OnboardingController onboarding,
+  ) async {
+    final chosen = await showDialog<AppLanguage>(
+      context: context,
+      builder: (ctx) => Dialog(
+        backgroundColor: const Color(0xFF141720),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Select Language'.tr,
+                style: AppText.inter(
+                  size: 18,
+                  weight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 14),
+              for (final lang in AppLanguage.values)
+                GestureDetector(
+                  onTap: () => Navigator.of(ctx).pop(lang),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    margin: const EdgeInsets.only(bottom: 8),
+                    decoration: BoxDecoration(
+                      color: onboarding.language.value == lang
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.06),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            lang.label,
+                            style: AppText.inter(
+                              size: 15,
+                              weight: FontWeight.w500,
+                              color: onboarding.language.value == lang
+                                  ? Colors.black
+                                  : Colors.white,
+                            ),
+                          ),
+                        ),
+                        if (onboarding.language.value == lang)
+                          const Icon(
+                            Icons.check_rounded,
+                            color: Colors.black,
+                            size: 18,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (chosen != null) {
+      await onboarding.setLanguage(chosen);
+    }
   }
 }

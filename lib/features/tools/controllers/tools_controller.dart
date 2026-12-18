@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:convert';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:craftai_studio_mobile/core/constants/app_icons.dart';
@@ -236,6 +237,38 @@ class ToolsController extends GetxController {
     }
   }
 
+  /// Converts technical exceptions (Dio/Socket/HTTP) into clean user-facing copy.
+  String _friendlyError(Object e) {
+    if (e is DioException) {
+      final code = e.response?.statusCode;
+      final detail = e.response?.data is Map
+          ? (e.response?.data['detail'] ?? e.response?.data['message'])?.toString()
+          : null;
+      if (detail != null && detail.trim().isNotEmpty && !detail.contains('DioException')) {
+        return detail.trim();
+      }
+      if (code == 402) return 'Insufficient credits. Please top up and try again.'.tr;
+      if (code == 429) return 'Too many requests. Please wait a moment and try again.'.tr;
+      if (code != null && code >= 500) {
+        return 'Service is temporarily unavailable. Please try again in a moment.'.tr;
+      }
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout) {
+        return 'Request timed out. Please check your connection and try again.'.tr;
+      }
+      return 'Network error. Please check your internet connection and try again.'.tr;
+    }
+    if (e is SocketException) {
+      return 'No internet connection. Please check your network and try again.'.tr;
+    }
+    final raw = e.toString().replaceFirst(RegExp(r'^Exception:\s*'), '').trim();
+    if (raw.isEmpty || raw.contains('DioException') || raw.contains('SocketException')) {
+      return 'Something went wrong. Please try again.'.tr;
+    }
+    return raw;
+  }
+
   /// Helper to ensure image is a remote URL or data URI before API dispatch
   Future<String> _ensureRemoteUrl(String path) async {
     if (path.startsWith('http') || path.startsWith('data:')) return path;
@@ -313,7 +346,7 @@ class ToolsController extends GetxController {
       }
     } catch (e) {
       AppLogger.e('Error running background removal: $e', tag: 'TOOLS');
-      _showNotice('Processing Notice', e.toString().replaceAll('Exception: ', ''));
+      _showNotice('Processing Notice'.tr, _friendlyError(e));
     } finally {
       isProcessing.value = false;
       processingMessage.value = '';
@@ -367,7 +400,7 @@ class ToolsController extends GetxController {
       }
     } catch (e) {
       AppLogger.e('Error in AI Backgrounds: $e', tag: 'TOOLS');
-      _showNotice('Notice', e.toString().replaceAll('Exception: ', ''));
+      _showNotice('Notice'.tr, _friendlyError(e));
       return null;
     } finally {
       isProcessing.value = false;
@@ -429,7 +462,7 @@ class ToolsController extends GetxController {
       }
     } catch (e) {
       AppLogger.e('Error in AI Expand: $e', tag: 'TOOLS');
-      _showNotice('Notice', e.toString().replaceAll('Exception: ', ''));
+      _showNotice('Notice'.tr, _friendlyError(e));
       return null;
     } finally {
       isProcessing.value = false;
@@ -471,7 +504,7 @@ class ToolsController extends GetxController {
       }
     } catch (e) {
       AppLogger.e('Error in Upscale 4K: $e', tag: 'TOOLS');
-      _showNotice('Notice', e.toString().replaceAll('Exception: ', ''));
+      _showNotice('Notice'.tr, _friendlyError(e));
       return null;
     } finally {
       isProcessing.value = false;
@@ -529,7 +562,7 @@ class ToolsController extends GetxController {
       }
     } catch (e) {
       AppLogger.e('Error in Product Detail: $e', tag: 'TOOLS');
-      _showNotice('Notice', e.toString().replaceAll('Exception: ', ''));
+      _showNotice('Notice'.tr, _friendlyError(e));
       return null;
     } finally {
       isProcessing.value = false;
@@ -603,7 +636,7 @@ class ToolsController extends GetxController {
       }
     } catch (e) {
       AppLogger.e('Error in Marketing Poster: $e', tag: 'TOOLS');
-      _showNotice('Notice', e.toString().replaceAll('Exception: ', ''));
+      _showNotice('Notice'.tr, _friendlyError(e));
       return null;
     } finally {
       isProcessing.value = false;
@@ -642,7 +675,7 @@ class ToolsController extends GetxController {
       }
     } catch (e) {
       AppLogger.e('Error in Magic Object Eraser: $e', tag: 'TOOLS');
-      _showNotice('Notice', e.toString().replaceAll('Exception: ', ''));
+      _showNotice('Notice'.tr, _friendlyError(e));
       return null;
     } finally {
       isProcessing.value = false;
@@ -681,7 +714,7 @@ class ToolsController extends GetxController {
       }
     } catch (e) {
       AppLogger.e('Error in Photo Colorizer: $e', tag: 'TOOLS');
-      _showNotice('Notice', e.toString().replaceAll('Exception: ', ''));
+      _showNotice('Notice'.tr, _friendlyError(e));
       return null;
     } finally {
       isProcessing.value = false;
@@ -731,7 +764,7 @@ class ToolsController extends GetxController {
       }
     } catch (e) {
       AppLogger.e('Error in Magic Grab: $e', tag: 'TOOLS');
-      _showNotice('Notice', e.toString().replaceAll('Exception: ', ''));
+      _showNotice('Notice'.tr, _friendlyError(e));
       return null;
     } finally {
       isProcessing.value = false;
@@ -798,7 +831,7 @@ class ToolsController extends GetxController {
       }
     } catch (e) {
       AppLogger.e('Error in Product Pack: $e', tag: 'TOOLS');
-      _showNotice('Notice', e.toString().replaceAll('Exception: ', ''));
+      _showNotice('Notice'.tr, _friendlyError(e));
       return null;
     } finally {
       isProcessing.value = false;

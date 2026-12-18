@@ -194,13 +194,13 @@ class _MagicObjectEraserViewState extends State<MagicObjectEraserView> {
 
   Future<void> _executeErase() async {
     if (_imagePath == null || _decodedImage == null) {
-      Get.snackbar('Image Required', 'Please select a photo first.',
+      Get.snackbar('Image Required'.tr, 'Please select a photo first.'.tr,
           snackPosition: SnackPosition.BOTTOM, backgroundColor: AppColors.surface, colorText: AppColors.accentWarning);
       return;
     }
 
     if (_strokes.isEmpty) {
-      Get.snackbar('Mask Required 🪄', 'Brush over the object you want to erase.',
+      Get.snackbar('Mask Required 🪄'.tr, 'Brush over the object you want to erase.'.tr,
           snackPosition: SnackPosition.BOTTOM, backgroundColor: AppColors.surface, colorText: AppColors.accentWarning);
       return;
     }
@@ -220,11 +220,11 @@ class _MagicObjectEraserViewState extends State<MagicObjectEraserView> {
     if (outUrl != null && mounted) {
       ToolResultPreviewSheet.show(
         context: context,
-        title: 'Magic Object Eraser',
+        title: 'Magic Object Eraser'.tr,
         resultImageUrl: outUrl,
         originalImageUrl: _imagePath,
         creditsUsed: 0.0,
-        badgeText: 'Sub-Second Inpaint',
+        badgeText: 'Sub-Second Inpaint'.tr,
         enableBeforeAfter: true,
       );
     }
@@ -242,7 +242,7 @@ class _MagicObjectEraserViewState extends State<MagicObjectEraserView> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          'Magic Object Eraser',
+          'Magic Object Eraser'.tr,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppTextStyles.h2.copyWith(fontSize: 18.sp),
@@ -252,7 +252,7 @@ class _MagicObjectEraserViewState extends State<MagicObjectEraserView> {
           if (_decodedImage != null)
             IconButton(
               icon: Icon(Icons.add_photo_alternate_outlined, color: AppColors.primary),
-              tooltip: 'Replace Photo',
+              tooltip: 'Replace Photo'.tr,
               onPressed: () => _pickImage(ImageSource.gallery),
             ),
         ],
@@ -389,18 +389,18 @@ class _MagicObjectEraserViewState extends State<MagicObjectEraserView> {
                                 icon: const Icon(Icons.undo_rounded),
                                 color: _strokes.isNotEmpty ? AppColors.textPrimary : AppColors.textMuted,
                                 onPressed: _strokes.isNotEmpty ? _undo : null,
-                                tooltip: 'Undo',
+                                tooltip: 'Undo'.tr,
                               ),
                               IconButton(
                                 icon: const Icon(Icons.redo_rounded),
                                 color: _undoStack.isNotEmpty ? AppColors.textPrimary : AppColors.textMuted,
                                 onPressed: _undoStack.isNotEmpty ? _redo : null,
-                                tooltip: 'Redo',
+                                tooltip: 'Redo'.tr,
                               ),
                               TextButton.icon(
                                 onPressed: _strokes.isNotEmpty ? _clearMask : null,
                                 icon: Icon(Icons.clear_all, size: 16.sp, color: AppColors.accentError),
-                                label: Text('Clear', style: TextStyle(color: AppColors.accentError, fontSize: 12.sp)),
+                                label: Text('Clear'.tr, style: TextStyle(color: AppColors.accentError, fontSize: 12.sp)),
                               ),
                             ],
                           ),
@@ -412,7 +412,7 @@ class _MagicObjectEraserViewState extends State<MagicObjectEraserView> {
                           color: AppColors.accentSuccess.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(AppDimens.radiusRound),
                         ),
-                        child: Text('0 Credits • Free',
+                        child: Text('0 Credits • Free'.tr,
                             style: AppTextStyles.captionBold.copyWith(color: AppColors.accentSuccess)),
                       ),
                     ],
@@ -444,8 +444,8 @@ class _MagicObjectEraserViewState extends State<MagicObjectEraserView> {
                           isProcessing
                               ? (controller.processingMessage.value.isNotEmpty
                                   ? controller.processingMessage.value
-                                  : 'Erasing Object...')
-                              : 'Erase Object (Sub-Second)',
+                                  : 'Erasing Object...'.tr)
+                              : 'Erase Object (Sub-Second)'.tr,
                           style: AppTextStyles.buttonMedium.copyWith(color: Colors.white),
                         ),
                       ),
@@ -469,7 +469,7 @@ class _MagicObjectEraserViewState extends State<MagicObjectEraserView> {
             CircularProgressIndicator(color: AppColors.primary),
             SizedBox(height: 16.h),
             Text(
-              'Loading image canvas...',
+              'Loading image canvas...'.tr,
               style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.textPrimary),
             ),
           ],
@@ -483,10 +483,10 @@ class _MagicObjectEraserViewState extends State<MagicObjectEraserView> {
         children: [
           Icon(Icons.image_search_rounded, size: 48.sp, color: AppColors.textMuted),
           SizedBox(height: 12.h),
-          Text('Select a photo to erase objects',
+          Text('Select a photo to erase objects'.tr,
               style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.textPrimary)),
           SizedBox(height: 4.h),
-          Text('Upload a high-res photo to remove people, text, or background clutter',
+          Text('Upload a high-res photo to remove people, text, or background clutter'.tr,
               style: AppTextStyles.captionXs.copyWith(color: AppColors.textSecondary), textAlign: TextAlign.center),
           SizedBox(height: 16.h),
           ElevatedButton.icon(
@@ -497,7 +497,7 @@ class _MagicObjectEraserViewState extends State<MagicObjectEraserView> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimens.radiusSm)),
             ),
             icon: const Icon(Icons.photo_library_outlined, size: 16),
-            label: const Text('Choose Photo'),
+            label: Text('Choose Photo'.tr),
           ),
         ],
       ),

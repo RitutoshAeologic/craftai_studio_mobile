@@ -151,6 +151,9 @@ class StudioController extends GetxController with WidgetsBindingObserver {
   /// Descriptive human-readable generation phase message (e.g. "Queued in worker").
   final RxString generationPhase = ''.obs;
 
+  /// Latest user-facing error message when generation fails.
+  final RxnString lastErrorMessage = RxnString();
+
   /// Live character count of the active prompt text.
   final RxInt promptLength = 0.obs;
 
@@ -807,9 +810,10 @@ class StudioController extends GetxController with WidgetsBindingObserver {
       }
     } catch (e) {
       AppLogger.e('Error removing background from reference', tag: 'STUDIO_TOOL', error: e);
+      final failure = _mapExceptionToFriendlyFailure(e);
       Get.snackbar(
-        'Background Removal Notice',
-        e.toString().replaceAll('Exception: ', ''),
+        'Background Removal Notice'.tr,
+        failure.message,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: AppColors.surface,
         colorText: AppColors.accentWarning,
@@ -1277,10 +1281,11 @@ class StudioController extends GetxController with WidgetsBindingObserver {
     // Fast-fail if device is currently offline before deducting credits or locking UI
     if (Get.isRegistered<NetworkService>() && !NetworkService.to.isOnline) {
       AppLogger.w('Generation dispatch blocked pre-flight: Device is offline', tag: 'STUDIO_GEN');
+      const offlineMsg =
+          'You are currently offline. Please check your internet connection before generating images.';
+      lastErrorMessage.value = offlineMsg;
       StudioErrorSheet.show(
-        failure: const StudioNetworkFailure(
-          'You are currently offline. Please check your internet connection before generating images.',
-        ),
+        failure: const StudioNetworkFailure(offlineMsg),
         refundedCredits: 0.0,
         onRetry: () => generateVisual(),
       );
@@ -1288,6 +1293,7 @@ class StudioController extends GetxController with WidgetsBindingObserver {
     }
 
     // Set initial loading state
+    lastErrorMessage.value = null;
     isGenerating.value = true;
     generationProgress.value = 8;
     generationPhase.value = 'Preparing creative canvas...';
@@ -1548,6 +1554,7 @@ class StudioController extends GetxController with WidgetsBindingObserver {
       }
 
       final failure = _mapExceptionToFriendlyFailure(e);
+      lastErrorMessage.value = failure.message;
       StudioErrorSheet.show(
         failure: failure,
         refundedCredits: cost,

@@ -59,7 +59,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: AppColors.dialogSurface,
-        title: Text(AppStrings.newCollection, style: AppText.inter(size: 18)),
+        title: Text(AppStrings.newCollection.tr, style: AppText.inter(size: 18)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -68,7 +68,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               autofocus: true,
               style: AppText.inter(size: 14),
               decoration: InputDecoration(
-                hintText: 'Collection name',
+                hintText: 'Collection name'.tr,
                 hintStyle: AppText.inter(size: 14, color: AppColors.textMuted),
               ),
             ),
@@ -77,7 +77,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               controller: descController,
               style: AppText.inter(size: 14),
               decoration: InputDecoration(
-                hintText: 'Description (optional)',
+                hintText: 'Description (optional)'.tr,
                 hintStyle: AppText.inter(size: 14, color: AppColors.textMuted),
               ),
             ),
@@ -86,11 +86,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: const Text('Cancel'),
+            child: Text('Cancel'.tr),
           ),
           TextButton(
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Create'),
+            child: Text('Create'.tr),
           ),
         ],
       ),
@@ -112,7 +112,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: AppColors.dialogSurface,
-        title: Text('Delete Collection?', style: AppText.inter(size: 18)),
+        title: Text('Delete Collection?'.tr, style: AppText.inter(size: 18)),
         content: Text(
           'Are you sure you want to delete "${col.name}"? Saved artwork will remain in Supabase.',
           style: AppText.inter(size: 14, color: AppColors.textMuted),
@@ -120,11 +120,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, false),
-            child: const Text('Cancel'),
+            child: Text('Cancel'.tr),
           ),
           TextButton(
             onPressed: () => Navigator.pop(c, true),
-            child: const Text('Delete'),
+            child: Text('Delete'.tr),
           ),
         ],
       ),
@@ -160,7 +160,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    AppStrings.noCollectionsSubtitle,
+                    AppStrings.noCollectionsSubtitle.tr,
                     textAlign: TextAlign.center,
                     style: AppText.inter(size: 15, color: AppColors.textMuted),
                   ),
@@ -173,7 +173,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       child: BrandPill(
                         child: Center(
                           child: Text(
-                            AppStrings.createCollection,
+                            AppStrings.createCollection.tr,
                             style: AppText.inter(
                               size: 14,
                               weight: FontWeight.w600,
@@ -199,7 +199,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '${cols.length} Collections',
+                '${cols.length} ${AppStrings.libraryCollectionsTab.tr}',
                 style: AppText.inter(size: 13, color: AppColors.textMuted),
               ),
               GestureDetector(
@@ -226,7 +226,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        AppStrings.newCollection,
+                        AppStrings.newCollection.tr,
                         style: AppText.inter(
                           size: 12.5,
                           weight: FontWeight.w600,
@@ -292,7 +292,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     padding: const EdgeInsets.fromLTRB(20, 24, 20, 14),
                     sliver: SliverToBoxAdapter(
                       child: Text(
-                        'Library',
+                        'Library'.tr,
                         style: AppText.inter(size: 24, weight: FontWeight.w600),
                       ),
                     ),
@@ -303,8 +303,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       child: _Tabs(
                         index: _tab,
                         labels: [
-                          AppStrings.libraryCreationsTab,
-                          '${AppStrings.libraryCollectionsTab}${colCount == 0 ? '' : ' · $colCount'}',
+                          AppStrings.libraryCreationsTab.tr,
+                          '${AppStrings.libraryCollectionsTab.tr}${colCount == 0 ? '' : ' · $colCount'}',
                         ],
                         onChanged: (i) => setState(() => _tab = i),
                       ),
@@ -417,14 +417,16 @@ class _CollectionFolderCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    collection.name,
+                    collection.name == 'All Saved'
+                        ? 'All Saved'.tr
+                        : collection.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.inter(size: 15, weight: FontWeight.w600),
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    '$itemCount ${itemCount == 1 ? 'item' : 'items'}',
+                    '$itemCount ${(itemCount == 1 ? 'item' : 'items').tr}',
                     style: AppText.inter(
                       size: 12.5,
                       color: AppColors.textMuted,
@@ -434,7 +436,7 @@ class _CollectionFolderCard extends StatelessWidget {
               ),
             ),
             IconButton(
-              tooltip: 'Delete collection',
+              tooltip: 'Delete collection'.tr,
               onPressed: onDelete,
               icon: const Icon(
                 Icons.delete_outline_rounded,
@@ -750,7 +752,7 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
         context: context,
         builder: (c) => AlertDialog(
           backgroundColor: AppColors.dialogSurface,
-          title: Text('Delete this image?', style: AppText.inter(size: 18)),
+          title: Text('Delete this image?'.tr, style: AppText.inter(size: 18)),
           content: Text(
             'It will be removed from your Library. Copies saved to the gallery stay.',
             style: AppText.inter(size: 14, color: AppColors.textMuted),
@@ -762,7 +764,7 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(c, true),
-              child: const Text('Delete'),
+              child: Text('Delete'.tr),
             ),
           ],
         ),
@@ -977,7 +979,7 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
                           child: BrandPill(
                             child: Center(
                               child: Text(
-                                _saved ? 'In gallery' : 'Save',
+                                _saved ? 'In gallery'.tr : 'Save'.tr,
                                 style: AppText.inter(
                                   size: 15,
                                   weight: FontWeight.w600,

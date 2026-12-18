@@ -80,7 +80,7 @@ class _UpscaleViewState extends State<UpscaleView> {
               SizedBox(height: 8.h),
               ListTile(
                 leading: Icon(Icons.photo_library, color: AppColors.primary, size: 22.sp),
-                title: Text('Choose from Gallery', style: AppTextStyles.bodyMediumBold),
+                title: Text('Choose from Gallery'.tr, style: AppTextStyles.bodyMediumBold),
                 onTap: () {
                   Navigator.pop(context);
                   _pickImage(ImageSource.gallery);
@@ -88,7 +88,7 @@ class _UpscaleViewState extends State<UpscaleView> {
               ),
               ListTile(
                 leading: Icon(Icons.camera_alt, color: AppColors.primary, size: 22.sp),
-                title: Text('Take a Photo', style: AppTextStyles.bodyMediumBold),
+                title: Text('Take a Photo'.tr, style: AppTextStyles.bodyMediumBold),
                 onTap: () {
                   Navigator.pop(context);
                   _pickImage(ImageSource.camera);
@@ -100,7 +100,7 @@ class _UpscaleViewState extends State<UpscaleView> {
                   padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('Recent Creations', style: AppTextStyles.captionBold.copyWith(color: AppColors.textSecondary)),
+                    child: Text('Recent Creations'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textSecondary)),
                   ),
                 ),
                 SizedBox(
@@ -136,7 +136,7 @@ class _UpscaleViewState extends State<UpscaleView> {
 
   Future<void> _handleUpscale() async {
     if (_selectedImagePath == null) {
-      Get.snackbar('Image Required', 'Please upload a photo first.',
+      Get.snackbar('Image Required'.tr, 'Please upload a photo first.'.tr,
           snackPosition: SnackPosition.BOTTOM, backgroundColor: AppColors.surface, colorText: AppColors.accentWarning);
       return;
     }
@@ -150,7 +150,7 @@ class _UpscaleViewState extends State<UpscaleView> {
     if (outUrl != null && mounted) {
       ToolResultPreviewSheet.show(
         context: context,
-        title: '4K Super-Resolution',
+        title: '4K Super-Resolution'.tr,
         resultImageUrl: outUrl,
         originalImageUrl: _selectedImagePath,
         creditsUsed: 2.0,
@@ -222,13 +222,13 @@ class _UpscaleViewState extends State<UpscaleView> {
               child: Obx(() {
                 final isProcessing = controller.isProcessing.value;
                 return ModernAiButton(
-                  label: 'Upscale to 4K ✦ 2',
+                  label: '${'Upscale to 4K'.tr} ✦ 2',
                   icon: Icon(Icons.hd, color: Colors.white, size: 18),
                   
                   isLoading: isProcessing,
                   loadingMessage: controller.processingMessage.value.isNotEmpty
                       ? controller.processingMessage.value
-                      : 'Upscaling image...',
+                      : 'Upscaling image...'.tr,
                   onPressed: isProcessing ? null : _handleUpscale,
                 );
               }),
@@ -246,11 +246,11 @@ class _UpscaleViewState extends State<UpscaleView> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Input photo', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+            Text('Input photo'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
             if (_selectedImagePath != null)
               BouncyTap(
                 onTap: () => setState(() => _selectedImagePath = null),
-                child: Text('Clear', style: AppTextStyles.captionXs.copyWith(color: AppColors.accentError)),
+                child: Text('Clear'.tr, style: AppTextStyles.captionXs.copyWith(color: AppColors.accentError)),
               ),
           ],
         ),
@@ -281,9 +281,9 @@ class _UpscaleViewState extends State<UpscaleView> {
                     children: [
                       Icon(Icons.add_photo_alternate_outlined, size: 28.sp, color: AppColors.primary),
                       SizedBox(height: 6.h),
-                      Text('Upload photo to sharpen & enlarge', style: AppTextStyles.bodySmallBold),
+                      Text('Upload photo to sharpen & enlarge'.tr, style: AppTextStyles.bodySmallBold),
                       SizedBox(height: 2.h),
-                      Text('Enhances blurry, small, or low-res images', style: AppTextStyles.captionXs.copyWith(color: AppColors.textTertiary)),
+                      Text('Enhances blurry, small, or low-res images'.tr, style: AppTextStyles.captionXs.copyWith(color: AppColors.textTertiary)),
                     ],
                   ),
           ),
@@ -296,12 +296,12 @@ class _UpscaleViewState extends State<UpscaleView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Resolution multiplier', style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
+        Text('Resolution multiplier'.tr, style: AppTextStyles.captionBold.copyWith(color: AppColors.textPrimary)),
         SizedBox(height: 8.h),
         Row(
           children: [
             Expanded(
-              child: _buildScaleOption(2, '2X Super HD', 'Double pixel density, 2K output'),
+              child: _buildScaleOption(2, '2X Super HD'.tr, 'Double pixel density, 2K output'.tr),
             ),
             SizedBox(width: 8.w),
             Expanded(

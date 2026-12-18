@@ -17,6 +17,8 @@ typedef SignUpResult = ({
 /// All Supabase Auth calls live here. Controllers never touch
 /// [SupabaseClient] directly — per rules.md §1 "client is UI only".
 class AuthRepository {
+  static const String authRedirectUrl = 'craftaistudio://login-callback';
+
   SupabaseClient get _client => SupabaseService.client;
 
   // ── Read ─────────────────────────────────────────────────────────────────
@@ -74,6 +76,7 @@ class AuthRepository {
       final res = await _client.auth.signUp(
         email: cleanEmail,
         password: password,
+        emailRedirectTo: authRedirectUrl,
         data: {
           if (displayName != null && displayName.trim().isNotEmpty)
             'display_name': displayName.trim(),
@@ -118,7 +121,10 @@ class AuthRepository {
     final cleanEmail = email.trim();
     AppLogger.i('Sending password reset email to: "$cleanEmail"', tag: 'AUTH');
     try {
-      await _client.auth.resetPasswordForEmail(cleanEmail);
+      await _client.auth.resetPasswordForEmail(
+        cleanEmail,
+        redirectTo: authRedirectUrl,
+      );
       AppLogger.s('Password reset email dispatched to: "$cleanEmail"', tag: 'AUTH');
       return null;
     } on AuthException catch (e, st) {
@@ -126,6 +132,20 @@ class AuthRepository {
       return _mapException(e);
     } catch (e, st) {
       AppLogger.e('Unexpected non-auth exception during reset password: $e', tag: 'AUTH', error: e, stackTrace: st);
+      return const NetworkFailure();
+    }
+  }
+
+  /// Updates the signed-in user's password (used after passwordRecovery deep link).
+  Future<AuthFailure?> updatePassword(String newPassword) async {
+    try {
+      await _client.auth.updateUser(UserAttributes(password: newPassword));
+      return null;
+    } on AuthException catch (e, st) {
+      AppLogger.e('Supabase AuthException on updatePassword: [${e.statusCode}] ${e.message}', tag: 'AUTH', error: e, stackTrace: st);
+      return _mapException(e);
+    } catch (e, st) {
+      AppLogger.e('Unexpected error on updatePassword: $e', tag: 'AUTH', error: e, stackTrace: st);
       return const NetworkFailure();
     }
   }

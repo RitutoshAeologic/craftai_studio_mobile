@@ -82,7 +82,7 @@ class CraftAIStudioApp extends StatelessWidget {
           title: AppStrings.appName,
           debugShowCheckedModeBanner: false,
           translations: AppTranslations(),
-          locale: Locale(savedLang ?? 'en'),
+          locale: Get.locale ?? Locale(savedLang ?? 'en'),
           fallbackLocale: const Locale('en'),
           theme: buildAppTheme(),
           darkTheme: buildAppTheme(),
