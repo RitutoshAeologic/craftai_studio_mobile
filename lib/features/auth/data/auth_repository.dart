@@ -17,7 +17,8 @@ typedef SignUpResult = ({
 /// All Supabase Auth calls live here. Controllers never touch
 /// [SupabaseClient] directly — per rules.md §1 "client is UI only".
 class AuthRepository {
-  static const String authRedirectUrl = 'craftaistudio://login-callback';
+  static const String authRedirectUrl =
+      'http://130.210.0.250/api/v1/auth/callback';
 
   SupabaseClient get _client => SupabaseService.client;
 
@@ -89,6 +90,19 @@ class AuthRepository {
           user: null,
           emailConfirmationRequired: false,
           failure: const UnknownFailure('Sign-up failed. Please try again.'),
+        );
+      }
+      // Supabase anti-enumeration returns an obfuscated dummy user with empty
+      // identities when the email is already registered (and sends no email).
+      if (user.identities != null && user.identities!.isEmpty) {
+        AppLogger.w(
+          'Sign-up email already registered (empty identities): $cleanEmail',
+          tag: 'AUTH',
+        );
+        return (
+          user: null,
+          emailConfirmationRequired: false,
+          failure: const EmailAlreadyInUse(),
         );
       }
       AppLogger.s('Sign-up successful for user ID: ${user.id} ($cleanEmail)', tag: 'AUTH');
