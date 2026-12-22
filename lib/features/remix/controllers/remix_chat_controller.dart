@@ -285,6 +285,11 @@ class RemixChatController extends GetxController {
         suggestedChips.assignAll(turnResult.suggestedChips);
       }
       AppLogger.s('Remix prompt refined in ${turnResult.latencyMs}ms: "${turnResult.compiledPrompt}"', tag: 'REMIX_CHAT');
+    } else if (result.failure != null &&
+        result.failure!.message.toLowerCase().contains('limit')) {
+      // Server enforced per-session or daily cap: remove optimistic bubble and notify user
+      messages.removeWhere((m) => m.id == optimisticMsgId);
+      _showUserError(RemixValidationFailure(result.failure!.message));
     } else {
       // Graceful local compiler fallback
       final fallbackPrompt = '${currentCompiledPrompt.value}, $clean, 8k resolution, cinematic lighting, masterpiece';
@@ -420,6 +425,7 @@ class RemixChatController extends GetxController {
     generationPhase.value = 'Synthesis completed!';
     lastGeneratedImageUrl.value = imageUrl;
     isGenerating.value = false;
+    turnCount.value = 0; // Reset per-generation turn counter for next iteration
 
     // Add generated image message bubble to chat stream
     messages.add(

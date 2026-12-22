@@ -94,22 +94,22 @@ class _RemixChatViewState extends State<RemixChatView> {
           ],
         ),
         actions: [
-          Obx(
-            () => Container(
-              margin: EdgeInsets.only(right: AppDimens.spacingMd),
-              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-              decoration: BoxDecoration(
-                color: controller.turnCount.value >= 4
-                    ? AppColors.orangeAccent.withValues(alpha: 0.15)
-                    : AppColors.primary.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(AppDimens.radiusRound),
-                border: Border.all(
+          Center(
+            child: Obx(
+              () => Container(
+                margin: EdgeInsets.only(right: AppDimens.spacingSm),
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                decoration: BoxDecoration(
                   color: controller.turnCount.value >= 4
-                      ? AppColors.orangeAccent
-                      : AppColors.primary.withValues(alpha: 0.3),
+                      ? AppColors.orangeAccent.withValues(alpha: 0.15)
+                      : AppColors.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppDimens.radiusRound),
+                  border: Border.all(
+                    color: controller.turnCount.value >= 4
+                        ? AppColors.orangeAccent
+                        : AppColors.primary.withValues(alpha: 0.3),
+                  ),
                 ),
-              ),
-              child: Center(
                 child: Text(
                   '${controller.turnCount.value}/5 Turns',
                   style: AppTextStyles.captionBold.copyWith(
@@ -122,16 +122,16 @@ class _RemixChatViewState extends State<RemixChatView> {
             ),
           ),
           if (shellCtrl != null)
-            Obx(
-              () => Container(
-                margin: EdgeInsets.only(right: AppDimens.spacingLg),
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceLight,
-                  borderRadius: BorderRadius.circular(AppDimens.radiusRound),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Center(
+            Center(
+              child: Obx(
+                () => Container(
+                  margin: EdgeInsets.only(right: AppDimens.spacingMd),
+                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceLight,
+                    borderRadius: BorderRadius.circular(AppDimens.radiusRound),
+                    border: Border.all(color: AppColors.border),
+                  ),
                   child: Text(
                     shellCtrl.isWalletLoaded.value
                         ? '${shellCtrl.userCredits.value.toInt()} Cr'
