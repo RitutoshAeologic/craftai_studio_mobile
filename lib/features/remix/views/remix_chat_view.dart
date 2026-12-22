@@ -60,36 +60,26 @@ class _RemixChatViewState extends State<RemixChatView> {
           padding: const EdgeInsets.only(left: 16),
           child: Center(child: AppBackButton(onTap: () => Get.back())),
         ),
-        title: Row(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: EdgeInsets.all(AppDimens.spacingSm),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [AppColors.purpleAccent, AppColors.primary],
-                ),
-                borderRadius: BorderRadius.circular(AppDimens.radiusMd),
+            Text(
+              'Remix Lab',
+              style: AppText.inter(
+                size: 17.sp,
+                weight: FontWeight.w600,
+                color: Colors.white,
               ),
-              child: Icon(Icons.shuffle_rounded, color: Colors.white, size: AppDimens.iconSm),
+              overflow: TextOverflow.ellipsis,
             ),
-            SizedBox(width: AppDimens.spacingSm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'Remix Lab',
-                    style: AppTextStyles.h2.copyWith(color: AppColors.textPrimary),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    'Conversational Prompt Refinement',
-                    style: AppTextStyles.captionXs.copyWith(color: AppColors.textSecondary),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+            Text(
+              'Prompt Refinement',
+              style: AppText.inter(
+                size: 11.sp,
+                color: AppColors.textSecondary,
               ),
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
@@ -97,25 +87,29 @@ class _RemixChatViewState extends State<RemixChatView> {
           Center(
             child: Obx(
               () => Container(
-                margin: EdgeInsets.only(right: AppDimens.spacingSm),
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                height: 30.h,
+                alignment: Alignment.center,
+                margin: EdgeInsets.only(right: 6.w),
+                padding: EdgeInsets.symmetric(horizontal: 10.w),
                 decoration: BoxDecoration(
                   color: controller.turnCount.value >= 4
-                      ? AppColors.orangeAccent.withValues(alpha: 0.15)
-                      : AppColors.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(AppDimens.radiusRound),
+                      ? AppColors.orangeAccent.withValues(alpha: 0.16)
+                      : Colors.white.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(999),
                   border: Border.all(
                     color: controller.turnCount.value >= 4
-                        ? AppColors.orangeAccent
-                        : AppColors.primary.withValues(alpha: 0.3),
+                        ? AppColors.orangeAccent.withValues(alpha: 0.6)
+                        : Colors.white.withValues(alpha: 0.14),
                   ),
                 ),
                 child: Text(
                   '${controller.turnCount.value}/5 Turns',
-                  style: AppTextStyles.captionBold.copyWith(
+                  style: AppText.inter(
+                    size: 11.5.sp,
+                    weight: FontWeight.w600,
                     color: controller.turnCount.value >= 4
                         ? AppColors.orangeAccent
-                        : AppColors.primary,
+                        : Colors.white,
                   ),
                 ),
               ),
@@ -125,18 +119,31 @@ class _RemixChatViewState extends State<RemixChatView> {
             Center(
               child: Obx(
                 () => Container(
+                  height: 30.h,
+                  alignment: Alignment.center,
                   margin: EdgeInsets.only(right: AppDimens.spacingMd),
-                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
+                  padding: EdgeInsets.symmetric(horizontal: 10.w),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceLight,
-                    borderRadius: BorderRadius.circular(AppDimens.radiusRound),
-                    border: Border.all(color: AppColors.border),
+                    color: Colors.white.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
                   ),
-                  child: Text(
-                    shellCtrl.isWalletLoaded.value
-                        ? '${shellCtrl.userCredits.value.toInt()} Cr'
-                        : '— Cr',
-                    style: AppTextStyles.captionBold.copyWith(color: AppColors.accentWarning),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.auto_awesome, size: 12.sp, color: Colors.white70),
+                      SizedBox(width: 4.w),
+                      Text(
+                        shellCtrl.isWalletLoaded.value
+                            ? '${shellCtrl.userCredits.value.toInt()}'
+                            : '—',
+                        style: AppText.inter(
+                          size: 12.sp,
+                          weight: FontWeight.w600,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -261,13 +268,14 @@ class _RemixChatViewState extends State<RemixChatView> {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.lock_rounded, size: 12.sp, color: AppColors.purpleAccent),
+                        Icon(Icons.lock_outline_rounded, size: 12.sp, color: Colors.white70),
                         SizedBox(width: 4.w),
                         Text(
                           'Composition Anchor Locked',
-                          style: AppTextStyles.captionXs.copyWith(
-                            color: AppColors.purpleAccent,
-                            fontWeight: FontWeight.bold,
+                          style: AppText.inter(
+                            size: 11.sp,
+                            weight: FontWeight.w500,
+                            color: Colors.white70,
                           ),
                         ),
                       ],
@@ -312,29 +320,32 @@ class _RemixChatViewState extends State<RemixChatView> {
     double weight,
     bool isSelected,
   ) {
+    final pillContent = Padding(
+      padding: EdgeInsets.symmetric(vertical: 7.h),
+      child: Center(
+        child: Text(
+          label,
+          style: AppText.inter(
+            size: 11.sp,
+            weight: isSelected ? FontWeight.w600 : FontWeight.w500,
+            color: isSelected ? Colors.black : AppColors.textSecondary,
+          ),
+        ),
+      ),
+    );
     return Expanded(
       child: GestureDetector(
         onTap: () => controller.setStyleWeight(weight),
-        child: Container(
-          padding: EdgeInsets.symmetric(vertical: 7.h),
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.primary : AppColors.surfaceLight,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: isSelected ? AppColors.primary : AppColors.border,
-            ),
-          ),
-          child: Center(
-            child: Text(
-              label,
-              style: AppTextStyles.captionXs.copyWith(
-                color: isSelected ? Colors.white : AppColors.textSecondary,
-                fontSize: 11.sp,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+        child: isSelected
+            ? BrandPill(child: pillContent)
+            : Container(
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                ),
+                child: pillContent,
               ),
-            ),
-          ),
-        ),
       ),
     );
   }
