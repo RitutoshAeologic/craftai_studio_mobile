@@ -64,6 +64,9 @@ class RemixChatController extends GetxController {
     '+ Watercolor Dreamscape',
   ].obs;
 
+  /// Dynamic credit cost synced with backend model catalog (defaults to 2.0 for Remix)
+  double get remixCreditCost => 2.0;
+
   StreamSubscription? _progressSub;
 
   @override
@@ -240,7 +243,6 @@ class RemixChatController extends GetxController {
     // 5. Optimistic UI Update (0ms latency)
     HapticFeedback.lightImpact();
     isSending.value = true;
-    turnCount.value++;
 
     final optimisticMsgId = 'opt_${DateTime.now().millisecondsSinceEpoch}';
     final userOptimisticMsg = RemixMessageModel(
@@ -270,6 +272,7 @@ class RemixChatController extends GetxController {
     if (result.data != null) {
       final turnResult = result.data!;
       currentCompiledPrompt.value = turnResult.compiledPrompt;
+      turnCount.value = turnResult.turnCount > 0 ? turnResult.turnCount : (turnCount.value + 1);
 
       // Replace optimistic message with confirmed server message
       final index = messages.indexWhere((m) => m.id == optimisticMsgId);
@@ -318,10 +321,10 @@ class RemixChatController extends GetxController {
       return;
     }
 
-    // 1. Credit Pre-check
+    // 1. Credit Pre-check (synced with backend remixCreditCost)
+    final cost = remixCreditCost;
     final shellCtrl = Get.isRegistered<ShellController>() ? Get.find<ShellController>() : null;
-    final balance = shellCtrl?.userCredits.value ?? 10.0;
-    if (balance < 1.0) {
+    if (shellCtrl != null && shellCtrl.userCredits.value < cost) {
       _showUserError(const RemixInsufficientCreditsFailure());
       return;
     }
@@ -340,9 +343,12 @@ class RemixChatController extends GetxController {
 
     final result = await _repository.dispatchGeneration(
       prompt: promptToDispatch,
-      faceReferenceUrls: [anchorImageUrl.value],
+      faceReferenceUrls: anchorImageUrl.value.isNotEmpty ? [anchorImageUrl.value] : null,
       remixedFromPromptId: session.value?.remixedFromPromptId,
-      model: 'flux',
+      structuredMetadata: {
+        'style_weight': styleWeight.value,
+      },
+      model: 'auto',
     );
 
     if (result.data != null) {
@@ -350,7 +356,7 @@ class RemixChatController extends GetxController {
       final taskId = dispatchData.taskId;
 
       // Deduct credit optimistically
-      shellCtrl?.deductCredits(1.0);
+      shellCtrl?.deductCredits(cost);
 
       if (dispatchData.directImageUrl.isNotEmpty) {
         _onGenerationCompleted(dispatchData.directImageUrl, taskId);
@@ -361,10 +367,16 @@ class RemixChatController extends GetxController {
           onProgress: (progress, status, message) {
             generationProgress.value = progress;
             generationPhase.value = message.isNotEmpty ? message : 'Diffusing remix latents ($progress%)...';
-            if (progress >= 100 && status == 'completed') {
-              _onGenerationCompleted(dispatchData.directImageUrl.isNotEmpty ? dispatchData.directImageUrl : anchorImageUrl.value, taskId);
-            } else if (status.toLowerCase() == 'failed' || status.toLowerCase() == 'error') {
-              _onGenerationFailed('Generation task failed on backend. 1.0 credit refunded.');
+            if (status.toLowerCase() == 'failed' || status.toLowerCase() == 'error') {
+              _onGenerationFailed('Generation task failed on backend. ${cost.toStringAsFixed(0)} credits refunded.');
+            }
+          },
+          onCompleted: (outputUrl) {
+            final resolvedUrl = outputUrl.isNotEmpty ? outputUrl : dispatchData.directImageUrl;
+            if (resolvedUrl.isNotEmpty) {
+              _onGenerationCompleted(resolvedUrl, taskId);
+            } else {
+              _onGenerationFailed('Remix completed without an image URL. ${cost.toStringAsFixed(0)} credits refunded.');
             }
           },
         );
@@ -382,7 +394,7 @@ class RemixChatController extends GetxController {
   void _onGenerationFailed(String errorMessage) {
     _progressSub?.cancel();
     final shellCtrl = Get.isRegistered<ShellController>() ? Get.find<ShellController>() : null;
-    shellCtrl?.addCredits(1.0); // Refund optimistically deducted credit
+    shellCtrl?.addCredits(remixCreditCost); // Refund optimistically deducted credit
     if (isClosed) return;
     isGenerating.value = false;
     generationProgress.value = 0;
@@ -397,7 +409,7 @@ class RemixChatController extends GetxController {
       Get.find<LibraryController>().addNewCreation(
         jobId: taskId,
         prompt: currentCompiledPrompt.value,
-        credits: 1.0,
+        credits: remixCreditCost,
         previewUrl: imageUrl,
       );
     }

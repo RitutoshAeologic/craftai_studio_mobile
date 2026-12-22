@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:craftai_studio_mobile/shared/widgets/designer/common.dart' show AppBackButton;
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -179,8 +180,7 @@ class _TrendingTemplatesViewState extends State<TrendingTemplatesView> {
                     padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 8.h),
                     child: Row(
                       children: [
-                        _buildHeaderIconButton(
-                          icon: Icons.arrow_back_ios_new_rounded,
+                        AppBackButton(
                           tooltip: 'Back',
                           onTap: () {
                             HapticFeedback.lightImpact();

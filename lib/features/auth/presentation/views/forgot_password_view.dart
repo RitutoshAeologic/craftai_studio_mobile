@@ -64,7 +64,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                       padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
                       child: Form(
                         key: _formKey,
-                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        autovalidateMode: AutovalidateMode.disabled,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -82,8 +82,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
                                 keyboardType: TextInputType.emailAddress,
                                 textInputAction: TextInputAction.done,
                                 autofocus: true,
-                                autovalidateMode:
-                                    AutovalidateMode.onUserInteraction,
+                                autovalidateMode: AutovalidateMode.disabled,
                                 onSubmitted: (_) =>
                                     ctrl.sendPasswordReset(formKey: _formKey),
                                 validator: AuthController.validateEmail,

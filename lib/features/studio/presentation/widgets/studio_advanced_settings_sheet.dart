@@ -51,7 +51,7 @@ class StudioAdvancedSettingsSheet extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  AppStrings.studioControls,
+                  AppStrings.studioControls.tr,
                   style: AppTextStyles.h3,
                 ),
                 IconButton(
@@ -77,7 +77,7 @@ class StudioAdvancedSettingsSheet extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(AppStrings.batchCount, style: AppTextStyles.bodyMediumBold),
+                        Text(AppStrings.batchCount.tr, style: AppTextStyles.bodyMediumBold),
                         SizedBox(height: AppDimens.vSpacingXxs),
                         Text(
                           'Generate multiple variations',
@@ -136,7 +136,7 @@ class StudioAdvancedSettingsSheet extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(AppStrings.seedLock, style: AppTextStyles.bodyMediumBold),
+                        Text(AppStrings.seedLock.tr, style: AppTextStyles.bodyMediumBold),
                         SizedBox(height: AppDimens.vSpacingXxs),
                         Text(
                           'Keep generation composition constant',

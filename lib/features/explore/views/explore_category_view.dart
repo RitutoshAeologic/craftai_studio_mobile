@@ -7,6 +7,7 @@ import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
 import 'package:craftai_studio_mobile/core/constants/app_text_styles.dart';
 import 'package:craftai_studio_mobile/features/explore/controllers/explore_controller.dart';
 import 'package:craftai_studio_mobile/features/explore/widgets/explore_card_widget.dart';
+import 'package:craftai_studio_mobile/shared/widgets/designer/common.dart' show AppBackButton;
 
 /// [ExploreCategoryView] displays all artworks belonging to a specific category.
 /// Rendered using the same scattered masonry grid layout consistent with the Explore screen.
@@ -30,14 +31,18 @@ class ExploreCategoryView extends StatelessWidget {
         backgroundColor: AppColors.surface,
         elevation: 0,
         titleSpacing: 4.w,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, size: 20, color: AppColors.textPrimary),
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          tooltip: 'Back',
-          onPressed: () {
-            HapticFeedback.lightImpact();
-            Get.back();
-          },
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 16),
+          child: Center(
+            child: AppBackButton(
+              tooltip: 'Back',
+              onTap: () {
+                HapticFeedback.lightImpact();
+                Get.back();
+              },
+            ),
+          ),
         ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

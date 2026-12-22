@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:craftai_studio_mobile/shared/widgets/designer/common.dart' show AppBackButton;
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -246,9 +247,12 @@ class _AiBackgroundsViewState extends State<AiBackgroundsView> {
       appBar: AppBar(
         backgroundColor: AppColors.background,
         elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary, size: 20.sp),
-          onPressed: () => Navigator.of(context).pop(),
+        leadingWidth: 60,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: AppBackButton(onTap: () => Navigator.of(context).pop()),
+          ),
         ),
         title: Text(
           'AI Backgrounds',
@@ -311,8 +315,9 @@ class _AiBackgroundsViewState extends State<AiBackgroundsView> {
                       style: AppTextStyles.bodySmall,
                       decoration: InputDecoration(
                         hintText: _selectedTemplateId == 'custom'
-                            ? 'e.g. Modern marble podium with sunlight'
-                            : 'Tweak lighting, materials or background details...',
+                            ? 'e.g. Modern marble podium with sunlight'.tr
+                            : 'Tweak lighting, materials or background details...'
+                                .tr,
                         hintStyle: AppTextStyles.caption.copyWith(color: AppColors.textTertiary),
                         filled: true,
                         fillColor: AppColors.surface,

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/design/craft_theme.dart';
@@ -11,8 +12,39 @@ class ImageUploadTracker {
   static final ValueNotifier<String> message = ValueNotifier<String>(
     'Uploading photo...',
   );
+  static bool _isPicking = false;
 
-  static bool get active => isUploading.value;
+  static bool get active => isUploading.value || _isPicking;
+
+  /// Guards local gallery/camera selection against duplicate taps and shows a
+  /// delayed [label] loader (after 350ms) so it never flashes before the OS
+  /// picker opens, yet stays visible while the OS exports/resizes the selected
+  /// photo after the picker closes.
+  static Future<T?> pick<T>(
+    Future<T?> Function() action, {
+    String label = 'Preparing photo...',
+  }) async {
+    if (_isPicking || isUploading.value) return null;
+    _isPicking = true;
+    Timer? delayTimer;
+    var showedOverlay = false;
+    delayTimer = Timer(const Duration(milliseconds: 350), () {
+      if (_isPicking && !isUploading.value) {
+        message.value = label;
+        isUploading.value = true;
+        showedOverlay = true;
+      }
+    });
+    try {
+      return await action();
+    } finally {
+      delayTimer.cancel();
+      if (showedOverlay) {
+        isUploading.value = false;
+      }
+      _isPicking = false;
+    }
+  }
 
   /// Runs [action] while displaying the upload loader and blocking duplicate
   /// upload invocations. Returns `null` immediately if an upload is already

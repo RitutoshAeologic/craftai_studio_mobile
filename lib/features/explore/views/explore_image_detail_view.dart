@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:craftai_studio_mobile/shared/widgets/designer/common.dart' show AppBackButton;
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -142,14 +143,18 @@ class _ExploreImageDetailViewState extends State<ExploreImageDetailView> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, size: 20, color: AppColors.textPrimary),
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          tooltip: 'Back',
-          onPressed: () {
-            HapticFeedback.lightImpact();
-            Get.back();
-          },
+        leadingWidth: 60,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 12),
+          child: Center(
+            child: AppBackButton(
+              tooltip: 'Back',
+              onTap: () {
+                HapticFeedback.lightImpact();
+                Get.back();
+              },
+            ),
+          ),
         ),
         title: Text(
           widget.card.title,

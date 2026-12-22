@@ -125,7 +125,17 @@ class _CreateScreenState extends State<CreateScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.initialPrompt != null) _prompt.text = widget.initialPrompt!;
+    if (widget.initialPrompt != null) {
+      _prompt.text = widget.initialPrompt!;
+    } else {
+      final running = GenerationService.instance.current;
+      if (running != null &&
+          running.active &&
+          running.task == null &&
+          running.request.prompt.isNotEmpty) {
+        _prompt.text = running.request.prompt;
+      }
+    }
     if (widget.initialReferenceAsset != null) {
       _attachAsset(widget.initialReferenceAsset!);
     } else if (widget.initialReferenceFile != null) {
@@ -222,7 +232,7 @@ class _CreateScreenState extends State<CreateScreen> {
 
   Future<void> _pickReference() async {
     _dismissPromptFocus();
-    await ImageUploadTracker.run(() async {
+    await ImageUploadTracker.pick(() async {
       try {
         final file = await AppPermissionHelper.pickImageSafely(
           source: ImageSource.gallery,
@@ -351,16 +361,16 @@ class _CreateScreenState extends State<CreateScreen> {
   Future<void> _generate() async {
     _dismissPromptFocus();
     if (!await GuestAuthGate.ensureSignedIn(context)) return;
-    final text = _prompt.text.trim();
-    if (text.isEmpty) {
-      _toast('Describe what you want to create first');
-      return;
-    }
     final service = GenerationService.instance;
     if (service.busy) {
       // One generation at a time: show the running one instead of queuing
       // a duplicate.
       _openJob(service.current!);
+      return;
+    }
+    final text = _prompt.text.trim();
+    if (text.isEmpty) {
+      _toast('Describe what you want to create first');
       return;
     }
     if (_polishing) {

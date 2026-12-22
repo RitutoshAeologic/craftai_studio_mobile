@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -54,28 +55,28 @@ class _ShareSheetState extends State<_ShareSheet> {
         case ShareOutcome.notInstalled:
           TopNotification.error(
             null,
-            '$app${AppStrings.shareNotInstalledSuffix}',
+            '$app${AppStrings.shareNotInstalledSuffix.tr}',
           );
         case ShareOutcome.noPermission:
           TopNotification.error(
             null,
-            '${AppStrings.sharePhotoPermissionSuffix}$app.',
+            '${AppStrings.sharePhotoPermissionSuffix.tr}$app.',
           );
         case ShareOutcome.opened:
           break;
       }
     } on MissingPluginException {
       if (mounted) nav.maybePop();
-      TopNotification.info(null, AppStrings.shareUnavailableOnDevice);
+      TopNotification.info(null, AppStrings.shareUnavailableOnDevice.tr);
     } on PlatformException catch (e) {
       if (mounted) nav.maybePop();
       TopNotification.error(
         null,
-        '${AppStrings.shareFailedPrefix}${e.message ?? e.code}',
+        '${AppStrings.shareFailedPrefix.tr}${e.message ?? e.code}',
       );
     } catch (e) {
       if (mounted) nav.maybePop();
-      TopNotification.error(null, '${AppStrings.shareFailedPrefix}$e');
+      TopNotification.error(null, '${AppStrings.shareFailedPrefix.tr}$e');
     } finally {
       _busy = false;
     }
@@ -106,7 +107,7 @@ class _ShareSheetState extends State<_ShareSheet> {
             Text(
               widget.video
                   ? AppStrings.shareYourVideo
-                  : AppStrings.shareYourImage,
+                  : AppStrings.shareYourImage.tr,
               style: AppText.inter(size: 17, weight: FontWeight.w600),
             ),
             const SizedBox(height: 24),
@@ -114,13 +115,13 @@ class _ShareSheetState extends State<_ShareSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 _ShareTargetButton(
-                  label: AppStrings.shareWhatsApp,
+                  label: AppStrings.shareWhatsApp.tr,
                   icon: const _WhatsAppGlyph(),
                   background: AppColors.shareWhatsApp,
-                  onTap: () => _go(ShareTarget.whatsapp, AppStrings.shareWhatsApp),
+                  onTap: () => _go(ShareTarget.whatsapp, AppStrings.shareWhatsApp.tr),
                 ),
                 _ShareTargetButton(
-                  label: AppStrings.shareInstagram,
+                  label: AppStrings.shareInstagram.tr,
                   icon: const _InstagramGlyph(),
                   gradient: const LinearGradient(
                     begin: Alignment.bottomLeft,
@@ -134,10 +135,10 @@ class _ShareSheetState extends State<_ShareSheet> {
                     ],
                   ),
                   onTap: () =>
-                      _go(ShareTarget.instagram, AppStrings.shareInstagram),
+                      _go(ShareTarget.instagram, AppStrings.shareInstagram.tr),
                 ),
                 _ShareTargetButton(
-                  label: AppStrings.shareFacebook,
+                  label: AppStrings.shareFacebook.tr,
                   icon: const Icon(
                     Icons.facebook,
                     color: Colors.white,
@@ -145,17 +146,17 @@ class _ShareSheetState extends State<_ShareSheet> {
                   ),
                   background: AppColors.shareFacebook,
                   onTap: () =>
-                      _go(ShareTarget.facebook, AppStrings.shareFacebook),
+                      _go(ShareTarget.facebook, AppStrings.shareFacebook.tr),
                 ),
                 _ShareTargetButton(
-                  label: AppStrings.shareMore,
+                  label: AppStrings.shareMore.tr,
                   icon: const Icon(
                     Icons.more_horiz_rounded,
                     color: Colors.white,
                     size: 30,
                   ),
                   background: AppColors.shareMoreBg,
-                  onTap: () => _go(ShareTarget.more, AppStrings.shareMore),
+                  onTap: () => _go(ShareTarget.more, AppStrings.shareMore.tr),
                 ),
               ],
             ),
@@ -185,7 +186,7 @@ class _ShareTargetButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: '${AppStrings.shareLabel} $label',
+      label: '${AppStrings.shareLabel.tr} $label',
       excludeSemantics: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

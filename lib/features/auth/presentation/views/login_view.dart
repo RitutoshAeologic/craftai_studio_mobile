@@ -31,49 +31,55 @@ class _LoginViewState extends State<LoginView> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 16),
-            if (Get.isRegistered<OnboardingController>())
-              Align(
-                alignment: Alignment.centerRight,
-                child: Obx(() {
-                  final ob = Get.find<OnboardingController>();
-                  final current = ob.language.value ?? AppLanguage.english;
-                  return GestureDetector(
-                    onTap: () => _pickLanguage(context, ob),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.14),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                if (Navigator.of(context).canPop())
+                  const AppBackButton()
+                else
+                  const SizedBox.shrink(),
+                if (Get.isRegistered<OnboardingController>())
+                  Obx(() {
+                    final ob = Get.find<OnboardingController>();
+                    final current = ob.language.value ?? AppLanguage.english;
+                    return GestureDetector(
+                      onTap: () => _pickLanguage(context, ob),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 7,
                         ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.language_rounded,
-                            size: 16,
-                            color: Colors.white,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.14),
                           ),
-                          const SizedBox(width: 6),
-                          Text(
-                            current.label,
-                            style: AppText.inter(
-                              size: 13,
-                              weight: FontWeight.w500,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.language_rounded,
+                              size: 16,
                               color: Colors.white,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 6),
+                            Text(
+                              current.label,
+                              style: AppText.inter(
+                                size: 13,
+                                weight: FontWeight.w500,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                }),
-              ),
+                    );
+                  }),
+              ],
+            ),
             const SizedBox(height: 24),
             CraftAuthBrandHeader(
               title: 'Welcome back'.tr,
@@ -105,7 +111,7 @@ class _LoginViewState extends State<LoginView> {
                           prefixIcon: Icons.email_outlined,
                           keyboardType: TextInputType.emailAddress,
                           textInputAction: TextInputAction.next,
-                          autovalidateMode: AutovalidateMode.onUserInteraction,
+                          autovalidateMode: AutovalidateMode.disabled,
                           validator: AuthController.validateEmail,
                           suffixIcon: ctrl.isEmailValid.value
                               ? const Icon(
@@ -125,7 +131,7 @@ class _LoginViewState extends State<LoginView> {
                           prefixIcon: Icons.lock_outline_rounded,
                           obscureText: !ctrl.isPasswordVisible.value,
                           textInputAction: TextInputAction.done,
-                          autovalidateMode: AutovalidateMode.onUserInteraction,
+                          autovalidateMode: AutovalidateMode.disabled,
                           onSubmitted: (_) =>
                               FocusManager.instance.primaryFocus?.unfocus(),
                           validator: AuthController.validatePassword,

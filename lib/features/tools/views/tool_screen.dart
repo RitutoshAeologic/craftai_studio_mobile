@@ -138,7 +138,7 @@ class _ToolScreenState extends State<ToolScreen> {
 
   Future<void> _pickImage() async {
     FocusScope.of(context).unfocus();
-    await ImageUploadTracker.run(() async {
+    await ImageUploadTracker.pick(() async {
       try {
         final max = tool == AppTool.upscale ? 4096.0 : 2048.0;
         final file = await AppPermissionHelper.pickImageSafely(

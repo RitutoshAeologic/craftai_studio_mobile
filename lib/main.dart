@@ -92,13 +92,16 @@ class CraftAIStudioApp extends StatelessWidget {
           defaultTransition: Transition.fadeIn,
           transitionDuration: const Duration(milliseconds: 250),
           builder: (context, widget) {
-            return GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-              child: DesignScale(
-                child: ImageUploadOverlay(
-                  child: OfflineBannerOverlay(
-                    child: widget ?? const SizedBox.shrink(),
+            return Directionality(
+              textDirection: TextDirection.ltr,
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+                child: DesignScale(
+                  child: ImageUploadOverlay(
+                    child: OfflineBannerOverlay(
+                      child: widget ?? const SizedBox.shrink(),
+                    ),
                   ),
                 ),
               ),

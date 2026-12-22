@@ -12,6 +12,8 @@ import 'package:craftai_studio_mobile/data/models/collection_model.dart';
 import 'package:craftai_studio_mobile/data/models/explore_card_model.dart';
 import 'package:craftai_studio_mobile/features/explore/views/explore_image_detail_view.dart';
 import 'package:craftai_studio_mobile/features/shell/controllers/shell_controller.dart';
+import 'package:craftai_studio_mobile/core/design/craft_theme.dart' show AppText;
+import 'package:craftai_studio_mobile/shared/widgets/designer/common.dart' show AppBackButton, BrandPill;
 import '../controllers/collection_controller.dart';
 import '../../../shared/widgets/app_empty_state.dart';
 import '../../../shared/widgets/interactions/bouncy_tap.dart';
@@ -39,9 +41,10 @@ class CollectionGalleryView extends StatelessWidget {
         backgroundColor: AppColors.surface,
         elevation: 0,
         titleSpacing: 4.w,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary),
-          onPressed: () => Get.back(),
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 16),
+          child: Center(child: AppBackButton(onTap: () => Get.back())),
         ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -302,124 +305,128 @@ class CollectionGalleryView extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        padding: EdgeInsets.all(12.w),
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceLight,
+                        width: 56.r,
+                        height: 56.r,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFF2C2C2E),
                           shape: BoxShape.circle,
                         ),
+                        alignment: Alignment.center,
                         child: Icon(
                           Icons.delete_outline_rounded,
-                          color: AppColors.textPrimary,
-                          size: 28.sp,
+                          color: Colors.white,
+                          size: 24.sp,
                         ),
                       ),
                       SizedBox(height: 16.h),
                       Text(
-                        'Delete Collection?',
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.bold,
+                        'Delete Collection?'.tr,
+                        textAlign: TextAlign.center,
+                        style: AppText.inter(
+                          size: 20.sp,
+                          weight: FontWeight.w700,
+                          color: Colors.white,
                         ),
                       ),
                       SizedBox(height: 8.h),
                       Text(
                         'Are you sure you want to delete "${col.name}"? Saved artwork will remain in your library.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 12.sp,
+                        style: AppText.inter(
+                          size: 14.sp,
+                          color: Colors.white.withValues(alpha: 0.65),
                           height: 1.4,
                         ),
                       ),
-                      SizedBox(height: 20.h),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: isDeleting ? null : () => Get.back(),
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: AppColors.surfaceLight,
-                                side: BorderSide(color: AppColors.border),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                                padding: EdgeInsets.symmetric(vertical: 12.h),
-                              ),
-                              child: Text(
-                                'Cancel',
-                                style: TextStyle(
-                                  color: AppColors.textPrimary,
-                                  fontSize: 12.sp,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 12.w),
-                          Expanded(
-                            child: ElevatedButton(
-                              onPressed: isDeleting
-                                  ? null
-                                  : () async {
-                                      setDialogState(() => isDeleting = true);
-                                      final ok = await controller.deleteCollection(col.id);
-                                      if (!ok) {
-                                        if (dialogCtx.mounted) {
-                                          setDialogState(() => isDeleting = false);
-                                        }
-                                        Get.snackbar(
-                                          'Delete Failed',
-                                          'Could not delete collection right now. Please try again.',
-                                          snackPosition: SnackPosition.BOTTOM,
-                                          backgroundColor: AppColors.surface,
-                                          colorText: AppColors.accentWarning,
-                                          margin: const EdgeInsets.all(16),
-                                          borderRadius: 12,
-                                          duration: const Duration(seconds: 2),
-                                        );
-                                        return;
-                                      }
-                                      Get.back(); // Dismiss dialog
-                                      Get.back(); // Pop back to collections list view
-                                      Get.snackbar(
-                                        'Collection Deleted 🗑️',
-                                        '"${col.name}" removed from your collections',
-                                        snackPosition: SnackPosition.BOTTOM,
-                                        backgroundColor: AppColors.surface,
-                                        colorText: AppColors.textPrimary,
-                                        margin: const EdgeInsets.all(16),
-                                        borderRadius: 12,
-                                        duration: const Duration(seconds: 2),
-                                        icon: Icon(Icons.check_circle_rounded, color: AppColors.accentSuccess),
-                                      );
-                                    },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.black,
-                                foregroundColor: Colors.white,
-                                disabledBackgroundColor: Colors.black.withValues(alpha: 0.6),
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
-                                padding: EdgeInsets.symmetric(vertical: 12.h),
-                              ),
+                      SizedBox(height: 24.h),
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: isDeleting
+                            ? null
+                            : () async {
+                                setDialogState(() => isDeleting = true);
+                                final ok = await controller.deleteCollection(col.id);
+                                if (!ok) {
+                                  if (dialogCtx.mounted) {
+                                    setDialogState(() => isDeleting = false);
+                                  }
+                                  Get.snackbar(
+                                    'Delete Failed',
+                                    'Could not delete collection right now. Please try again.',
+                                    snackPosition: SnackPosition.BOTTOM,
+                                    backgroundColor: AppColors.surface,
+                                    colorText: AppColors.accentWarning,
+                                    margin: const EdgeInsets.all(16),
+                                    borderRadius: 12,
+                                    duration: const Duration(seconds: 2),
+                                  );
+                                  return;
+                                }
+                                Get.back(); // Dismiss dialog
+                                Get.back(); // Pop back to collections list view
+                                Get.snackbar(
+                                  'Collection Deleted 🗑️',
+                                  '"${col.name}" removed from your collections',
+                                  snackPosition: SnackPosition.BOTTOM,
+                                  backgroundColor: AppColors.surface,
+                                  colorText: AppColors.textPrimary,
+                                  margin: const EdgeInsets.all(16),
+                                  borderRadius: 12,
+                                  duration: const Duration(seconds: 2),
+                                  icon: Icon(Icons.check_circle_rounded, color: AppColors.accentSuccess),
+                                );
+                              },
+                        child: SizedBox(
+                          width: double.infinity,
+                          height: AppDimens.footerButtonHeight.h,
+                          child: BrandPill(
+                            child: Center(
                               child: isDeleting
                                   ? SizedBox(
-                                      width: 18.w,
-                                      height: 18.w,
+                                      width: 20.w,
+                                      height: 20.w,
                                       child: const CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                        color: Colors.black,
                                       ),
                                     )
                                   : Text(
-                                      'Delete',
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 12.sp,
-                                        fontWeight: FontWeight.bold,
+                                      'Delete'.tr,
+                                      style: AppText.inter(
+                                        size: 15.sp,
+                                        weight: FontWeight.w600,
+                                        color: Colors.black,
+                                        letterSpacing: AppText.track(15),
+                                        height: 1.2,
                                       ),
                                     ),
                             ),
                           ),
-                        ],
+                        ),
+                      ),
+                      SizedBox(height: 10.h),
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: isDeleting ? null : () => Get.back(),
+                        child: Container(
+                          width: double.infinity,
+                          height: AppDimens.footerButtonHeight.h,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF2C2C2E),
+                            borderRadius: BorderRadius.circular(100.r),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            'Cancel'.tr,
+                            style: AppText.inter(
+                              size: 15.sp,
+                              weight: FontWeight.w600,
+                              color: Colors.white,
+                              letterSpacing: AppText.track(15),
+                              height: 1.2,
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),

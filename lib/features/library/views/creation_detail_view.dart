@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:craftai_studio_mobile/shared/widgets/designer/common.dart' show AppBackButton;
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -247,30 +248,11 @@ class _CreationDetailViewState extends State<CreationDetailView> {
         backgroundColor: AppColors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
+        leadingWidth: 60,
         leading: Padding(
           padding: EdgeInsets.only(left: 12.w),
           child: Center(
-            child: IconButton(
-              onPressed: () => Get.back(),
-              tooltip: 'Back',
-              padding: EdgeInsets.zero,
-              icon: Container(
-                padding: EdgeInsets.all(8.w),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.border),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.black.withValues(alpha: 0.04),
-                      blurRadius: 4,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
-                ),
-                child: Icon(Icons.arrow_back_ios_new_rounded, size: 16.sp, color: AppColors.textPrimary),
-              ),
-            ),
+            child: AppBackButton(onTap: () => Get.back()),
           ),
         ),
         actions: [

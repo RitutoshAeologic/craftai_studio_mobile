@@ -11,6 +11,7 @@ import 'package:craftai_studio_mobile/data/models/explore_card_model.dart';
 import 'package:craftai_studio_mobile/features/explore/controllers/explore_controller.dart';
 import 'package:craftai_studio_mobile/features/explore/widgets/image_details_bottom_sheet.dart';
 import 'package:craftai_studio_mobile/features/library/widgets/save_to_collection_sheet.dart';
+import 'package:craftai_studio_mobile/shared/widgets/designer/common.dart' show AppBackButton;
 
 /// [ExploreDiscoveryView] implements Screen 2 of the TL funnel:
 /// - TOP: Horizontal carousel of similar-style creations
@@ -83,10 +84,10 @@ class _ExploreDiscoveryViewState extends State<ExploreDiscoveryView> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         titleSpacing: 4.w,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new, size: 20, color: AppColors.textPrimary),
-          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-          onPressed: () => Get.back(),
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 16),
+          child: Center(child: AppBackButton(onTap: () => Get.back())),
         ),
         title: Text(
           'Explore & Discover',

@@ -352,7 +352,7 @@ class _ProductDetailSheetState extends State<ProductDetailSheet> {
             controller: _nameCtrl,
             style: AppTextStyles.bodySmall,
             decoration: InputDecoration(
-              hintText: 'e.g. Solid Wood Rattan Folding Chair',
+              hintText: 'e.g. Solid Wood Rattan Folding Chair'.tr,
               hintStyle: AppTextStyles.caption.copyWith(color: AppColors.textTertiary),
               filled: true,
               fillColor: AppColors.background,

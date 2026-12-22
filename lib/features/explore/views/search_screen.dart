@@ -581,7 +581,7 @@ class _Results extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.fromLTRB(31, 24, 31, 0),
         child: Text(
-          'No posts found for “${query.trim()}”',
+          'No posts found for ${query.trim()}',
           textAlign: TextAlign.center,
           style: AppText.inter(size: 14, color: AppColors.textMuted),
         ),

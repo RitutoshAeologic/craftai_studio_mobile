@@ -492,7 +492,7 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
       TopNotification.show(context, text, kind: kind);
 
   Future<void> _pick(_Slot slot) async {
-    await ImageUploadTracker.run(() async {
+    await ImageUploadTracker.pick(() async {
       try {
         final fake = BasicCreateScreen.pickForTest;
         final String? picked;
@@ -505,7 +505,12 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
             maxHeight: 2048,
             imageQuality: 95,
           );
-          picked = f == null ? null : await TemplatePhotos.instance.add(f.path);
+          picked = f == null
+              ? null
+              : await ImageUploadTracker.run<String>(
+                  () => TemplatePhotos.instance.add(f.path),
+                  label: 'Preparing photo...',
+                );
         }
         if (picked == null || !mounted) return;
         HapticFeedback.lightImpact();
@@ -739,7 +744,7 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
                   left: 0,
                   right: 0,
                   top: headerTop,
-                  child: const AppHeader(),
+                  child: const AppHeader(leading: AppBackButton()),
                 ),
                 ..._tabs(o),
                 if (_compose)
@@ -1275,14 +1280,22 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
                         child: SizedBox(
                           width: 28,
                           height: 28,
-                          child: Transform.rotate(
-                            angle: math.pi / 4,
-                            child: const Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                _BasicSvg('remove_red', 25.958, 25.958),
-                                _BasicSvg('remove_plus', 10.7414, 10.7413),
-                              ],
+                          child: Center(
+                            child: Container(
+                              width: 24,
+                              height: 24,
+                              decoration: BoxDecoration(
+                                color: const Color(0xCC141720),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.28),
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.close_rounded,
+                                size: 14,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
                         ),
@@ -1377,25 +1390,17 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
         child: _PressGenerate(
           onTap: _start,
           child: BrandPill(
-            child: Stack(
-              children: [
-                const Positioned(
-                  left: 115,
-                  top: 17,
-                  width: 32,
-                  height: 32,
-                  child: Center(
-                    child: AppSvg(
-                      'fab_sparkle',
-                      width: 23.2722,
-                      height: 28.0007,
-                    ),
+            child: Center(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const AppSvg(
+                    'fab_sparkle',
+                    width: 22,
+                    height: 26,
                   ),
-                ),
-                Positioned(
-                  left: 154,
-                  top: 23,
-                  child: Text(
+                  const SizedBox(width: 8),
+                  Text(
                     _compose || _tab != 0
                         ? (_tab != 0
                               ? 'Create Video'.tr
@@ -1409,14 +1414,14 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
                       height: 19.8 / 16,
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
       w: 388,
-      h: 66,
+      h: 56,
     );
   }
 }
@@ -1536,7 +1541,7 @@ class _SheetButton extends StatelessWidget {
     child: GestureDetector(
       onTap: onTap,
       child: SizedBox(
-        height: 54,
+        height: 56,
         child: BrandPill(
           child: Center(
             child: Text(

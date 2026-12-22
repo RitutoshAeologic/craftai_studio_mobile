@@ -51,7 +51,7 @@ class StudioPromptEngineSheet extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  AppStrings.selectAiPromptEngine,
+                  AppStrings.selectAiPromptEngine.tr,
                   style: AppTextStyles.h3,
                 ),
                 IconButton(

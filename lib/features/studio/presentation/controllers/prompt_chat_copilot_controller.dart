@@ -37,11 +37,11 @@ class PromptChatCopilotController extends GetxController {
   final RxString selectedAiEngine = 'groq'.obs;
   late final String sessionId = 'sess_${DateTime.now().millisecondsSinceEpoch}';
 
-  final List<Map<String, String>> quickActionChips = const [
-    {'label': AppStrings.chipChangeBackground, 'action': 'change_background', 'preset': 'snowy_mountains', 'icon': 'landscape'},
-    {'label': AppStrings.chipChangeTheme, 'action': 'change_theme', 'preset': 'cyberpunk_anime', 'icon': 'palette'},
-    {'label': AppStrings.chipStudioLighting, 'action': 'lighting', 'preset': 'dramatic_rim_light', 'icon': 'flash'},
-    {'label': AppStrings.chipUpscale4k, 'action': 'upscale', 'preset': 'clarity_4k', 'icon': 'hd'},
+  List<Map<String, String>> get quickActionChips => [
+    {'label': AppStrings.chipChangeBackground.tr, 'action': 'change_background', 'preset': 'snowy_mountains', 'icon': 'landscape'},
+    {'label': AppStrings.chipChangeTheme.tr, 'action': 'change_theme', 'preset': 'cyberpunk_anime', 'icon': 'palette'},
+    {'label': AppStrings.chipStudioLighting.tr, 'action': 'lighting', 'preset': 'dramatic_rim_light', 'icon': 'flash'},
+    {'label': AppStrings.chipUpscale4k.tr, 'action': 'upscale', 'preset': 'clarity_4k', 'icon': 'hd'},
   ];
 
   @override
@@ -66,7 +66,7 @@ class PromptChatCopilotController extends GetxController {
         id: 'msg_welcome',
         text: activeBasePrompt.value.isEmpty
             ? AppStrings.copilotWelcomeEmpty
-            : AppStrings.copilotWelcomeLoaded,
+            : AppStrings.copilotWelcomeLoaded.tr,
         isUser: false,
       ),
     );
@@ -83,8 +83,8 @@ class PromptChatCopilotController extends GetxController {
     if (turnCount.value >= 5) {
       AppLogger.w('Copilot refinement cap reached (5/5 turns)', tag: 'COPILOT');
       Get.snackbar(
-        AppStrings.refinementCapReached,
-        AppStrings.refinementCapReachedMsg,
+        AppStrings.refinementCapReached.tr,
+        AppStrings.refinementCapReachedMsg.tr,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: AppColors.surface,
         colorText: AppColors.orangeAccent,
@@ -190,7 +190,7 @@ class PromptChatCopilotController extends GetxController {
       messages.add(
         CopilotMessage(
           id: 'msg_tool_resp_${DateTime.now().millisecondsSinceEpoch}',
-          text: '${AppStrings.toolAppliedSuccess}\n\nNew target: "${activeBasePrompt.value}"',
+          text: '${AppStrings.toolAppliedSuccess.tr}\n\nNew target: "${activeBasePrompt.value}"',
           isUser: false,
           addedTags: [action, preset],
         ),
@@ -227,8 +227,8 @@ class PromptChatCopilotController extends GetxController {
 
     if (!Platform.environment.containsKey('FLUTTER_TEST')) {
       Get.snackbar(
-        AppStrings.promptAppliedToStudio,
-        AppStrings.promptAppliedToStudioSub,
+        AppStrings.promptAppliedToStudio.tr,
+        AppStrings.promptAppliedToStudioSub.tr,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: AppColors.surface,
         colorText: AppColors.accentSuccess,

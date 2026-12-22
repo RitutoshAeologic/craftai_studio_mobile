@@ -60,8 +60,8 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveHeight = height ?? 48.h;
-    final effectiveRadius = borderRadius ?? AppDimens.radiusLg;
+    final effectiveHeight = height ?? AppDimens.footerButtonHeight.h;
+    final effectiveRadius = borderRadius ?? 100.0;
 
     final effectiveBg = backgroundColor ??
         (isOutlined ? Colors.transparent : AppColors.primary);

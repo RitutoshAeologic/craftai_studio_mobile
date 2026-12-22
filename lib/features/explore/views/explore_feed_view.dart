@@ -111,7 +111,7 @@ class _ExploreFeedViewState extends State<ExploreFeedView> {
                             style: AppTextStyles.bodyMedium
                                 .copyWith(color: AppColors.textPrimary),
                             decoration: InputDecoration(
-                              hintText: 'Search prompts, artists, styles...',
+                              hintText: 'Search prompts, artists, styles...'.tr,
                               hintStyle: AppTextStyles.bodyMedium.copyWith(
                                 color: AppColors.textMuted,
                                 fontSize: 13.sp,

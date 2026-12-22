@@ -7,6 +7,7 @@ import 'package:craftai_studio_mobile/core/utils/app_logger.dart';
 import 'package:craftai_studio_mobile/data/models/explore_card_model.dart';
 import 'package:craftai_studio_mobile/features/studio/presentation/controllers/studio_controller.dart';
 import 'package:craftai_studio_mobile/features/shell/controllers/shell_controller.dart';
+import 'package:craftai_studio_mobile/shared/widgets/designer/feed_card.dart' show feedLikes;
 import '../domain/repositories/i_explore_repository.dart';
 import '../data/repositories/explore_repository_impl.dart';
 import '../domain/models/category_model.dart';
@@ -363,6 +364,7 @@ class ExploreController extends GetxController {
         final newItems = fetched.where((c) => !existingIds.contains(c.id)).toList();
         cards.addAll(newItems);
       }
+      _syncFeedLikesFromCards();
 
       if (fetched.length < kPageSize) {
         hasMoreCards.value = false;
@@ -549,23 +551,47 @@ class ExploreController extends GetxController {
   }
 
   /// Toggles like state and increments/decrements like counter on a card.
-  final Set<String> _likingInFlight = <String>{};
   final Set<String> _downloadingInFlight = <String>{};
 
+  void _syncFeedLikesFromCards() {
+    final next = {...feedLikes.value};
+    for (final c in cards) {
+      if (c.isLiked) {
+        next.add(c.id);
+      } else {
+        next.remove(c.id);
+      }
+    }
+    feedLikes.value = next;
+  }
+
+  /// Clears per-user liked state when signing out or switching accounts.
+  void clearUserLikes() {
+    feedLikes.value = const {};
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i].isLiked) {
+        cards[i] = cards[i].copyWith(isLiked: false);
+      }
+    }
+  }
+
   void toggleLike(String id) {
-    if (_likingInFlight.contains(id)) return;
     final idx = cards.indexWhere((c) => c.id == id);
     if (idx != -1) {
-      _likingInFlight.add(id);
       final card = cards[idx];
       final newLiked = !card.isLiked;
       cards[idx] = card.copyWith(
         isLiked: newLiked,
         likeCount: (newLiked ? card.likeCount + 1 : card.likeCount - 1).clamp(0, 9999999),
       );
-      _repository.toggleLike(id, newLiked).whenComplete(() {
-        _likingInFlight.remove(id);
-      });
+      final next = {...feedLikes.value};
+      if (newLiked) {
+        next.add(id);
+      } else {
+        next.remove(id);
+      }
+      feedLikes.value = next;
+      _repository.toggleLike(id, newLiked);
     }
   }
 
@@ -602,16 +628,19 @@ class ExploreController extends GetxController {
   /// Prompts the user to pick a photo from their device gallery, then applies
   /// the card's style to the photo using Subject-Lock in the Studio tab.
   Future<bool> remixWithMyPhoto(ExploreCardModel card) async {
-    final res = await ImageUploadTracker.run<bool>(() async {
+    final res = await ImageUploadTracker.pick<bool>(() async {
       final picked = await AppPermissionHelper.pickImageSafely(
         source: ImageSource.gallery,
       );
       if (picked != null) {
-        final studioCtrl = Get.find<StudioController>();
-        final shellCtrl = Get.find<ShellController>();
-        studioCtrl.remixOnMyPhoto(card, File(picked.path));
-        shellCtrl.switchTab(1); // switch to studio
-        return true;
+        return await ImageUploadTracker.run<bool>(() async {
+              final studioCtrl = Get.find<StudioController>();
+              final shellCtrl = Get.find<ShellController>();
+              studioCtrl.remixOnMyPhoto(card, File(picked.path));
+              shellCtrl.switchTab(1); // switch to studio
+              return true;
+            }, label: 'Uploading photo...') ??
+            true;
       }
       return false;
     });
@@ -631,6 +660,7 @@ class ExploreController extends GetxController {
     int? seed,
     String? authorName,
     String? authorHandle,
+    String? authorAvatar,
     double remixFee = 4.0,
     double creatorRoyaltyCut = 1.6,
   }) {
@@ -640,7 +670,7 @@ class ExploreController extends GetxController {
           : '00000000-0000-4000-8000-${DateTime.now().millisecondsSinceEpoch.toString().padLeft(12, '0')}',
       authorName: authorName ?? 'You',
       authorHandle: authorHandle ?? '@creator',
-      authorAvatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop',
+      authorAvatar: authorAvatar ?? '',
       title: title,
       previewUrl: previewUrl,
       category: category,
@@ -652,7 +682,7 @@ class ExploreController extends GetxController {
       remixFee: remixFee,
       creatorRoyaltyCut: creatorRoyaltyCut, // 40% royalty split
       remixCount: 0,
-      likeCount: 1,
+      likeCount: 0,
     );
     cards.insert(0, newCard);
   }

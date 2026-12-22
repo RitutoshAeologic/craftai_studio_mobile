@@ -30,7 +30,7 @@ class TemplatePhotoRemixBottomSheet extends StatelessWidget {
   Future<void> _handlePhotoInput(BuildContext context, ImageSource source) async {
     HapticFeedback.lightImpact();
 
-    final pickedFile = await ImageUploadTracker.run<XFile>(
+    final pickedFile = await ImageUploadTracker.pick<XFile>(
       () => AppPermissionHelper.pickImageSafely(source: source),
     );
     if (pickedFile == null) return;
@@ -43,9 +43,12 @@ class TemplatePhotoRemixBottomSheet extends StatelessWidget {
         ? Get.find<StudioController>()
         : Get.put(StudioController());
 
-    await studioCtrl.startTemplateRemixGeneration(
-      template: template,
-      userPhoto: File(pickedFile.path),
+    await ImageUploadTracker.run(
+      () => studioCtrl.startTemplateRemixGeneration(
+        template: template,
+        userPhoto: File(pickedFile.path),
+      ),
+      label: 'Uploading photo...',
     );
   }
 

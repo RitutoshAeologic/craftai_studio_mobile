@@ -84,14 +84,15 @@ class _BasicHomeScreenState extends State<BasicHomeScreen> {
           .where((c) => c.compose)
           .toList();
     }
-    final q = _query.toLowerCase();
+    final q = _query.toLowerCase().replaceAll(RegExp(r'[\s-]+'), '');
     final localOnly = _cards.where((c) => c.compose).toList();
     if (q.isEmpty) return localOnly;
     return [
       for (final c in localOnly)
-        if ('${c.title} ${c.overlay ?? ''} ${c.scene}'.toLowerCase().contains(
-          q,
-        ))
+        if ('${c.title} ${c.overlay ?? ''} ${c.scene}'
+            .toLowerCase()
+            .replaceAll(RegExp(r'[\s-]+'), '')
+            .contains(q))
           c,
     ];
   }
@@ -148,7 +149,7 @@ class _BasicHomeScreenState extends State<BasicHomeScreen> {
 
   static const _themes = [
     ('AI Trending', 'theme_ai_trending', 'ai-trending'),
-    ('Prewedding', 'theme_prewedding', 'prewedding'),
+    ('Pre-Wedding', 'theme_prewedding', 'prewedding'),
     ("Valentine's Day", 'theme_valentine', 'valentines-day'),
     ('Birthday’s', 'theme_birthday', 'birthdays'),
     ('Love', 'theme_love', 'love'),
@@ -611,49 +612,47 @@ class _BasicHomeScreenState extends State<BasicHomeScreen> {
       ),
       child: Padding(
         padding: EdgeInsets.only(top: 18, bottom: 44 + safeBottom),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 39),
-              child: Text('Suggestion', style: AppText.inter(size: 16)),
-            ),
-            const SizedBox(height: 16),
-            Obx(() {
-              final shown = _shown;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final (i, card) in shown.indexed) ...[
-                    if (i > 0) const SizedBox(height: 16),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 26),
-                      child: BasicSuggestionCard(
-                        card: card,
-                        onCreate: () => _create(context, card),
-                      ),
+        child: Obx(() {
+          final shown = _shown;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (shown.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.only(left: 39),
+                  child: Text('Suggestions'.tr, style: AppText.inter(size: 16)),
+                ),
+                const SizedBox(height: 16),
+                for (final (i, card) in shown.indexed) ...[
+                  if (i > 0) const SizedBox(height: 16),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 26),
+                    child: BasicSuggestionCard(
+                      card: card,
+                      onCreate: () => _create(context, card),
                     ),
-                  ],
-                  if (shown.isEmpty)
-                    SizedBox(
-                      width: double.infinity,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(39, 48, 39, 240),
-                        child: Text(
-                          'No templates match “$_query”',
-                          textAlign: TextAlign.center,
-                          style: AppText.inter(
-                            size: 14,
-                            color: AppColors.textMuted,
-                          ),
-                        ),
-                      ),
-                    ),
+                  ),
                 ],
-              );
-            }),
-          ],
-        ),
+              ] else
+                SizedBox(
+                  width: double.infinity,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(39, 48, 39, 240),
+                    child: Text(
+                      _query.trim().isEmpty
+                          ? 'No templates available right now'
+                          : 'No templates found for ${_query.trim()}',
+                      textAlign: TextAlign.center,
+                      style: AppText.inter(
+                        size: 14,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        }),
       ),
     );
   }
@@ -814,20 +813,6 @@ class BasicSuggestionCard extends StatelessWidget {
                   ),
                 ),
               ),
-            // Like.
-            const Positioned(
-              left: 325,
-              top: 14,
-              width: 54,
-              height: 54,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  _BasicSvg('heart_circle', 54, 54),
-                  _BasicSvg('heart', 28.588, 28.588),
-                ],
-              ),
-            ),
             ..._people(),
             // The dark scrim strip along the bottom (avoids per-card GPU blur jank).
             const Positioned(

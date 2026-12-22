@@ -208,11 +208,11 @@ class PreferencesSheet extends StatelessWidget {
     final initial = onboarding.religions.isEmpty
         ? <AppReligion>{AppReligion.all}
         : Set<AppReligion>.from(onboarding.religions);
+    final selected = Set<AppReligion>.from(initial);
 
     final chosen = await showDialog<Set<AppReligion>>(
       context: context,
       builder: (ctx) {
-        final selected = Set<AppReligion>.from(initial);
         return StatefulBuilder(
           builder: (ctx, setModalState) {
             void toggle(AppReligion r) {

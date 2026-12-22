@@ -400,7 +400,9 @@ class _AiExpandSheetState extends State<AiExpandSheet> {
             maxLines: 2,
             style: AppTextStyles.bodySmall.copyWith(color: AppColors.textPrimary, fontSize: 13.sp),
             decoration: InputDecoration(
-              hintText: 'Describe scenery extension (leave blank for auto vision match)',
+              hintText:
+                  'Describe scenery extension (leave blank for auto vision match)'
+                      .tr,
               hintStyle: AppTextStyles.captionXs.copyWith(color: AppColors.textTertiary),
               filled: true,
               fillColor: AppColors.background,

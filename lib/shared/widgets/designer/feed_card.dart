@@ -490,19 +490,13 @@ class _PostMenuState extends State<_PostMenu> with TickerProviderStateMixin {
   Future<void> close([PostAction? action]) async {
     if (_closing) return;
     _closing = true;
-    if (action == PostAction.like) {
-      // Let the heart fill before leaving.
-      toggleFeedLike(widget.item.id);
-      HapticFeedback.lightImpact();
-      await Future<void>.delayed(const Duration(milliseconds: 260));
-      if (!mounted) return;
-    }
+    if (action != null) HapticFeedback.lightImpact();
     if (MediaQuery.disableAnimationsOf(context)) {
       _exit.value = 1;
     } else {
       await _exit.forward();
     }
-    widget.onDone(action == PostAction.like ? null : action);
+    widget.onDone(action);
   }
 
   @override
@@ -684,17 +678,27 @@ class _PostMenuState extends State<_PostMenu> with TickerProviderStateMixin {
               : const _Icon('assets/icons/post_save.svg', 20.62),
         );
       }),
-      PostAction.like => Obx(() {
-        final isLiked = _isItemLiked(widget.item.id);
-        return _GlassCircle(
-          child: _Icon(
-            isLiked
-                ? 'assets/icons/post_heart_bold.svg'
-                : 'assets/icons/post_heart.svg',
-            22,
-          ),
-        );
-      }),
+      PostAction.like => ValueListenableBuilder<Set<String>>(
+        valueListenable: feedLikes,
+        builder: (context, _, _) {
+          Widget buildButton() {
+            final isLiked = _isItemLiked(widget.item.id);
+            return _GlassCircle(
+              child: _Icon(
+                isLiked
+                    ? 'assets/icons/post_heart_bold.svg'
+                    : 'assets/icons/post_heart.svg',
+                22,
+                color: isLiked ? AppColors.brandPink : null,
+              ),
+            );
+          }
+
+          return Get.isRegistered<ExploreController>()
+              ? Obx(buildButton)
+              : buildButton();
+        },
+      ),
       PostAction.generate => const _BrandCircle(),
     };
     const hit = 52.0;
@@ -825,13 +829,20 @@ class _PressState extends State<_Press> {
 }
 
 class _Icon extends StatelessWidget {
-  const _Icon(this.asset, this.size);
+  const _Icon(this.asset, this.size, {this.color});
   final String asset;
   final double size;
+  final Color? color;
 
   @override
-  Widget build(BuildContext context) =>
-      SvgPicture.asset(asset, width: size, height: size);
+  Widget build(BuildContext context) => SvgPicture.asset(
+    asset,
+    width: size,
+    height: size,
+    colorFilter: color == null
+        ? null
+        : ColorFilter.mode(color!, BlendMode.srcIn),
+  );
 }
 
 /// Figma glass circle (30): grey 20%, white glow from the top, black 8%.

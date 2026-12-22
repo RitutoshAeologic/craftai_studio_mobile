@@ -9,8 +9,6 @@ import 'package:craftai_studio_mobile/core/theme/theme_controller.dart';
 import 'package:craftai_studio_mobile/features/auth/data/auth_repository.dart';
 import 'package:craftai_studio_mobile/features/auth/domain/auth_user_model.dart';
 import 'package:craftai_studio_mobile/features/auth/presentation/controllers/auth_controller.dart';
-import 'package:craftai_studio_mobile/features/studio/presentation/views/creation_studio_view.dart';
-import 'package:craftai_studio_mobile/features/tools/views/ai_tools_view.dart';
 import 'package:craftai_studio_mobile/features/shell/controllers/shell_controller.dart';
 import 'package:craftai_studio_mobile/features/shell/views/home_shell_view.dart';
 import 'package:craftai_studio_mobile/shared/widgets/designer/bottom_bar.dart';

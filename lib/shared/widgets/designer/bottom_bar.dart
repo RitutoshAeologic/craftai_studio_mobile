@@ -545,9 +545,9 @@ class BasicNavPill extends StatefulWidget {
   static const height = _h + _pad * 2;
   static const width = _selW + _idleW + _pad * 2;
 
-  static const _tabs = [
-    (BasicTab.home, 'Explore', 'nav_home_alt', 'nav_home'),
-    (BasicTab.library, AppStrings.basicLibraryTab, 'nav_library_alt', 'nav_library'),
+  static List<(BasicTab, String, String, String)> get _tabs => [
+    (BasicTab.home, 'Explore'.tr, 'nav_home_alt', 'nav_home'),
+    (BasicTab.library, AppStrings.basicLibraryTab.tr, 'nav_library_alt', 'nav_library'),
   ];
 
   @override

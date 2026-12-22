@@ -12,12 +12,10 @@ import 'package:craftai_studio_mobile/features/auth/domain/auth_user_model.dart'
 import 'package:craftai_studio_mobile/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:craftai_studio_mobile/features/explore/views/explore_screen.dart';
 import 'package:craftai_studio_mobile/features/library/controllers/library_controller.dart';
-import 'package:craftai_studio_mobile/features/profile/views/profile_view.dart';
 import 'package:craftai_studio_mobile/features/shell/controllers/shell_controller.dart';
 import 'package:craftai_studio_mobile/features/shell/views/home_shell_view.dart';
 import 'package:craftai_studio_mobile/features/studio/domain/models/ai_model_item.dart';
 import 'package:craftai_studio_mobile/features/studio/presentation/controllers/studio_controller.dart';
-import 'package:craftai_studio_mobile/features/studio/presentation/views/creation_studio_view.dart';
 import '../../mocks/fake_studio_repository.dart';
 import '../../mocks/mock_auth_repository.dart';
 

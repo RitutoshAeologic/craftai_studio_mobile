@@ -56,7 +56,7 @@ class StudioModelSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppStrings.aiModelTitle,
+                        AppStrings.aiModelTitle.tr,
                         style: AppTextStyles.h3,
                         overflow: TextOverflow.ellipsis,
                       ),

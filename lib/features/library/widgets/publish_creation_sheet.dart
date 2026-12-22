@@ -100,9 +100,39 @@ class _PublishCreationSheetState extends State<PublishCreationSheet> {
       return;
     }
 
+    final previewUrl = widget.job.previewUrl.trim();
+    if (!previewUrl.startsWith('http://') && !previewUrl.startsWith('https://')) {
+      Get.snackbar(
+        'Upload Required',
+        'Only cloud-synced creations can be published to Explore.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: AppColors.surface,
+        colorText: AppColors.accentWarning,
+      );
+      return;
+    }
+
     setState(() => _isPublishing = true);
 
     try {
+      final existing = await SupabaseService.client
+          .from('explore_prompts')
+          .select('id')
+          .eq('author_id', user.id)
+          .eq('preview_image_url', previewUrl)
+          .maybeSingle();
+      if (existing != null) {
+        if (mounted) setState(() => _isPublishing = false);
+        Get.snackbar(
+          'Already Published',
+          'This creation is already live on the Explore feed.',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: AppColors.surface,
+          colorText: AppColors.accentWarning,
+        );
+        return;
+      }
+
       final exploreCtrl = Get.isRegistered<ExploreController>()
           ? Get.find<ExploreController>()
           : Get.put(ExploreController());
@@ -112,6 +142,7 @@ class _PublishCreationSheetState extends State<PublishCreationSheet> {
           user.email?.split('@').first ??
           'Creator';
       final authorHandle = '@${user.userMetadata?['user_name'] ?? user.email?.split('@').first ?? 'creator'}';
+      final authorAvatar = (user.userMetadata?['avatar_url'] as String?) ?? '';
       final modelUsed = widget.job.metadata?['model'] as String? ??
           widget.job.metadata?['engine'] as String? ??
           'FLUX.1 Schnell';
@@ -124,9 +155,10 @@ class _PublishCreationSheetState extends State<PublishCreationSheet> {
             'title': title,
             'author_name': authorName,
             'author_handle': authorHandle,
-            'preview_url': widget.job.previewUrl,
-            'preview_image_url': widget.job.previewUrl,
-            'image_url': widget.job.previewUrl,
+            if (authorAvatar.isNotEmpty) 'author_avatar': authorAvatar,
+            'preview_url': previewUrl,
+            'preview_image_url': previewUrl,
+            'image_url': previewUrl,
             'category': _selectedCategory,
             'masked_prompt_summary': widget.job.prompt,
             'masked_summary': widget.job.prompt,
@@ -146,17 +178,21 @@ class _PublishCreationSheetState extends State<PublishCreationSheet> {
           .select('id')
           .maybeSingle();
       final insertedId = insertedRow?['id']?.toString();
+      if (insertedId == null || insertedId.isEmpty) {
+        throw Exception('Failed to obtain published post ID from Supabase');
+      }
       AppLogger.s('Published creation with full metadata to Supabase explore_prompts (id: $insertedId)', tag: 'EXPLORE_PUBLISH');
 
       // 1b. Mirror to public.artworks table for instant Web Explore visibility
       try {
         await SupabaseService.client.from('artworks').insert({
-          'id': insertedId ?? 'art_${DateTime.now().millisecondsSinceEpoch}',
+          'id': insertedId,
           'user_id': user.id,
           'title': title,
           'author_name': authorName,
           'author_handle': authorHandle,
-          'image_url': widget.job.previewUrl,
+          if (authorAvatar.isNotEmpty) 'author_avatar': authorAvatar,
+          'image_url': previewUrl,
           'category': _selectedCategory,
           'prompt': widget.job.prompt,
           'model': modelUsed,
@@ -174,7 +210,7 @@ class _PublishCreationSheetState extends State<PublishCreationSheet> {
         id: insertedId,
         title: title,
         prompt: widget.job.prompt,
-        previewUrl: widget.job.previewUrl,
+        previewUrl: previewUrl,
         category: _selectedCategory,
         modelUsed: modelUsed,
         aspectRatio: widget.job.aspectRatio,
@@ -182,6 +218,7 @@ class _PublishCreationSheetState extends State<PublishCreationSheet> {
         seed: widget.job.seed,
         authorName: authorName,
         authorHandle: authorHandle,
+        authorAvatar: authorAvatar,
         remixFee: 4.0,
         creatorRoyaltyCut: 1.6,
       );
@@ -278,7 +315,7 @@ class _PublishCreationSheetState extends State<PublishCreationSheet> {
                 controller: _titleController,
                 style: TextStyle(color: AppColors.textPrimary, fontSize: 13.sp),
                 decoration: InputDecoration(
-                  hintText: 'Enter creation title...',
+                  hintText: 'Enter creation title...'.tr,
                   hintStyle: TextStyle(color: AppColors.textMuted, fontSize: 13.sp),
                   filled: true,
                   fillColor: AppColors.surfaceLight,

@@ -529,7 +529,7 @@ class AiToolsView extends StatelessWidget {
                 subtitle: Text('Upload any local image from photo library'.tr, style: AppTextStyles.captionXs),
                 onTap: () async {
                   Get.back();
-                  final picked = await ImageUploadTracker.run<XFile>(
+                  final picked = await ImageUploadTracker.pick<XFile>(
                     () => AppPermissionHelper.pickImageSafely(
                       source: ImageSource.gallery,
                       context: context,
@@ -565,7 +565,7 @@ class AiToolsView extends StatelessWidget {
                 subtitle: Text('Capture a live portrait or reference photo'.tr, style: AppTextStyles.captionXs),
                 onTap: () async {
                   Get.back();
-                  final picked = await ImageUploadTracker.run<XFile>(
+                  final picked = await ImageUploadTracker.pick<XFile>(
                     () => AppPermissionHelper.pickImageSafely(
                       source: ImageSource.camera,
                       context: context,

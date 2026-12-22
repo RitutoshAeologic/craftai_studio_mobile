@@ -42,6 +42,12 @@ class TemplateScreen extends StatefulWidget {
 class _TemplateScreenState extends State<TemplateScreen> {
   static const _aspects = ['Auto', '1:1', '3:4', '4:3', '9:16', '16:9'];
 
+  /// Stores the active job's inputs by [TrendingIdea.label] so re-entering
+  /// a template while its background generation is still running restores
+  /// the exact photos and options that started it.
+  static final Map<String, ({List<String> photos, int choice, String aspect, String customText})>
+      _activeJobDrafts = {};
+
   /// Added photos, one per person, in the order added.
   final List<String> _photos = [];
   late int _choice = widget.idea.initialChoice;
@@ -60,6 +66,29 @@ class _TemplateScreenState extends State<TemplateScreen> {
   void initState() {
     super.initState();
     CloudKeys.instance.load();
+    final service = GenerationService.instance;
+    final activeJob = service.current;
+    final isSameRunning = service.busy &&
+        activeJob != null &&
+        (activeJob.settings.style == idea.label ||
+            activeJob.task?.tool == idea.label);
+    if (isSameRunning) {
+      final draft = _activeJobDrafts[idea.label];
+      if (draft != null) {
+        _photos.addAll(draft.photos);
+        if (draft.choice >= 0 && draft.choice < idea.choices.length) {
+          _choice = draft.choice;
+        }
+        if (_aspects.contains(draft.aspect)) {
+          _aspect = draft.aspect;
+        }
+        if (draft.customText.isNotEmpty) {
+          _custom.text = draft.customText;
+        }
+      }
+    } else {
+      _activeJobDrafts.remove(idea.label);
+    }
     _custom.addListener(() => setState(() {}));
   }
 
@@ -91,7 +120,7 @@ class _TemplateScreenState extends State<TemplateScreen> {
       _toast('You can add up to $max photos. Remove one to add another.');
       return;
     }
-    await ImageUploadTracker.run(() async {
+    await ImageUploadTracker.pick(() async {
       try {
         final picker = ImagePicker();
         final List<XFile> files;
@@ -131,10 +160,14 @@ class _TemplateScreenState extends State<TemplateScreen> {
           }
         }
         if (files.isEmpty || !mounted) return;
-        final kept = [
-          for (final f in files.take(room))
-            fake != null ? f.path : await TemplatePhotos.instance.add(f.path),
-        ];
+        final kept = await ImageUploadTracker.run<List<String>>(
+              () async => [
+                for (final f in files.take(room))
+                  fake != null ? f.path : await TemplatePhotos.instance.add(f.path),
+              ],
+              label: 'Preparing photo...',
+            ) ??
+            const <String>[];
         if (!mounted) return;
         setState(() {
           if (replace) _photos.clear();
@@ -242,7 +275,15 @@ class _TemplateScreenState extends State<TemplateScreen> {
         ),
       ),
     );
-    if (job != null) _open(job);
+    if (job != null) {
+      _activeJobDrafts[idea.label] = (
+        photos: List<String>.of(paths),
+        choice: _choice,
+        aspect: _aspect,
+        customText: _custom.text,
+      );
+      _open(job);
+    }
   }
 
   void _open(GenJob job) => Navigator.of(

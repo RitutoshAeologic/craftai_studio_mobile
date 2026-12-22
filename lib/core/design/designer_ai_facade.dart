@@ -588,7 +588,7 @@ abstract final class ToolEngine {
     ctx.note(working);
     final url = await _tools().runAiBackground(
       path: path,
-      mode: 'custom_scene',
+      mode: 'edit_image',
       customBackdrop: instruction,
       aspectRatio: aspect,
     );

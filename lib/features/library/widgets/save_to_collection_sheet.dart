@@ -197,7 +197,7 @@ class _SaveToCollectionSheetState extends State<SaveToCollectionSheet> {
                               autofocus: true,
                               style: AppTextStyles.bodyMediumBold.copyWith(color: AppColors.textPrimary),
                               decoration: InputDecoration(
-                                hintText: 'Collection name (e.g. Cyberpunk)',
+                                hintText: 'Collection name (e.g. Cyberpunk)'.tr,
                                 hintStyle: AppTextStyles.bodyMedium.copyWith(color: AppColors.textMuted),
                                 filled: true,
                                 fillColor: AppColors.surfaceLight,

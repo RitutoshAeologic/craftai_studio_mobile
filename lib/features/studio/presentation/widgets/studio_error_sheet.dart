@@ -229,6 +229,8 @@ class StudioErrorSheet extends StatelessWidget {
                   child: AppButton(
                     label: 'Dismiss',
                     isOutlined: true,
+                    height: 50,
+                    borderRadius: 100,
                     onPressed: () => Get.back(),
                   ),
                 ),
@@ -236,6 +238,8 @@ class StudioErrorSheet extends StatelessWidget {
                 Expanded(
                   child: AppButton(
                     label: onSwitchToAuto != null ? 'Use Auto' : 'Retry',
+                    height: 50,
+                    borderRadius: 100,
                     icon: Icon(
                       onSwitchToAuto != null ? Icons.auto_awesome_rounded : Icons.refresh_rounded,
                       color: Colors.white,

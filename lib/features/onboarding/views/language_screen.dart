@@ -359,15 +359,20 @@ class _LanguageRow extends StatelessWidget {
               ),
             ),
           ),
-          // Arrow button.
+          // Arrow button (vertically centered to match the language name).
           Positioned(
-            left: 336,
-            top: 27,
-            width: 49,
-            height: 49,
-            child: Transform.scale(
-              scale: pop,
-              child: _ArrowButton(press: press),
+            right: 20,
+            top: 0,
+            bottom: 0,
+            child: Center(
+              child: SizedBox(
+                width: 49,
+                height: 49,
+                child: Transform.scale(
+                  scale: pop,
+                  child: _ArrowButton(press: press),
+                ),
+              ),
             ),
           ),
         ],

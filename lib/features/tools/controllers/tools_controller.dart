@@ -198,7 +198,7 @@ class ToolsController extends GetxController {
 
   /// Picks a photo from Gallery or Camera with resilient permission handling
   Future<File?> pickImage(ImageSource source) async {
-    return ImageUploadTracker.run<File>(() async {
+    return ImageUploadTracker.pick<File>(() async {
       try {
         final xfile = await AppPermissionHelper.pickImageSafely(
           source: source,

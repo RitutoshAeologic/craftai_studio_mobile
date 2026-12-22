@@ -9,6 +9,7 @@ import 'package:get/get.dart';
 import '../../../features/wallet/controllers/wallet_controller.dart';
 
 import 'profile_route.dart';
+import '../../../core/constants/app_dimens.dart';
 import '../../../core/design/craft_theme.dart';
 
 /// Shortcut for the SVG icons exported from Figma. Width/height default to the
@@ -458,11 +459,18 @@ class AppBackButton extends StatelessWidget {
           width: 44,
           height: 44,
           radius: 22,
-          gradient: AppGradients.glass(from: 0.16, to: 0.06),
-          child: Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 18,
-            color: iconColor,
+          gradient: AppGradients.glass(from: 0.18, to: 0.10),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.18),
+            width: 1,
+          ),
+          child: Center(
+            child: SvgPicture.asset(
+              'assets/icons/back_arrow_bold.svg',
+              width: 18.56,
+              height: 15.18,
+              colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+            ),
           ),
         ),
       ),
@@ -472,4 +480,112 @@ class AppBackButton extends StatelessWidget {
     }
     return button;
   }
+}
+
+/// Shared branded confirmation modal matching the app's dark-glass pill UI.
+Future<bool?> showAppConfirmDialog({
+  required BuildContext context,
+  required String title,
+  required String message,
+  required String confirmLabel,
+  String? cancelLabel,
+  IconData icon = Icons.info_outline_rounded,
+}) {
+  return showDialog<bool>(
+    context: context,
+    builder: (ctx) => Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1C1C1E),
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              decoration: const BoxDecoration(
+                color: Color(0xFF2C2C2E),
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Icon(icon, color: Colors.white, size: 24),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: AppText.inter(
+                size: 20,
+                weight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: AppText.inter(
+                size: 14,
+                color: Colors.white.withValues(alpha: 0.65),
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 24),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => Navigator.of(ctx).pop(true),
+              child: SizedBox(
+                width: double.infinity,
+                height: AppDimens.footerButtonHeight,
+                child: BrandPill(
+                  child: Center(
+                    child: Text(
+                      confirmLabel,
+                      style: AppText.inter(
+                        size: 15,
+                        weight: FontWeight.w600,
+                        color: Colors.black,
+                        letterSpacing: AppText.track(15),
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => Navigator.of(ctx).pop(false),
+              child: Container(
+                width: double.infinity,
+                height: AppDimens.footerButtonHeight,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF2C2C2E),
+                  borderRadius: BorderRadius.circular(100),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  cancelLabel ?? 'Cancel'.tr,
+                  style: AppText.inter(
+                    size: 15,
+                    weight: FontWeight.w600,
+                    color: Colors.white,
+                    letterSpacing: AppText.track(15),
+                    height: 1.2,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

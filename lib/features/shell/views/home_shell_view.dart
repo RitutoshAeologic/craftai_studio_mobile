@@ -9,11 +9,13 @@ import '../../studio/presentation/controllers/studio_controller.dart';
 import '../../tools/controllers/tools_controller.dart';
 import '../../wallet/controllers/wallet_controller.dart';
 
+import '../../../core/design/designer_ai_facade.dart';
 import '../../../core/design/designer_catalog.dart';
 import '../../../core/design/craft_theme.dart';
 import '../../../shared/widgets/designer/bottom_bar.dart';
 import '../../../shared/widgets/designer/splash_gate.dart';
 import '../../studio/presentation/views/create_screen.dart';
+import '../../studio/presentation/views/result_screen.dart';
 import '../../tools/views/tool_screen.dart';
 import '../../library/views/library_screen.dart';
 import '../../explore/views/explore_screen.dart';
@@ -103,6 +105,24 @@ class _HomeShellState extends State<HomeShellView> with TickerProviderStateMixin
     if (!Get.isRegistered<WalletController>()) Get.put(WalletController());
     if (!Get.isRegistered<LibraryController>()) Get.put(LibraryController());
     if (!Get.isRegistered<ToolsController>()) Get.put(ToolsController());
+    GenerationService.instance.onFinished = (job) {
+      if (ResultScreen.isVisible) return;
+      final ctx = Get.overlayContext ?? appNavigatorKey.currentContext;
+      if (ctx == null || !ctx.mounted) return;
+      if (job.status == JobStatus.succeeded) {
+        TopNotification.success(
+          ctx,
+          job.savedToLibrary
+              ? 'Your creation is ready! Saved to Library.'
+              : 'Your creation is ready!',
+        );
+      } else if (job.status == JobStatus.failed) {
+        TopNotification.error(
+          ctx,
+          job.error ?? 'Generation failed. Credits refunded.',
+        );
+      }
+    };
   }
 
   @override
@@ -363,9 +383,14 @@ class _HomeShellState extends State<HomeShellView> with TickerProviderStateMixin
     final navBottom = 23 + safeBottom;
 
     return PopScope(
-      canPop: !_menuOpen,
+      canPop: !_menuOpen && _tab == HomeTab.explore,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && _menuOpen) _setMenu(false);
+        if (didPop) return;
+        if (_menuOpen) {
+          _setMenu(false);
+        } else if (_tab != HomeTab.explore) {
+          _setTab(HomeTab.explore);
+        }
       },
       child: Scaffold(
         backgroundColor: AppColors.background,

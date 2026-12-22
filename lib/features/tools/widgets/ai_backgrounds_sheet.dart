@@ -220,8 +220,9 @@ class _AiBackgroundsSheetState extends State<AiBackgroundsSheet> {
                         style: AppTextStyles.bodySmall,
                         decoration: InputDecoration(
                           hintText: _selectedTemplateId == 'custom'
-                              ? 'e.g. Modern marble podium with sunlight'
-                              : 'Tweak lighting, materials or background details...',
+                              ? 'e.g. Modern marble podium with sunlight'.tr
+                              : 'Tweak lighting, materials or background details...'
+                                  .tr,
                           hintStyle: AppTextStyles.caption.copyWith(color: AppColors.textTertiary),
                           filled: true,
                           fillColor: AppColors.surfaceLight.withValues(alpha: 0.50),

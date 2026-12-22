@@ -97,20 +97,20 @@ class ProfileScreen extends StatelessWidget {
       AppDimens.profileBackButtonSize.r +
       10.h;
 
-  static const List<String> items = [
-    AppStrings.profileMenuProfile,
-    AppStrings.profileMenuGeneral,
-    AppStrings.profileMenuTerms,
-    AppStrings.profileMenuPrivacy,
-    AppStrings.profileMenuRefund,
+  static List<String> get items => [
+    AppStrings.profileMenuProfile.tr,
+    AppStrings.profileMenuGeneral.tr,
+    AppStrings.profileMenuTerms.tr,
+    AppStrings.profileMenuPrivacy.tr,
+    AppStrings.profileMenuRefund.tr,
   ];
 
   void _openLegal(BuildContext context, String item) {
-    final type = switch (item) {
-      AppStrings.profileMenuTerms => LegalDocType.terms,
-      AppStrings.profileMenuPrivacy => LegalDocType.privacy,
-      _ => LegalDocType.refund,
-    };
+    final type = item == AppStrings.profileMenuTerms.tr
+        ? LegalDocType.terms
+        : item == AppStrings.profileMenuPrivacy.tr
+            ? LegalDocType.privacy
+            : LegalDocType.refund;
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => LegalInfoScreen(type: type)),
     );
@@ -405,7 +405,7 @@ class ProfileScreen extends StatelessWidget {
           ),
           SizedBox(width: 8.w),
           _Tappable(
-            label: AppStrings.profileRecharge,
+            label: AppStrings.profileRecharge.tr,
             radius: AppDimens.profileCardRadius.r,
             onTap: () async {
               if (!await GuestAuthGate.ensureSignedIn(
@@ -468,7 +468,7 @@ class ProfileScreen extends StatelessWidget {
                   onTap: () async {
                     await onboarding.toggleMode();
                     if (context.mounted) {
-                      Navigator.of(context).maybePop();
+                      Navigator.of(context).popUntil((route) => route.isFirst);
                     }
                   },
                 );
@@ -493,14 +493,14 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
               _MenuRow(
-                label: items[i] == AppStrings.profileMenuGeneral
+                label: items[i] == AppStrings.profileMenuGeneral.tr
                     ? 'Preferences'.tr
-                    : items[i] == AppStrings.profileMenuProfile
+                    : items[i] == AppStrings.profileMenuProfile.tr
                     ? '${'Language'.tr}${onboarding?.language.value != null ? ' · ${onboarding!.language.value!.label}' : ''}'
                     : items[i].tr,
-                onTap: items[i] == AppStrings.profileMenuGeneral
+                onTap: items[i] == AppStrings.profileMenuGeneral.tr
                     ? () => PreferencesSheet.show(context)
-                    : items[i] == AppStrings.profileMenuProfile
+                    : items[i] == AppStrings.profileMenuProfile.tr
                     ? () => _pickLanguage(context, onboarding)
                     : () => _openLegal(context, items[i]),
               ),
@@ -533,11 +533,11 @@ class ProfileScreen extends StatelessWidget {
         horizontal: AppDimens.footerHorizontalPadding.w,
       ),
       child: _Tappable(
-        label: guest ? 'Sign In'.tr : AppStrings.signOutLabel,
+        label: guest ? 'Sign In'.tr : AppStrings.signOutLabel.tr,
         radius: 100.r,
         onTap: guest
             ? () => Get.toNamed(AppRoutes.login)
-            : (signingOut ? () {} : () => auth?.signOut()),
+            : (signingOut ? () {} : () => _confirmSignOut(context, auth)),
         child: SizedBox(
           height: AppDimens.footerButtonHeight.h,
           child: BrandPill(
@@ -571,34 +571,137 @@ class ProfileScreen extends StatelessWidget {
     return Obx(() => buildButton(auth.isSigningOut.value));
   }
 
+  Future<void> _confirmSignOut(BuildContext context, AuthController? auth) async {
+    final confirmed = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) => Container(
+        decoration: BoxDecoration(
+          color: const Color(0xFF1C1C1E),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28.r)),
+        ),
+        padding: EdgeInsets.fromLTRB(
+          20.w,
+          12.h,
+          20.w,
+          MediaQuery.paddingOf(ctx).bottom + 20.h,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 36.w,
+              height: 4.h,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.25),
+                borderRadius: BorderRadius.circular(2.r),
+              ),
+            ),
+            SizedBox(height: 22.h),
+            Container(
+              width: 56.r,
+              height: 56.r,
+              decoration: const BoxDecoration(
+                color: Color(0xFF2C2C2E),
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: AppSvg('sign_out', width: 24.r, height: 24.r),
+            ),
+            SizedBox(height: 16.h),
+            Text(
+              'Sign out?'.tr,
+              style: AppText.inter(
+                size: 22.sp,
+                weight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
+            SizedBox(height: 8.h),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12.w),
+              child: Text(
+                'You will need to sign in again to access your creations and credits.'
+                    .tr,
+                textAlign: TextAlign.center,
+                style: AppText.inter(
+                  size: 14.sp,
+                  color: Colors.white.withValues(alpha: 0.65),
+                  height: 1.4,
+                ),
+              ),
+            ),
+            SizedBox(height: 24.h),
+            _Tappable(
+              label: AppStrings.signOutLabel.tr,
+              radius: 100.r,
+              onTap: () => Navigator.of(ctx).pop(true),
+              child: SizedBox(
+                height: AppDimens.footerButtonHeight.h,
+                child: BrandPill(
+                  child: Center(
+                    child: Text(
+                      AppStrings.signOutLabel.tr,
+                      style: AppText.inter(
+                        size: 15.sp,
+                        weight: FontWeight.w600,
+                        color: Colors.black,
+                        letterSpacing: AppText.track(15),
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: 12.h),
+            _Tappable(
+              label: AppStrings.cancel.tr,
+              radius: 100.r,
+              onTap: () => Navigator.of(ctx).pop(false),
+              child: Container(
+                height: AppDimens.footerButtonHeight.h,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF2C2C2E),
+                  borderRadius: BorderRadius.circular(100.r),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  AppStrings.cancel.tr,
+                  style: AppText.inter(
+                    size: 15.sp,
+                    weight: FontWeight.w600,
+                    color: Colors.white,
+                    letterSpacing: AppText.track(15),
+                    height: 1.2,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (confirmed == true) {
+      await auth?.signOut();
+    }
+  }
+
   Future<void> _confirmDeleteAccount(BuildContext context) async {
     final auth = Get.isRegistered<AuthController>()
         ? Get.find<AuthController>()
         : null;
     if (auth?.isSigningOut.value ?? false) return;
-    final ok = await showDialog<bool>(
+    final ok = await showAppConfirmDialog(
       context: context,
-      builder: (c) => AlertDialog(
-        backgroundColor: AppColors.dialogSurface,
-        title: Text('Delete Account?'.tr, style: AppText.inter(size: 18)),
-        content: Text(
-          'This will permanently delete your account, creations, collections, and remaining credits. This action cannot be undone.'.tr,
-          style: AppText.inter(size: 14, color: AppColors.textMuted),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: Text('Cancel'.tr),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: Text(
-              'Delete Account'.tr,
-              style: const TextStyle(color: Color(0xFFFF6B7A)),
-            ),
-          ),
-        ],
-      ),
+      title: 'Delete Account?'.tr,
+      message:
+          'This will permanently delete your account, creations, collections, and remaining credits. This action cannot be undone.'
+              .tr,
+      confirmLabel: 'Delete Account'.tr,
+      cancelLabel: 'Cancel'.tr,
+      icon: Icons.delete_forever_outlined,
     );
     if (ok == true) {
       await auth?.deleteAccount();
@@ -718,8 +821,10 @@ class _Tappable extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(radius),
-        splashColor: Colors.white.withValues(alpha: 0.08),
-        highlightColor: Colors.white.withValues(alpha: 0.04),
+        splashFactory: NoSplash.splashFactory,
+        splashColor: Colors.transparent,
+        highlightColor: Colors.transparent,
+        hoverColor: Colors.transparent,
         child: child,
       ),
     ),

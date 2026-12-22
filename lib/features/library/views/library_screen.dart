@@ -57,42 +57,109 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final descController = TextEditingController();
     final created = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
-        backgroundColor: AppColors.dialogSurface,
-        title: Text(AppStrings.newCollection.tr, style: AppText.inter(size: 18)),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameController,
-              autofocus: true,
-              style: AppText.inter(size: 14),
-              decoration: InputDecoration(
-                hintText: 'Collection name'.tr,
-                hintStyle: AppText.inter(size: 14, color: AppColors.textMuted),
+      builder: (c) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1C1C1E),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                AppStrings.newCollection.tr,
+                textAlign: TextAlign.center,
+                style: AppText.inter(
+                  size: 20,
+                  weight: FontWeight.w700,
+                  color: Colors.white,
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: descController,
-              style: AppText.inter(size: 14),
-              decoration: InputDecoration(
-                hintText: 'Description (optional)'.tr,
-                hintStyle: AppText.inter(size: 14, color: AppColors.textMuted),
+              const SizedBox(height: 16),
+              TextField(
+                controller: nameController,
+                autofocus: true,
+                style: AppText.inter(size: 14, color: Colors.white),
+                decoration: InputDecoration(
+                  hintText: 'Collection name'.tr,
+                  hintStyle: AppText.inter(size: 14, color: AppColors.textMuted),
+                  filled: true,
+                  fillColor: const Color(0xFF2C2C2E),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              TextField(
+                controller: descController,
+                style: AppText.inter(size: 14, color: Colors.white),
+                decoration: InputDecoration(
+                  hintText: 'Description (optional)'.tr,
+                  hintStyle: AppText.inter(size: 14, color: AppColors.textMuted),
+                  filled: true,
+                  fillColor: const Color(0xFF2C2C2E),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 22),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.pop(c, true),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: AppDimens.footerButtonHeight,
+                  child: BrandPill(
+                    child: Center(
+                      child: Text(
+                        'Create'.tr,
+                        style: AppText.inter(
+                          size: 15,
+                          weight: FontWeight.w600,
+                          color: Colors.black,
+                          letterSpacing: AppText.track(15),
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.pop(c, false),
+                child: Container(
+                  width: double.infinity,
+                  height: AppDimens.footerButtonHeight,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2C2C2E),
+                    borderRadius: BorderRadius.circular(100),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    'Cancel'.tr,
+                    style: AppText.inter(
+                      size: 15,
+                      weight: FontWeight.w600,
+                      color: Colors.white,
+                      letterSpacing: AppText.track(15),
+                      height: 1.2,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: Text('Cancel'.tr),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: Text('Create'.tr),
-          ),
-        ],
       ),
     );
     if (created == true && nameController.text.trim().isNotEmpty) {
@@ -110,23 +177,103 @@ class _LibraryScreenState extends State<LibraryScreen> {
   Future<void> _confirmDeleteCollection(CollectionModel col) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
-        backgroundColor: AppColors.dialogSurface,
-        title: Text('Delete Collection?'.tr, style: AppText.inter(size: 18)),
-        content: Text(
-          'Are you sure you want to delete "${col.name}"? Saved artwork will remain in Supabase.',
-          style: AppText.inter(size: 14, color: AppColors.textMuted),
+      builder: (c) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1C1C1E),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF2C2C2E),
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: const Icon(
+                  Icons.delete_outline_rounded,
+                  color: Colors.white,
+                  size: 24,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Delete Collection?'.tr,
+                textAlign: TextAlign.center,
+                style: AppText.inter(
+                  size: 20,
+                  weight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Are you sure you want to delete "${col.name}"? Saved artwork will remain in your library.',
+                textAlign: TextAlign.center,
+                style: AppText.inter(
+                  size: 14,
+                  color: Colors.white.withValues(alpha: 0.65),
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 24),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.pop(c, true),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: AppDimens.footerButtonHeight,
+                  child: BrandPill(
+                    child: Center(
+                      child: Text(
+                        'Delete'.tr,
+                        style: AppText.inter(
+                          size: 15,
+                          weight: FontWeight.w600,
+                          color: Colors.black,
+                          letterSpacing: AppText.track(15),
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.pop(c, false),
+                child: Container(
+                  width: double.infinity,
+                  height: AppDimens.footerButtonHeight,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2C2C2E),
+                    borderRadius: BorderRadius.circular(100),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    'Cancel'.tr,
+                    style: AppText.inter(
+                      size: 15,
+                      weight: FontWeight.w600,
+                      color: Colors.white,
+                      letterSpacing: AppText.track(15),
+                      height: 1.2,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: Text('Cancel'.tr),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: Text('Delete'.tr),
-          ),
-        ],
       ),
     );
     if (ok == true) {
@@ -704,7 +851,7 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
       }
       if (!mounted) return;
       setState(() => _saved = true);
-      TopNotification.success(context, AppStrings.savedToGallerySuccess);
+      TopNotification.success(context, AppStrings.savedToGallerySuccess.tr);
     } on GalException catch (e) {
       if (mounted) {
         TopNotification.error(
@@ -714,7 +861,7 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
       }
     } catch (_) {
       if (mounted) {
-        TopNotification.error(context, AppStrings.downloadDataError);
+        TopNotification.error(context, AppStrings.downloadDataError.tr);
       }
     } finally {
       _saving = false;
@@ -748,26 +895,14 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
     if (_deleting) return;
     _deleting = true;
     try {
-      final ok = await showDialog<bool>(
+      final ok = await showAppConfirmDialog(
         context: context,
-        builder: (c) => AlertDialog(
-          backgroundColor: AppColors.dialogSurface,
-          title: Text('Delete this image?'.tr, style: AppText.inter(size: 18)),
-          content: Text(
+        title: 'Delete this image?'.tr,
+        message:
             'It will be removed from your Library. Copies saved to the gallery stay.',
-            style: AppText.inter(size: 14, color: AppColors.textMuted),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(c, false),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(c, true),
-              child: Text('Delete'.tr),
-            ),
-          ],
-        ),
+        confirmLabel: 'Delete'.tr,
+        cancelLabel: 'Cancel'.tr,
+        icon: Icons.delete_outline_rounded,
       );
       if (ok != true) return;
       await LibraryStore.instance.delete(widget.item);
@@ -830,7 +965,7 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
                   ),
                   const Spacer(),
                   IconButton(
-                    tooltip: AppStrings.publishToExplore,
+                    tooltip: AppStrings.publishToExplore.tr,
                     onPressed: () {
                       final job = _resolveJob(item);
                       PublishCreationSheet.show(context, job);
@@ -961,7 +1096,7 @@ class _LibraryDetailScreenState extends State<LibraryDetailScreen> {
                           });
                         },
                         icon: const Icon(Icons.hd_outlined, size: 18),
-                        label: const Text(AppStrings.unlock4kLabel),
+                        label: Text(AppStrings.unlock4kLabel.tr),
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.white,
                           minimumSize: const Size.fromHeight(AppDimens.designerActionHeight),

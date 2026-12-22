@@ -280,14 +280,7 @@ class PostDetailsScreen extends StatelessWidget {
             top: pad.top + 10,
             child: rise(
               0,
-              _RoundButton(
-                semantics: 'Back',
-                onTap: () => Navigator.of(context).maybePop(),
-                child: const RotatedBox(
-                  quarterTurns: 2,
-                  child: AppSvg('chevron', width: 6.95, height: 12.2),
-                ),
-              ),
+              const AppBackButton(),
             ),
           ),
         ],
@@ -432,14 +425,14 @@ class _Stats extends StatelessWidget {
       );
       return Row(
         children: [
-          stat(Icons.favorite_rounded, compactCount(likes), AppStrings.likesStatLabel),
+          stat(Icons.favorite_rounded, compactCount(likes), AppStrings.likesStatLabel.tr),
           const SizedBox(width: 10),
-          stat(Icons.download_rounded, compactCount(downloads), AppStrings.downloadsStatLabel),
+          stat(Icons.download_rounded, compactCount(downloads), AppStrings.downloadsStatLabel.tr),
           const SizedBox(width: 10),
           stat(
             Icons.local_fire_department_rounded,
             '#${_trendRank(item.post)}',
-            AppStrings.trendingStatLabel,
+            AppStrings.trendingStatLabel.tr,
           ),
         ],
       );
@@ -601,19 +594,23 @@ class _MonetizationAndRemix extends StatelessWidget {
 
   Future<void> _remixWithMyPhoto(BuildContext context) async {
     HapticFeedback.lightImpact();
-    final picked = await ImageUploadTracker.run<XFile>(
+    final picked = await ImageUploadTracker.pick<XFile>(
       () => AppPermissionHelper.pickImageSafely(source: ImageSource.gallery),
     );
     if (picked == null || !context.mounted) return;
     final card = _toExploreCard(item.post);
     if (Get.isRegistered<StudioController>()) {
-      Get.find<StudioController>().remixOnMyPhoto(card, File(picked.path));
+      await ImageUploadTracker.run(
+        () async => Get.find<StudioController>().remixOnMyPhoto(card, File(picked.path)),
+        label: 'Uploading photo...',
+      );
     }
     final cleanPrompt =
         card.fullPrompt.isNotEmpty &&
             !card.fullPrompt.contains('[Secret Recipe Encrypted]')
         ? card.fullPrompt
         : card.maskedSummary.replaceAll(' • [Secret Recipe Encrypted]', '');
+    if (!context.mounted) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => CreateScreen(
@@ -672,7 +669,7 @@ class _MonetizationAndRemix extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppStrings.remixFeeLabel,
+                        AppStrings.remixFeeLabel.tr,
                         style: AppText.inter(
                           size: 11,
                           color: AppColors.textMuted,
@@ -680,7 +677,7 @@ class _MonetizationAndRemix extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${post.remixFee.toStringAsFixed(1)} ${AppStrings.credits}',
+                        '${post.remixFee.toStringAsFixed(1)} ${AppStrings.credits.tr}',
                         style: AppText.inter(size: 14, weight: FontWeight.w600),
                       ),
                     ],
@@ -691,7 +688,7 @@ class _MonetizationAndRemix extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        AppStrings.creatorRoyaltyCutLabel,
+                        AppStrings.creatorRoyaltyCutLabel.tr,
                         style: AppText.inter(
                           size: 11,
                           color: AppColors.textMuted,
@@ -699,7 +696,7 @@ class _MonetizationAndRemix extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${post.creatorRoyaltyCut.toStringAsFixed(1)} ${AppStrings.cr} ($royaltyPct%)',
+                        '${post.creatorRoyaltyCut.toStringAsFixed(1)} ${AppStrings.cr.tr} ($royaltyPct%)',
                         style: AppText.inter(
                           size: 14,
                           weight: FontWeight.w600,
@@ -738,7 +735,7 @@ class _MonetizationAndRemix extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            AppStrings.remixWithMyPhotoLabel,
+                            AppStrings.remixWithMyPhotoLabel.tr,
                             style: AppText.inter(
                               size: 13,
                               weight: FontWeight.w600,
@@ -774,7 +771,7 @@ class _MonetizationAndRemix extends StatelessWidget {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          AppStrings.remixLabLabel,
+                          AppStrings.remixLabLabel.tr,
                           style: AppText.inter(
                             size: 13,
                             weight: FontWeight.w600,
@@ -830,7 +827,7 @@ class _DownloadButtonState extends State<_DownloadButton> {
       }
       if (bytes.isEmpty) {
         if (mounted) {
-          TopNotification.error(context, AppStrings.downloadDataError);
+          TopNotification.error(context, AppStrings.downloadDataError.tr);
         }
         return;
       }
@@ -844,7 +841,7 @@ class _DownloadButtonState extends State<_DownloadButton> {
       }
       if (!mounted) return;
       setState(() => _done = true);
-      TopNotification.success(context, AppStrings.downloadedToGallerySuccess);
+      TopNotification.success(context, AppStrings.downloadedToGallerySuccess.tr);
     } on GalException catch (e) {
       if (mounted) {
         TopNotification.error(
@@ -854,7 +851,7 @@ class _DownloadButtonState extends State<_DownloadButton> {
       }
     } catch (_) {
       if (mounted) {
-        TopNotification.error(context, AppStrings.downloadDataError);
+        TopNotification.error(context, AppStrings.downloadDataError.tr);
       }
     } finally {
       if (mounted) setState(() => _busy = false);

@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../basic/controllers/template_controller.dart';
+import '../../shell/controllers/shell_controller.dart';
 import '../models/onboarding_options.dart';
 
 enum AppMode { basic, pro }
@@ -81,6 +82,11 @@ class OnboardingController extends GetxController {
   }
 
   Future<void> setMode(AppMode chosen) async {
+    if (chosen == AppMode.basic && Get.isRegistered<TemplateController>()) {
+      Get.find<TemplateController>().selectedThemeSlug.value = 'ai-trending';
+    } else if (chosen == AppMode.pro && Get.isRegistered<ShellController>()) {
+      Get.find<ShellController>().currentIndex.value = 0;
+    }
     mode.value = chosen;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_kModeKey, chosen.name);
@@ -99,8 +105,13 @@ class OnboardingController extends GetxController {
     );
     final specific = chosen.where((r) => r != AppReligion.all).toList();
     if (specific.isNotEmpty) {
-      await _addRecentPreference(specific.map((r) => r.label).join(', '));
+      final label = specific.map((r) => r.label).join(', ');
+      selectedFeedFilter.value = label.toLowerCase();
+      await prefs.setString(_kFeedPrefKey, selectedFeedFilter.value);
+      await _addRecentPreference(label);
     } else {
+      selectedFeedFilter.value = 'all';
+      await prefs.setString(_kFeedPrefKey, 'all');
       await _addRecentPreference('All');
     }
     if (Get.isRegistered<TemplateController>()) {

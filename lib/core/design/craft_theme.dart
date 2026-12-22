@@ -145,5 +145,41 @@ ThemeData buildAppTheme() {
       surface: Color(0xFF1C1C1C),
     ),
   );
-  return base.copyWith(textTheme: GoogleFonts.interTextTheme(base.textTheme));
+  return base.copyWith(
+    textTheme: GoogleFonts.interTextTheme(base.textTheme),
+    elevatedButtonTheme: ElevatedButtonThemeData(
+      style: ElevatedButton.styleFrom(
+        shape: const StadiumBorder(),
+        minimumSize: const Size(0, 52),
+        elevation: 0,
+        textStyle: AppText.inter(
+          size: 15,
+          weight: FontWeight.w600,
+          letterSpacing: AppText.track(15),
+        ),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        shape: const StadiumBorder(),
+        minimumSize: const Size(0, 52),
+        side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
+        textStyle: AppText.inter(
+          size: 15,
+          weight: FontWeight.w600,
+          letterSpacing: AppText.track(15),
+        ),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        shape: const StadiumBorder(),
+        textStyle: AppText.inter(
+          size: 15,
+          weight: FontWeight.w600,
+          letterSpacing: AppText.track(15),
+        ),
+      ),
+    ),
+  );
 }

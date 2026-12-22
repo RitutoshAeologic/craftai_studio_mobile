@@ -210,7 +210,7 @@ class CraftBrandButton extends StatelessWidget {
       child: Opacity(
         opacity: isLoading ? 0.72 : 1.0,
         child: SizedBox(
-          height: 66,
+          height: 56,
           child: BrandPill(
             radius: 100,
             child: Center(

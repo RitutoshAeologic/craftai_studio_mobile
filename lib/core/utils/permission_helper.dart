@@ -7,8 +7,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
 import 'package:craftai_studio_mobile/core/constants/app_dimens.dart';
-import 'package:craftai_studio_mobile/core/constants/app_text_styles.dart';
 import 'package:craftai_studio_mobile/core/utils/app_logger.dart';
+import 'package:craftai_studio_mobile/core/design/craft_theme.dart' show AppText;
+import 'package:craftai_studio_mobile/shared/widgets/designer/common.dart' show BrandPill;
 
 /// Centralized permission and media access helper for CraftAI Studio.
 /// Handles Camera, Gallery, and Microphone permissions gracefully across
@@ -181,59 +182,104 @@ class AppPermissionHelper {
 
     showDialog(
       context: targetContext,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppDimens.radiusLg),
-          side: BorderSide(color: AppColors.border.withValues(alpha: 0.5)),
-        ),
-        title: Row(
-          children: [
-            Container(
-              padding: EdgeInsets.all(8.r),
-              decoration: BoxDecoration(
-                color: AppColors.accentWarning.withValues(alpha: 0.12),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, color: AppColors.accentWarning, size: 20.sp),
-            ),
-            SizedBox(width: 10.w),
-            Expanded(
-              child: Text(
-                title,
-                style: AppTextStyles.h3.copyWith(fontSize: 16.sp),
-              ),
-            ),
-          ],
-        ),
-        content: Text(
-          message,
-          style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(
-              'Cancel',
-              style: AppTextStyles.captionBold.copyWith(color: AppColors.textMuted),
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: EdgeInsets.symmetric(horizontal: 24.w),
+        child: Container(
+          padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 20.h),
+          decoration: BoxDecoration(
+            color: const Color(0xFF1C1C1E),
+            borderRadius: BorderRadius.circular(28.r),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.10),
             ),
           ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              openAppSettings();
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: AppColors.surface,
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppDimens.radiusSm),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 56.r,
+                height: 56.r,
+                decoration: const BoxDecoration(
+                  color: Color(0xFF2C2C2E),
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, color: Colors.white, size: 24.sp),
               ),
-            ),
-            child: Text('Open Settings', style: AppTextStyles.captionBold),
+              SizedBox(height: 16.h),
+              Text(
+                title.tr,
+                textAlign: TextAlign.center,
+                style: AppText.inter(
+                  size: 20.sp,
+                  weight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+              SizedBox(height: 8.h),
+              Text(
+                message.tr,
+                textAlign: TextAlign.center,
+                style: AppText.inter(
+                  size: 14.sp,
+                  color: Colors.white.withValues(alpha: 0.65),
+                  height: 1.4,
+                ),
+              ),
+              SizedBox(height: 24.h),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  openAppSettings();
+                },
+                child: SizedBox(
+                  width: double.infinity,
+                  height: AppDimens.footerButtonHeight.h,
+                  child: BrandPill(
+                    child: Center(
+                      child: Text(
+                        'Open Settings'.tr,
+                        style: AppText.inter(
+                          size: 15.sp,
+                          weight: FontWeight.w600,
+                          color: Colors.black,
+                          letterSpacing: AppText.track(15),
+                          height: 1.2,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 10.h),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => Navigator.of(ctx).pop(),
+                child: Container(
+                  width: double.infinity,
+                  height: AppDimens.footerButtonHeight.h,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2C2C2E),
+                    borderRadius: BorderRadius.circular(100.r),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    'Cancel'.tr,
+                    style: AppText.inter(
+                      size: 15.sp,
+                      weight: FontWeight.w600,
+                      color: Colors.white,
+                      letterSpacing: AppText.track(15),
+                      height: 1.2,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

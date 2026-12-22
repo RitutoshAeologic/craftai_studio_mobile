@@ -6,6 +6,8 @@ import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
 import 'package:craftai_studio_mobile/core/constants/app_dimens.dart';
 import 'package:craftai_studio_mobile/core/constants/app_text_styles.dart';
 import 'package:craftai_studio_mobile/shared/widgets/before_after_slider.dart';
+import 'package:craftai_studio_mobile/shared/widgets/designer/common.dart' show AppBackButton, BrandPill;
+import 'package:craftai_studio_mobile/core/design/craft_theme.dart' show AppText;
 import 'package:craftai_studio_mobile/features/shell/controllers/shell_controller.dart';
 import '../controllers/remix_chat_controller.dart';
 import '../domain/models/remix_message_model.dart';
@@ -53,9 +55,10 @@ class _RemixChatViewState extends State<RemixChatView> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         titleSpacing: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textPrimary),
-          onPressed: () => Get.back(),
+        leadingWidth: 64,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 16),
+          child: Center(child: AppBackButton(onTap: () => Get.back())),
         ),
         title: Row(
           children: [
@@ -313,10 +316,10 @@ class _RemixChatViewState extends State<RemixChatView> {
       child: GestureDetector(
         onTap: () => controller.setStyleWeight(weight),
         child: Container(
-          padding: EdgeInsets.symmetric(vertical: 3.h),
+          padding: EdgeInsets.symmetric(vertical: 7.h),
           decoration: BoxDecoration(
             color: isSelected ? AppColors.primary : AppColors.surfaceLight,
-            borderRadius: BorderRadius.circular(4.r),
+            borderRadius: BorderRadius.circular(999),
             border: Border.all(
               color: isSelected ? AppColors.primary : AppColors.border,
             ),
@@ -326,8 +329,8 @@ class _RemixChatViewState extends State<RemixChatView> {
               label,
               style: AppTextStyles.captionXs.copyWith(
                 color: isSelected ? Colors.white : AppColors.textSecondary,
-                fontSize: 9.sp,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                fontSize: 11.sp,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
               ),
             ),
           ),
@@ -518,7 +521,7 @@ class _RemixChatViewState extends State<RemixChatView> {
                   minLines: 1,
                   style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textPrimary),
                   decoration: InputDecoration(
-                    hintText: 'Describe style tweaks to the anchor image...',
+                    hintText: 'Describe style tweaks to the anchor image...'.tr,
                     hintStyle: AppTextStyles.bodyMedium.copyWith(color: AppColors.textMuted),
                     border: InputBorder.none,
                     isDense: true,
@@ -602,35 +605,55 @@ class _RemixChatViewState extends State<RemixChatView> {
 
   Widget _buildGenerateCta(RemixChatController controller) {
     return Container(
-      padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 12.h),
+      padding: EdgeInsets.fromLTRB(
+        AppDimens.footerHorizontalPadding.w,
+        4.h,
+        AppDimens.footerHorizontalPadding.w,
+        12.h,
+      ),
       color: AppColors.surface,
       child: Obx(() {
         final isBusy = controller.isGenerating.value || controller.isSending.value;
-        return SizedBox(
-          width: double.infinity,
-          height: 44.h,
-          child: ElevatedButton.icon(
-            onPressed: isBusy ? null : () => controller.generateRemix(),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(AppDimens.radiusRound),
+        return GestureDetector(
+          onTap: isBusy ? null : () => controller.generateRemix(),
+          child: Opacity(
+            opacity: isBusy ? 0.6 : 1.0,
+            child: SizedBox(
+              width: double.infinity,
+              height: AppDimens.footerButtonHeight.h,
+              child: BrandPill(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (isBusy)
+                      SizedBox(
+                        width: 18.w,
+                        height: 18.w,
+                        child: const CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.black,
+                        ),
+                      )
+                    else
+                      Icon(Icons.auto_awesome, size: 17.sp, color: Colors.black),
+                    SizedBox(width: 8.w),
+                    Text(
+                      isBusy
+                          ? (controller.isGenerating.value
+                              ? 'Diffusing Latents...'
+                              : 'Refining Recipe...')
+                          : 'Generate Remix (${controller.remixCreditCost.toStringAsFixed(0)} Credits)',
+                      style: AppText.inter(
+                        size: 15.sp,
+                        weight: FontWeight.w600,
+                        color: Colors.black,
+                        letterSpacing: AppText.track(15),
+                        height: 1.2,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            icon: isBusy
-                ? SizedBox(
-                    width: 16.w,
-                    height: 16.w,
-                    child: const CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                  )
-                : Icon(Icons.auto_awesome, size: 16.sp, color: Colors.white),
-            label: Text(
-              isBusy
-                  ? (controller.isGenerating.value ? 'Diffusing Latents...' : 'Refining Recipe...')
-                  : 'Generate Remix (1 Credit)',
-              style: AppTextStyles.bodyMediumBold.copyWith(color: Colors.white),
             ),
           ),
         );

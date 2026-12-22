@@ -26,6 +26,9 @@ import '../../../../shared/widgets/designer/video_view.dart';
 class ResultScreen extends StatelessWidget {
   const ResultScreen({super.key, required this.job});
 
+  static int _openCount = 0;
+  static bool get isVisible => _openCount > 0;
+
   final GenJob job;
 
   @override
@@ -80,6 +83,7 @@ class _JobViewState extends State<_JobView>
   @override
   void initState() {
     super.initState();
+    ResultScreen._openCount++;
     _openedDone = widget.job.status == JobStatus.succeeded;
     _syncTicker();
   }
@@ -139,6 +143,7 @@ class _JobViewState extends State<_JobView>
 
   @override
   void dispose() {
+    ResultScreen._openCount = math.max(0, ResultScreen._openCount - 1);
     _ticker.dispose();
     _clock.dispose();
     super.dispose();
@@ -169,7 +174,7 @@ class _JobViewState extends State<_JobView>
       }
       if (!mounted) return;
       setState(() => _saved = true);
-      TopNotification.success(context, AppStrings.savedToGallerySuccess);
+      TopNotification.success(context, AppStrings.savedToGallerySuccess.tr);
     } on GalException catch (e) {
       if (mounted) {
         TopNotification.error(
@@ -179,7 +184,7 @@ class _JobViewState extends State<_JobView>
       }
     } catch (_) {
       if (mounted) {
-        TopNotification.error(context, AppStrings.saveToGalleryError);
+        TopNotification.error(context, AppStrings.saveToGalleryError.tr);
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -252,7 +257,7 @@ class _JobViewState extends State<_JobView>
                         width: 44,
                         height: 44,
                         child: IconButton(
-                          tooltip: AppStrings.shareLabel,
+                          tooltip: AppStrings.shareLabel.tr,
                           onPressed: () => showShareSheet(context, item),
                           icon: const Icon(Icons.share_rounded, size: 20),
                         ),

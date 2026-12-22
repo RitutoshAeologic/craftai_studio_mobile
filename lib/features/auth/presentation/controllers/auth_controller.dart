@@ -17,6 +17,8 @@ import '../../../library/controllers/collection_controller.dart';
 import '../../../onboarding/controllers/onboarding_controller.dart';
 import '../../../shell/controllers/shell_controller.dart';
 import '../../../studio/presentation/controllers/studio_controller.dart';
+import '../../../explore/controllers/explore_controller.dart';
+import '../../../../shared/widgets/designer/feed_card.dart' show feedLikes;
 
 /// Permanent GetX controller — registered in [main.dart] via
 /// `Get.put(AuthController(), permanent: true)`.
@@ -166,6 +168,9 @@ class AuthController extends GetxController {
         if (Get.isRegistered<ShellController>()) {
           Get.find<ShellController>().fetchWalletCredits();
         }
+        if (Get.isRegistered<ExploreController>()) {
+          Get.find<ExploreController>().fetchExploreCards(isRefresh: true);
+        }
         // If user arrived via email verification deep link while on an auth screen,
         // advance them straight into the onboarding/home flow.
         if (state.event == AuthChangeEvent.signedIn &&
@@ -189,6 +194,11 @@ class AuthController extends GetxController {
         }
         if (Get.isRegistered<ShellController>()) {
           Get.find<ShellController>().clearLocalData();
+        }
+        if (Get.isRegistered<ExploreController>()) {
+          Get.find<ExploreController>().clearUserLikes();
+        } else {
+          feedLikes.value = const {};
         }
       default:
         break;
@@ -617,6 +627,11 @@ class AuthController extends GetxController {
     LibraryStore.instance.clear();
     if (Get.isRegistered<OnboardingController>()) {
       Get.find<OnboardingController>().resetModeForSignIn();
+    }
+    if (Get.isRegistered<ExploreController>()) {
+      Get.find<ExploreController>().clearUserLikes();
+    } else {
+      feedLikes.value = const {};
     }
   }
 

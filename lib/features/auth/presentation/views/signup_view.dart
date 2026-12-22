@@ -88,8 +88,7 @@ class _SignupViewState extends State<SignupView> {
                                 prefixIcon: Icons.email_outlined,
                                 keyboardType: TextInputType.emailAddress,
                                 textInputAction: TextInputAction.next,
-                                autovalidateMode:
-                                    AutovalidateMode.onUserInteraction,
+                                autovalidateMode: AutovalidateMode.disabled,
                                 validator: AuthController.validateEmail,
                                 suffixIcon: ctrl.isEmailValid.value
                                     ? const Icon(
@@ -105,12 +104,11 @@ class _SignupViewState extends State<SignupView> {
                               () => CraftAuthField(
                                 controller: ctrl.passwordCtrl,
                                 label: 'Password'.tr,
-                                hintText: 'Password should be at least 6 characters.'.tr,
+                                hintText: 'Minimum 6 characters'.tr,
                                 prefixIcon: Icons.lock_outline_rounded,
                                 obscureText: !ctrl.isPasswordVisible.value,
                                 textInputAction: TextInputAction.next,
-                                autovalidateMode:
-                                    AutovalidateMode.onUserInteraction,
+                                autovalidateMode: AutovalidateMode.disabled,
                                 validator: AuthController.validatePassword,
                                 suffixIcon: IconButton(
                                   style: IconButton.styleFrom(
@@ -140,8 +138,7 @@ class _SignupViewState extends State<SignupView> {
                                 obscureText:
                                     !ctrl.isConfirmPasswordVisible.value,
                                 textInputAction: TextInputAction.done,
-                                autovalidateMode:
-                                    AutovalidateMode.onUserInteraction,
+                                autovalidateMode: AutovalidateMode.disabled,
                                 onSubmitted: (_) => ctrl.signUp(),
                                 validator: (v) => AuthController.validateConfirm(
                                   v,

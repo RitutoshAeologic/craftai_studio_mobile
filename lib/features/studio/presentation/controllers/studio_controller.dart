@@ -589,8 +589,8 @@ class StudioController extends GetxController with WidgetsBindingObserver {
     promptController.text = prompt;
     if (!Platform.environment.containsKey('FLUTTER_TEST')) {
       Get.snackbar(
-        '${template['icon']} $title ${AppStrings.templateLoadedSuffix}',
-        AppStrings.templateAppliedMsg,
+        '${template['icon']} $title ${AppStrings.templateLoadedSuffix.tr}',
+        AppStrings.templateAppliedMsg.tr,
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: AppColors.surface,
         colorText: AppColors.primary,
@@ -688,7 +688,7 @@ class StudioController extends GetxController with WidgetsBindingObserver {
     if (referenceImages.length < 3) {
       referenceImages.add(file.path);
       Get.snackbar(
-        AppStrings.referenceAdded,
+        AppStrings.referenceAdded.tr,
         'Photo selected. Ready for generation.',
         borderColor: AppColors.border,
         borderWidth: 1,
@@ -709,8 +709,8 @@ class StudioController extends GetxController with WidgetsBindingObserver {
     if (referenceImages.length < 3) {
       referenceImages.add(url);
       Get.snackbar(
-        AppStrings.referenceAdded,
-        AppStrings.referenceAddedMsg,
+        AppStrings.referenceAdded.tr,
+        AppStrings.referenceAddedMsg.tr,
         borderColor: AppColors.border,
         borderWidth: 1,
         borderRadius: 12,
@@ -901,7 +901,7 @@ class StudioController extends GetxController with WidgetsBindingObserver {
 
         if (!Platform.environment.containsKey('FLUTTER_TEST')) {
           Get.snackbar(
-            AppStrings.magicPromptEnhanced,
+            AppStrings.magicPromptEnhanced.tr,
             'AI Master Formula Armed! (${result.data!.modelUsed})',
             snackPosition: SnackPosition.BOTTOM,
             backgroundColor: AppColors.surface,
@@ -1048,7 +1048,7 @@ class StudioController extends GetxController with WidgetsBindingObserver {
         : card.maskedSummary.replaceAll(' • [Secret Recipe Encrypted]', '');
     promptController.text = cleanPrompt;
     Get.snackbar(
-      AppStrings.remixLoaded,
+      AppStrings.remixLoaded.tr,
       'Created by ${card.authorName} (${(card.creatorRoyaltyCut / card.remixFee * 100).toInt()}% royalty to author)',
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: AppColors.surface,
@@ -1211,8 +1211,8 @@ class StudioController extends GetxController with WidgetsBindingObserver {
     if (shellCtrl.userCredits.value < cost) {
       if (!Platform.environment.containsKey('FLUTTER_TEST')) {
         Get.snackbar(
-          AppStrings.insufficientCredits,
-          AppStrings.insufficientCreditsMsg,
+          AppStrings.insufficientCredits.tr,
+          AppStrings.insufficientCreditsMsg.tr,
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: AppColors.surface,
           colorText: AppColors.accentWarning,
@@ -1320,7 +1320,7 @@ class StudioController extends GetxController with WidgetsBindingObserver {
         generationPhase.value = 'Uploading reference photo...';
       } else {
         generationProgress.value = 12;
-        generationPhase.value = AppStrings.queuedInWorker;
+        generationPhase.value = AppStrings.queuedInWorker.tr;
       }
 
       for (final ref in referenceImages) {

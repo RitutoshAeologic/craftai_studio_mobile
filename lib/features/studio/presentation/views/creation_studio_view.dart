@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 // import 'package:permission_handler/permission_handler.dart';
 import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
+import 'package:craftai_studio_mobile/shared/widgets/designer/common.dart' show AppBackButton;
 import 'package:craftai_studio_mobile/core/constants/app_strings.dart';
 import 'package:craftai_studio_mobile/core/constants/app_text_styles.dart';
 import 'package:craftai_studio_mobile/core/utils/permission_helper.dart';
@@ -51,23 +52,15 @@ class CreationStudioView extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   if (!embeddedInShell && Navigator.of(context).canPop()) ...[
-                    IconButton(
-                      icon: Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        color: AppColors.textPrimary,
-                        size: 20.sp,
-                      ),
-                      tooltip: 'Back',
-                      onPressed: () => Get.back(),
-                    ),
-                    SizedBox(width: 4.w),
+                    AppBackButton(onTap: () => Get.back()),
+                    SizedBox(width: 8.w),
                   ],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          AppStrings.studioTitle,
+                          AppStrings.studioTitle.tr,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.titleMedium
@@ -328,7 +321,7 @@ class CreationStudioView extends StatelessWidget {
                                   child: Text(
                                     controller.generationPhase.value.isNotEmpty
                                         ? controller.generationPhase.value
-                                        : AppStrings.generatingOnGpu,
+                                        : AppStrings.generatingOnGpu.tr,
                                     style: AppTextStyles.captionBold.copyWith(
                                       color: isDone
                                           ? AppColors.accentSuccess
@@ -400,8 +393,8 @@ class CreationStudioView extends StatelessWidget {
                 final String label = isGen
                     ? (progress > 0
                         ? 'Generating on GPU ($progress%)...'
-                        : AppStrings.generatingOnGpu)
-                    : '${AppStrings.btnGenerate} • ${controller.calculatedCreditCost} ${AppStrings.cr}';
+                        : AppStrings.generatingOnGpu.tr)
+                    : '${AppStrings.btnGenerate.tr} • ${controller.calculatedCreditCost} ${AppStrings.cr.tr}';
 
                 return AppButton(
                   label: label,
@@ -834,7 +827,7 @@ class CreationStudioView extends StatelessWidget {
                           EdgeInsets.symmetric(horizontal: 4.w, vertical: 4.h),
                       icon: Icon(Icons.chat_bubble_outline_rounded,
                           color: AppColors.copilotAccent, size: 16.sp),
-                      tooltip: AppStrings.btnCopilot,
+                      tooltip: AppStrings.btnCopilot.tr,
                       onPressed: controller.openPromptChatCopilot,
                     ),
                     IconButton(
@@ -1527,7 +1520,7 @@ class CreationStudioView extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(AppStrings.selectSampleReference,
+                  Text(AppStrings.selectSampleReference.tr,
                       style: AppTextStyles.h3),
                   IconButton(
                     icon: const Icon(Icons.close, color: AppColors.white70),
@@ -1694,7 +1687,7 @@ class CreationStudioView extends StatelessWidget {
                     child: OutlinedButton.icon(
                       onPressed: () async {
                         Get.back();
-                        await ImageUploadTracker.run(() async {
+                        await ImageUploadTracker.pick(() async {
                           final picked = await AppPermissionHelper.pickImageSafely(
                             source: ImageSource.camera,
                             context: context,
@@ -1725,7 +1718,7 @@ class CreationStudioView extends StatelessWidget {
                     child: OutlinedButton.icon(
                       onPressed: () async {
                         Get.back();
-                        await ImageUploadTracker.run(() async {
+                        await ImageUploadTracker.pick(() async {
                           final picked = await AppPermissionHelper.pickImageSafely(
                             source: ImageSource.gallery,
                             context: context,
@@ -1764,20 +1757,21 @@ class CreationStudioView extends StatelessWidget {
 
   Future<void> _handleVisionScan(
       BuildContext context, StudioController controller) async {
+    final xfile = await ImageUploadTracker.pick<XFile>(
+      () => AppPermissionHelper.pickImageSafely(
+          source: ImageSource.gallery,
+          context: context,
+          imageQuality: 85,
+          maxWidth: 1920,
+          maxHeight: 1920),
+    );
+    if (xfile == null) return;
     await ImageUploadTracker.run(
       () async {
-        final xfile = await AppPermissionHelper.pickImageSafely(
-            source: ImageSource.gallery,
-            context: context,
-            imageQuality: 85,
-            maxWidth: 1920,
-            maxHeight: 1920);
-        if (xfile != null) {
-          final upRes =
-              await ReferenceImageUploader.uploadReferenceImage(File(xfile.path));
-          if (upRes.url != null) {
-            await controller.scanPhotoToPrompt(upRes.url!);
-          }
+        final upRes =
+            await ReferenceImageUploader.uploadReferenceImage(File(xfile.path));
+        if (upRes.url != null) {
+          await controller.scanPhotoToPrompt(upRes.url!);
         }
       },
       label: 'Uploading & analyzing photo...',

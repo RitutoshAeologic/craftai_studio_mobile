@@ -47,12 +47,12 @@ class PromptChatCopilotView extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    AppStrings.copilotTitle,
+                    AppStrings.copilotTitle.tr,
                     style: AppTextStyles.h2.copyWith(color: AppColors.textPrimary),
                     overflow: TextOverflow.ellipsis,
                   ),
                   Text(
-                    AppStrings.copilotSubtitle,
+                    AppStrings.copilotSubtitle.tr,
                     style: AppTextStyles.captionXs.copyWith(color: AppColors.textSecondary),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -79,7 +79,7 @@ class PromptChatCopilotView extends StatelessWidget {
               ),
               child: Center(
                 child: Text(
-                  '${controller.turnCount.value}/5 ${AppStrings.refinesSuffix}',
+                  '${controller.turnCount.value}/5 ${AppStrings.refinesSuffix.tr}',
                   style: AppTextStyles.captionBold.copyWith(
                     color: controller.turnCount.value >= 4
                         ? AppColors.orangeAccent
@@ -166,12 +166,12 @@ class PromptChatCopilotView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    AppStrings.activeBasePromptTitle,
+                    AppStrings.activeBasePromptTitle.tr,
                     style: AppTextStyles.captionBold.copyWith(color: AppColors.primary),
                   ),
                   SizedBox(height: AppDimens.vSpacingXxs),
                   Text(
-                    prompt.isNotEmpty ? prompt : AppStrings.noPromptSet,
+                    prompt.isNotEmpty ? prompt : AppStrings.noPromptSet.tr,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary),
@@ -318,7 +318,7 @@ class PromptChatCopilotView extends StatelessWidget {
                         Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.primary, size: 12.sp),
                         SizedBox(width: 4.w),
                         Text(
-                          AppStrings.btnUseInStudio,
+                          AppStrings.btnUseInStudio.tr,
                           style: AppTextStyles.captionBold.copyWith(
                             color: AppColors.primary,
                             fontSize: 10.sp,
@@ -395,7 +395,7 @@ class PromptChatCopilotView extends StatelessWidget {
                     controller: controller.inputController,
                     style: AppTextStyles.bodyMedium,
                     decoration: InputDecoration(
-                      hintText: AppStrings.copilotInputHint,
+                      hintText: AppStrings.copilotInputHint.tr,
                       hintStyle: AppTextStyles.bodyMedium.copyWith(color: AppColors.textMuted),
                       border: InputBorder.none,
                     ),
@@ -441,7 +441,7 @@ class PromptChatCopilotView extends StatelessWidget {
                     label: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        AppStrings.btnUseInStudio,
+                        AppStrings.btnUseInStudio.tr,
                         style: AppTextStyles.buttonMedium.copyWith(color: AppColors.primary),
                       ),
                     ),
@@ -467,7 +467,7 @@ class PromptChatCopilotView extends StatelessWidget {
                     label: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        AppStrings.btnGenerateWithRefinedShort,
+                        AppStrings.btnGenerateWithRefinedShort.tr,
                         style: AppTextStyles.buttonMedium.copyWith(color: Colors.white),
                       ),
                     ),

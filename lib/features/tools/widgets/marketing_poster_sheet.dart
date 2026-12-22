@@ -247,7 +247,7 @@ class _MarketingPosterSheetState extends State<MarketingPosterSheet> {
             controller: _topicCtrl,
             style: AppTextStyles.bodySmall,
             decoration: InputDecoration(
-              hintText: 'e.g. Summer iced coffee launch',
+              hintText: 'e.g. Summer iced coffee launch'.tr,
               hintStyle: AppTextStyles.caption.copyWith(color: AppColors.textTertiary),
               filled: true,
               fillColor: AppColors.background,
@@ -328,7 +328,7 @@ class _MarketingPosterSheetState extends State<MarketingPosterSheet> {
             controller: _headlineCtrl,
             style: AppTextStyles.bodySmall,
             decoration: InputDecoration(
-              hintText: 'e.g. Sip Into Pure Summer',
+              hintText: 'e.g. Sip Into Pure Summer'.tr,
               hintStyle: AppTextStyles.caption.copyWith(color: AppColors.textTertiary),
               filled: true,
               fillColor: AppColors.background,
@@ -367,7 +367,7 @@ class _MarketingPosterSheetState extends State<MarketingPosterSheet> {
             controller: _subtextCtrl,
             style: AppTextStyles.bodySmall,
             decoration: InputDecoration(
-              hintText: 'e.g. Crafted with organic botanical extracts',
+              hintText: 'e.g. Crafted with organic botanical extracts'.tr,
               hintStyle: AppTextStyles.caption.copyWith(color: AppColors.textTertiary),
               filled: true,
               fillColor: AppColors.background,
@@ -406,7 +406,7 @@ class _MarketingPosterSheetState extends State<MarketingPosterSheet> {
             controller: _discountCtrl,
             style: AppTextStyles.bodySmall,
             decoration: InputDecoration(
-              hintText: 'e.g. 50% OFF or LIMITED DROP',
+              hintText: 'e.g. 50% OFF or LIMITED DROP'.tr,
               hintStyle: AppTextStyles.caption.copyWith(color: AppColors.textTertiary),
               filled: true,
               fillColor: AppColors.background,

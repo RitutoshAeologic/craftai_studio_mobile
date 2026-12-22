@@ -307,40 +307,14 @@ class _BasicLibraryViewerState extends State<BasicLibraryViewer> {
 
   Future<void> _delete() async {
     final kind = widget.item.isVideo ? 'video' : 'picture';
-    final ok = await showDialog<bool>(
+    final ok = await showAppConfirmDialog(
       context: context,
-      builder: (c) => AlertDialog(
-        backgroundColor: const Color(0xFF1C1C1E),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Text(
-          'Delete this $kind?',
-          style: AppText.inter(size: 17, weight: FontWeight.w600),
-        ),
-        content: Text(
+      title: 'Delete this $kind?',
+      message:
           'It will be removed from your Library. Copies saved to the gallery stay.',
-          style: AppText.inter(size: 14, color: AppColors.textMuted),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: Text(
-              'Cancel',
-              style: AppText.inter(size: 15, color: AppColors.textMuted),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: Text(
-              'Delete'.tr,
-              style: AppText.inter(
-                size: 15,
-                weight: FontWeight.w600,
-                color: const Color(0xFFFF3F3F),
-              ),
-            ),
-          ),
-        ],
-      ),
+      confirmLabel: 'Delete'.tr,
+      cancelLabel: 'Cancel'.tr,
+      icon: Icons.delete_outline_rounded,
     );
     if (ok != true) return;
     await _video?.pause();
