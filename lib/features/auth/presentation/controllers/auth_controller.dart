@@ -159,7 +159,10 @@ class AuthController extends GetxController {
       case AuthChangeEvent.userUpdated:
         isGuest.value = false;
         currentUser.value = _repo.currentUser;
-        if (Get.isRegistered<LibraryController>()) {
+        if (Get.isRegistered<ShellController>()) {
+      Get.find<ShellController>().clearLocalData();
+    }
+    if (Get.isRegistered<LibraryController>()) {
           Get.find<LibraryController>().fetchUserCreations(isRefresh: true);
         }
         if (Get.isRegistered<CollectionController>()) {
@@ -186,7 +189,10 @@ class AuthController extends GetxController {
         }
       case AuthChangeEvent.signedOut:
         currentUser.value = null;
-        if (Get.isRegistered<LibraryController>()) {
+        if (Get.isRegistered<ShellController>()) {
+      Get.find<ShellController>().clearLocalData();
+    }
+    if (Get.isRegistered<LibraryController>()) {
           Get.find<LibraryController>().clearLocalData();
         }
         if (Get.isRegistered<CollectionController>()) {
@@ -615,6 +621,9 @@ class AuthController extends GetxController {
   }
 
   void _clearLocalSessionState() {
+    if (Get.isRegistered<ShellController>()) {
+      Get.find<ShellController>().clearLocalData();
+    }
     if (Get.isRegistered<LibraryController>()) {
       Get.find<LibraryController>().clearLocalData();
     }

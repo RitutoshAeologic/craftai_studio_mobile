@@ -1,10 +1,17 @@
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
 import 'package:craftai_studio_mobile/core/services/supabase_service.dart';
 import 'package:craftai_studio_mobile/core/utils/app_logger.dart';
 import 'package:craftai_studio_mobile/data/models/wallet_model.dart';
+import 'package:craftai_studio_mobile/features/auth/presentation/controllers/auth_controller.dart';
+import 'package:craftai_studio_mobile/features/explore/controllers/explore_controller.dart';
+import 'package:craftai_studio_mobile/features/library/controllers/collection_controller.dart';
+import 'package:craftai_studio_mobile/features/library/controllers/library_controller.dart';
 import 'package:craftai_studio_mobile/features/studio/presentation/controllers/studio_controller.dart';
+import 'package:craftai_studio_mobile/shared/widgets/designer/feed_card.dart' show feedLikes;
 
 /// [ShellController] manages the root navigation shell of the application.
 ///
@@ -12,8 +19,11 @@ import 'package:craftai_studio_mobile/features/studio/presentation/controllers/s
 /// - Tracks active bottom navigation tab index ([currentIndex])
 /// - Holds reactive user wallet credits balance ([userCredits]) across all tabs
 /// - Synchronizes credit state with Supabase wallets ledger
-class ShellController extends GetxController {
+class ShellController extends GetxController with WidgetsBindingObserver {
   static ShellController get to => Get.find<ShellController>();
+
+  RealtimeChannel? _userSyncChannel;
+  DateTime _lastResumeSync = DateTime.fromMillisecondsSinceEpoch(0);
 
   /// Active tab index: 0 = Explore, 1 = Studio, 2 = AI Tools, 3 = Library, 4 = Profile.
   final RxInt currentIndex = 0.obs;
@@ -38,8 +48,227 @@ class ShellController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    WidgetsBinding.instance.addObserver(this);
     _loadCachedWallet();
     fetchWalletCredits();
+    _subscribeUserSync();
+  }
+
+  @override
+  void onClose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _unsubscribeUserSync();
+    super.onClose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
+      // Release Supabase Realtime slot & battery when backgrounded
+      _unsubscribeUserSync();
+    } else if (state == AppLifecycleState.resumed) {
+      _onAppResumed();
+    }
+  }
+
+  void ensureUserSync() {
+    if (_userSyncChannel == null) {
+      _subscribeUserSync();
+    }
+  }
+
+  void _subscribeUserSync() {
+    final uid = SupabaseService.instance.currentUser?.id;
+    if (uid == null || uid.isEmpty) return;
+    _unsubscribeUserSync();
+    try {
+      final channel = SupabaseService.client.channel('user_sync_$uid');
+      channel
+          .onPostgresChanges(
+            event: PostgresChangeEvent.update,
+            schema: 'public',
+            table: 'wallets',
+            filter: PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq,
+              column: 'user_id',
+              value: uid,
+            ),
+            callback: (payload) {
+              final row = payload.newRecord;
+              if (row.isNotEmpty) {
+                final purchased = (row['purchased_balance'] as num?)?.toDouble() ?? 0.0;
+                final royalty = (row['earned_royalty_balance'] as num?)?.toDouble() ?? 0.0;
+                final free = (row['free_daily_balance'] as num?)?.toDouble() ?? 0.0;
+                userCredits.value = purchased + royalty + free;
+                walletModel.value = WalletModel(
+                  purchasedBalance: purchased,
+                  earnedRoyaltyBalance: royalty,
+                  freeDailyBalance: free,
+                  totalGenerations: (row['total_generations'] as num?)?.toInt() ?? 0,
+                  totalRoyaltiesEarned: (row['total_royalties_earned'] as num?)?.toDouble() ?? 0.0,
+                );
+                _persistBalance();
+              }
+            },
+          )
+          .onPostgresChanges(
+            event: PostgresChangeEvent.delete,
+            schema: 'public',
+            table: 'wallets',
+            filter: PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq,
+              column: 'user_id',
+              value: uid,
+            ),
+            callback: (_) {
+              if (Get.isRegistered<AuthController>()) {
+                Get.find<AuthController>().signOut();
+              }
+            },
+          )
+          .onPostgresChanges(
+            event: PostgresChangeEvent.update,
+            schema: 'public',
+            table: 'explore_prompts',
+            callback: (payload) {
+              final row = payload.newRecord;
+              final pid = row['id']?.toString() ?? '';
+              if (pid.isEmpty || !Get.isRegistered<ExploreController>()) return;
+              final ctrl = Get.find<ExploreController>();
+              final idx = ctrl.cards.indexWhere((c) => c.id == pid);
+              if (idx != -1) {
+                final card = ctrl.cards[idx];
+                ctrl.cards[idx] = card.copyWith(
+                  likeCount: (row['likes_count'] as num?)?.toInt() ?? card.likeCount,
+                  downloadCount: (row['downloads_count'] as num?)?.toInt() ?? card.downloadCount,
+                );
+              }
+            },
+          )
+          .onPostgresChanges(
+            event: PostgresChangeEvent.insert,
+            schema: 'public',
+            table: 'prompt_likes',
+            filter: PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq,
+              column: 'user_id',
+              value: uid,
+            ),
+            callback: (payload) {
+              final pid = payload.newRecord['prompt_id']?.toString() ?? '';
+              if (pid.isEmpty) return;
+              feedLikes.value = {...feedLikes.value, pid};
+              if (Get.isRegistered<ExploreController>()) {
+                final ctrl = Get.find<ExploreController>();
+                final idx = ctrl.cards.indexWhere((c) => c.id == pid);
+                if (idx != -1) {
+                  ctrl.cards[idx] = ctrl.cards[idx].copyWith(isLiked: true);
+                }
+              }
+            },
+          )
+          .onPostgresChanges(
+            event: PostgresChangeEvent.delete,
+            schema: 'public',
+            table: 'prompt_likes',
+            filter: PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq,
+              column: 'user_id',
+              value: uid,
+            ),
+            callback: (payload) {
+              final pid = payload.oldRecord['prompt_id']?.toString() ?? '';
+              if (pid.isEmpty) return;
+              final next = {...feedLikes.value}..remove(pid);
+              feedLikes.value = next;
+              if (Get.isRegistered<ExploreController>()) {
+                final ctrl = Get.find<ExploreController>();
+                final idx = ctrl.cards.indexWhere((c) => c.id == pid);
+                if (idx != -1) {
+                  ctrl.cards[idx] = ctrl.cards[idx].copyWith(isLiked: false);
+                }
+              }
+            },
+          )
+          .onPostgresChanges(
+            event: PostgresChangeEvent.all,
+            schema: 'public',
+            table: 'collection_items',
+            filter: PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq,
+              column: 'user_id',
+              value: uid,
+            ),
+            callback: (_) {
+              if (Get.isRegistered<CollectionController>()) {
+                Get.find<CollectionController>().fetchCollections();
+              }
+            },
+          )
+          .onPostgresChanges(
+            event: PostgresChangeEvent.all,
+            schema: 'public',
+            table: 'jobs',
+            filter: PostgresChangeFilter(
+              type: PostgresChangeFilterType.eq,
+              column: 'user_id',
+              value: uid,
+            ),
+            callback: (payload) {
+              final status = payload.newRecord['status']?.toString().toLowerCase() ?? '';
+              if (payload.eventType == PostgresChangeEvent.delete || status == 'completed') {
+                if (Get.isRegistered<LibraryController>()) {
+                  Get.find<LibraryController>().fetchUserCreations(isRefresh: true);
+                }
+              }
+            },
+          )
+          .subscribe();
+      _userSyncChannel = channel;
+    } catch (e) {
+      AppLogger.d('Realtime user_sync skipped: $e', tag: 'WALLET');
+    }
+  }
+
+  void _unsubscribeUserSync() {
+    final ch = _userSyncChannel;
+    if (ch != null) {
+      _userSyncChannel = null;
+      try {
+        SupabaseService.client.removeChannel(ch);
+      } catch (_) {}
+    }
+  }
+
+  Future<void> _onAppResumed() async {
+    final now = DateTime.now();
+    if (now.difference(_lastResumeSync).inSeconds < 15) {
+      _subscribeUserSync();
+      return;
+    }
+    _lastResumeSync = now;
+    final current = SupabaseService.instance.currentUser;
+    if (current == null) return;
+
+    try {
+      // Server-side JWT validation: auto-sign out if account was deleted on Web
+      final userRes = await SupabaseService.client.auth.getUser();
+      if (userRes.user == null) {
+        if (Get.isRegistered<AuthController>()) {
+          await Get.find<AuthController>().signOut();
+        }
+        return;
+      }
+    } catch (_) {}
+
+    _subscribeUserSync();
+    await fetchWalletCredits();
+    if (Get.isRegistered<ExploreController>()) {
+      Get.find<ExploreController>().fetchExploreCards(isRefresh: true);
+    }
+    if (Get.isRegistered<LibraryController>()) {
+      Get.find<LibraryController>().fetchUserCreations(isRefresh: true);
+    }
   }
 
   /// Restores last known wallet balance from secure storage for 0ms initial render
@@ -69,6 +298,7 @@ class ShellController extends GetxController {
 
   /// Fetches latest wallet balance from Supabase wallets table
   Future<void> fetchWalletCredits() async {
+    ensureUserSync();
     final user = SupabaseService.instance.currentUser;
     if (user == null) {
       isWalletLoading.value = false;
@@ -207,8 +437,9 @@ class ShellController extends GetxController {
     } catch (_) {}
   }
 
-  /// Cleans up in-memory wallet balances on user sign-out
+  /// Cleans up in-memory wallet balances and closes Realtime sync on user sign-out
   void clearLocalData() {
+    _unsubscribeUserSync();
     userCredits.value = 0.0;
     isWalletLoaded.value = false;
     isWalletLoading.value = false;

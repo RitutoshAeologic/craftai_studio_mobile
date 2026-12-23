@@ -1072,7 +1072,7 @@ Future<void> handlePostAction(
         final ctrl = Get.find<ExploreController>();
         final idx = ctrl.cards.indexWhere((c) => c.id == item.id);
         if (idx != -1) {
-          ctrl.toggleLike(item.id);
+          await ctrl.toggleLike(item.id);
           final nowLiked = ctrl.cards[idx].isLiked;
           final next = {...feedLikes.value};
           nowLiked ? next.add(item.id) : next.remove(item.id);
@@ -1081,6 +1081,13 @@ Future<void> handlePostAction(
         }
       }
       toggleFeedLike(item.id);
+      if (Get.isRegistered<ExploreController>()) {
+        final nowLiked = feedLikes.value.contains(item.id);
+        final ok = await Get.find<ExploreController>().syncLikeToCloud(item.id, nowLiked);
+        if (!ok) {
+          toggleFeedLike(item.id); // revert if Supabase write failed
+        }
+      }
     case PostAction.generate:
       await Navigator.of(context).push(
         MaterialPageRoute(

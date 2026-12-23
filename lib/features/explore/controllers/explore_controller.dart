@@ -575,7 +575,10 @@ class ExploreController extends GetxController {
     }
   }
 
-  void toggleLike(String id) {
+  Future<bool> syncLikeToCloud(String id, bool isLiked) =>
+      _repository.toggleLike(id, isLiked);
+
+  Future<void> toggleLike(String id) async {
     final idx = cards.indexWhere((c) => c.id == id);
     if (idx != -1) {
       final card = cards[idx];
@@ -591,7 +594,21 @@ class ExploreController extends GetxController {
         next.remove(id);
       }
       feedLikes.value = next;
-      _repository.toggleLike(id, newLiked);
+      final ok = await _repository.toggleLike(id, newLiked);
+      if (!ok) {
+        // Revert optimistic update if Supabase sync failed
+        final revertIdx = cards.indexWhere((c) => c.id == id);
+        if (revertIdx != -1) {
+          cards[revertIdx] = card;
+        }
+        final reverted = {...feedLikes.value};
+        if (card.isLiked) {
+          reverted.add(id);
+        } else {
+          reverted.remove(id);
+        }
+        feedLikes.value = reverted;
+      }
     }
   }
 
