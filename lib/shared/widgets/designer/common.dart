@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
 import '../../../features/wallet/controllers/wallet_controller.dart';
+import '../../../features/onboarding/controllers/onboarding_controller.dart';
 
 import 'profile_route.dart';
 import '../../../core/constants/app_dimens.dart';
@@ -409,7 +410,52 @@ class AppHeader extends StatelessWidget {
                   ),
                 ),
               ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 8),
+            if (leading == null && Get.isRegistered<OnboardingController>())
+              Obx(() {
+                final onboarding = Get.find<OnboardingController>();
+                final isBasic = onboarding.mode.value == AppMode.basic;
+                return Semantics(
+                  button: true,
+                  label: isBasic ? 'Switch to Pro Mode' : 'Switch to Basic Mode',
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onboarding.toggleMode(),
+                    child: GlassBox(
+                      height: 34,
+                      radius: 17,
+                      gradient: AppGradients.glass(from: 0.18, to: 0.10),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        width: 1,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.swap_horiz_rounded,
+                              size: 14,
+                              color: Colors.white,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              isBasic ? 'Basic' : 'Pro',
+                              style: AppText.inter(
+                                size: 11.5,
+                                weight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            const SizedBox(width: 8),
             // Credits pill with the avatar on its right end; tapping the
             // avatar opens Profile, the pill shrinking to the page's pill.
             if (Get.isRegistered<WalletController>())
@@ -441,17 +487,19 @@ class AppBackButton extends StatelessWidget {
     this.onTap,
     this.tooltip,
     this.iconColor = Colors.white,
+    this.isClose = false,
   });
 
   final VoidCallback? onTap;
   final String? tooltip;
   final Color iconColor;
+  final bool isClose;
 
   @override
   Widget build(BuildContext context) {
     final button = Semantics(
       button: true,
-      label: tooltip ?? 'Back',
+      label: tooltip ?? (isClose ? 'Close' : 'Back'),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap ?? () => Navigator.of(context).maybePop(),
@@ -465,12 +513,18 @@ class AppBackButton extends StatelessWidget {
             width: 1,
           ),
           child: Center(
-            child: SvgPicture.asset(
-              'assets/icons/back_arrow_bold.svg',
-              width: 18.56,
-              height: 15.18,
-              colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
-            ),
+            child: isClose
+                ? Icon(
+                    Icons.close_rounded,
+                    size: 20,
+                    color: iconColor,
+                  )
+                : SvgPicture.asset(
+                    'assets/icons/back_arrow_bold.svg',
+                    width: 18.56,
+                    height: 15.18,
+                    colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+                  ),
           ),
         ),
       ),

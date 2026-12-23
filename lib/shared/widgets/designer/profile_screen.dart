@@ -287,7 +287,7 @@ class ProfileScreen extends StatelessWidget {
             animation: anim,
             order: 6,
             rise: 0,
-            child: const AppBackButton(),
+            child: const AppBackButton(isClose: true, tooltip: 'Close'),
           ),
           const Spacer(),
           Semantics(

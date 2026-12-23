@@ -11,6 +11,7 @@ class TemplatePhotos extends ChangeNotifier {
   static final instance = TemplatePhotos._();
 
   static const keep = 8;
+  static int _seq = 0;
 
   List<String> _paths = [];
   Future<void>? _loading;
@@ -45,7 +46,7 @@ class TemplatePhotos extends ChangeNotifier {
       final ext = source.contains('.') ? source.split('.').last : 'jpg';
       final copy = await File(
         source,
-      ).copy('${d.path}/${DateTime.now().millisecondsSinceEpoch}.$ext');
+      ).copy('${d.path}/${DateTime.now().millisecondsSinceEpoch}_${_seq++}.$ext');
       _paths = [copy.path, ..._paths];
       for (final old in _paths.skip(keep)) {
         try {

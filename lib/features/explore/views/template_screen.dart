@@ -137,8 +137,9 @@ class _TemplateScreenState extends State<TemplateScreen> {
           );
           files = [?f];
         } else {
+          List<XFile> pickedMulti = const <XFile>[];
           try {
-            files = await picker.pickMultiImage(
+            pickedMulti = await picker.pickMultiImage(
               maxWidth: 2048,
               maxHeight: 2048,
               imageQuality: 95,
@@ -155,9 +156,20 @@ class _TemplateScreenState extends State<TemplateScreen> {
                     'Photo library access is disabled for CraftAI Studio. Please enable Photos access in Settings.',
                 icon: Icons.photo_library_outlined,
               );
+              return;
             }
-            return;
+            // iOS fallback: if pickMultiImage with limit fails, fall back to single safe picker
+            if (!mounted) return;
+            final fallbackFile = await AppPermissionHelper.pickImageSafely(
+              source: ImageSource.gallery,
+              context: context,
+              maxWidth: 2048,
+              maxHeight: 2048,
+              imageQuality: 95,
+            );
+            pickedMulti = [?fallbackFile];
           }
+          files = pickedMulti;
         }
         if (files.isEmpty || !mounted) return;
         final kept = await ImageUploadTracker.run<List<String>>(

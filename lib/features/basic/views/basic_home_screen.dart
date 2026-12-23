@@ -762,9 +762,13 @@ class BasicSuggestionCard extends StatelessWidget {
                 child: Stack(
           children: [
             Positioned.fill(
-              child: FeedPostImage(
-                card.imagePath,
-                fit: BoxFit.cover,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onCreate,
+                child: FeedPostImage(
+                  card.imagePath,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
             if (card.overlay != null)

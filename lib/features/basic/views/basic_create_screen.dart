@@ -17,6 +17,7 @@ import 'basic_text_layers.dart';
 import '../../../core/design/designer_ai_facade.dart' hide ImageUtils;
 import '../../auth/presentation/widgets/guest_auth_gate.dart';
 import '../../../core/design/template_photos.dart';
+import '../../../core/utils/permission_helper.dart';
 import '../../../core/design/craft_theme.dart';
 import '../../../shared/widgets/designer/common.dart';
 import '../../../shared/widgets/designer/top_notification.dart';
@@ -499,8 +500,9 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
         if (fake != null) {
           picked = await fake(slot.label);
         } else {
-          final f = await ImagePicker().pickImage(
+          final f = await AppPermissionHelper.pickImageSafely(
             source: ImageSource.gallery,
+            context: context,
             maxWidth: 2048,
             maxHeight: 2048,
             imageQuality: 95,

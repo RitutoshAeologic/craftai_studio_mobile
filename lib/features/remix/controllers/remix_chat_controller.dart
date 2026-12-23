@@ -286,9 +286,10 @@ class RemixChatController extends GetxController {
       }
       AppLogger.s('Remix prompt refined in ${turnResult.latencyMs}ms: "${turnResult.compiledPrompt}"', tag: 'REMIX_CHAT');
     } else if (result.failure != null &&
-        result.failure!.message.toLowerCase().contains('limit')) {
-      // Server enforced per-session or daily cap: remove optimistic bubble and notify user
+        _isLimitFailureMessage(result.failure!.message)) {
+      // Server enforced per-session or daily cap: remove optimistic bubble, restore input, and notify user
       messages.removeWhere((m) => m.id == optimisticMsgId);
+      inputController.text = clean;
       _showUserError(RemixValidationFailure(result.failure!.message));
     } else {
       // Graceful local compiler fallback
@@ -314,6 +315,15 @@ class RemixChatController extends GetxController {
 
     isSending.value = false;
     _scrollToBottom();
+  }
+
+  bool _isLimitFailureMessage(String message) {
+    final lower = message.toLowerCase();
+    return lower.contains('limit') ||
+        lower.contains('429') ||
+        lower.contains('402') ||
+        lower.contains('daily') ||
+        lower.contains('cap');
   }
 
   /// Synthesizes the image remix variation with wallet credit deduction & attribution

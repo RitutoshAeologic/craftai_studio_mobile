@@ -6,7 +6,6 @@ import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_dimens.dart';
 import '../../../../core/constants/app_text_styles.dart';
 import '../../../../core/network/api_config.dart';
-import '../../../../shared/widgets/app_button.dart';
 import '../../domain/failures/studio_failure.dart';
 
 /// [StudioErrorSheet] displays a user-friendly failure modal when generation
@@ -222,37 +221,68 @@ class StudioErrorSheet extends StatelessWidget {
 
             SizedBox(height: AppDimens.vSpacingXl),
 
-            // Action Buttons
-            Row(
+            // Action Buttons (Stacked pill convention matching app dialogs: Primary top, Dismiss bottom)
+            Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Expanded(
-                  child: AppButton(
-                    label: 'Dismiss',
-                    isOutlined: true,
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    Get.back();
+                    if (onSwitchToAuto != null) {
+                      onSwitchToAuto!();
+                    } else {
+                      onRetry();
+                    }
+                  },
+                  child: Container(
+                    width: double.infinity,
                     height: 50,
-                    borderRadius: 100,
-                    onPressed: () => Get.back(),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF946DF0), Color(0xFFE87DB3), Color(0xFFF3B178)],
+                      ),
+                      borderRadius: BorderRadius.circular(100),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          onSwitchToAuto != null ? Icons.auto_awesome_rounded : Icons.refresh_rounded,
+                          color: Colors.black,
+                          size: 18.sp,
+                        ),
+                        SizedBox(width: 8.w),
+                        Text(
+                          onSwitchToAuto != null ? 'Use Auto' : 'Retry',
+                          style: AppTextStyles.titleSmall.copyWith(
+                            color: Colors.black,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                SizedBox(width: AppDimens.spacingMd),
-                Expanded(
-                  child: AppButton(
-                    label: onSwitchToAuto != null ? 'Use Auto' : 'Retry',
+                const SizedBox(height: 10),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => Get.back(),
+                  child: Container(
+                    width: double.infinity,
                     height: 50,
-                    borderRadius: 100,
-                    icon: Icon(
-                      onSwitchToAuto != null ? Icons.auto_awesome_rounded : Icons.refresh_rounded,
-                      color: Colors.white,
-                      size: 18.sp,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2C2C2E),
+                      borderRadius: BorderRadius.circular(100),
                     ),
-                    onPressed: () {
-                      Get.back();
-                      if (onSwitchToAuto != null) {
-                        onSwitchToAuto!();
-                      } else {
-                        onRetry();
-                      }
-                    },
+                    alignment: Alignment.center,
+                    child: Text(
+                      'Dismiss',
+                      style: AppTextStyles.titleSmall.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
               ],

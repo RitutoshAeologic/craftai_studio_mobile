@@ -440,10 +440,12 @@ class ShellController extends GetxController with WidgetsBindingObserver {
   /// Cleans up in-memory wallet balances, secure cache, and closes Realtime sync on user sign-out
   void clearLocalData() {
     _unsubscribeUserSync();
-    final uid = _supabase?.auth.currentUser?.id;
-    if (uid != null && uid.isNotEmpty) {
-      _secureStorage.delete(key: 'craftai_credits_$uid');
-    }
+    try {
+      final uid = SupabaseService.client.auth.currentUser?.id;
+      if (uid != null && uid.isNotEmpty) {
+        _storage.delete(key: 'craftai_credits_$uid');
+      }
+    } catch (_) {}
     userCredits.value = 0.0;
     isWalletLoaded.value = false;
     isWalletLoading.value = false;

@@ -12,6 +12,10 @@ class AppTheme {
       canvasColor: AppColors.background,
       cardColor: AppColors.card,
       dividerColor: AppColors.border,
+      splashFactory: NoSplash.splashFactory,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      hoverColor: Colors.transparent,
       colorScheme: ColorScheme(
         brightness: isDark ? Brightness.dark : Brightness.light,
         primary: AppColors.primary,

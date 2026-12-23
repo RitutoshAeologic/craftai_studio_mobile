@@ -480,31 +480,43 @@ class _RemixChatViewState extends State<RemixChatView> {
               final _ = controller.promptLength.value;
               final isSelected = controller.isTagActive(chip);
 
-              return ActionChip(
-                avatar: isSelected
-                    ? Icon(
-                        Icons.check_rounded,
-                        size: 13.sp,
-                        color: AppColors.primary,
-                      )
-                    : null,
-                label: Text(chip),
-                labelStyle: AppTextStyles.captionXs.copyWith(
-                  color: isSelected ? AppColors.primary : AppColors.textSecondary,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                ),
-                backgroundColor: isSelected
-                    ? AppColors.primary.withValues(alpha: 0.12)
-                    : AppColors.surface,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppDimens.radiusRound),
-                  side: BorderSide(
-                    color: isSelected ? AppColors.primary : AppColors.border,
-                    width: isSelected ? 1.4 : 1.0,
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => controller.addModifierTag(chip),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? AppColors.primary.withValues(alpha: 0.12)
+                        : AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppDimens.radiusRound),
+                    border: Border.all(
+                      color: isSelected ? AppColors.primary : AppColors.border,
+                      width: isSelected ? 1.4 : 1.0,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (isSelected) ...[
+                        Icon(
+                          Icons.check_rounded,
+                          size: 13.sp,
+                          color: AppColors.primary,
+                        ),
+                        SizedBox(width: 4.w),
+                      ],
+                      Text(
+                        chip,
+                        style: AppTextStyles.captionXs.copyWith(
+                          color: isSelected ? AppColors.primary : AppColors.textSecondary,
+                          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 0),
-                onPressed: () => controller.addModifierTag(chip),
               );
             });
           },

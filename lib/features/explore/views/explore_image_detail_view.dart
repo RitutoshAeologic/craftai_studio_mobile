@@ -323,17 +323,17 @@ class _ExploreImageDetailViewState extends State<ExploreImageDetailView> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.category_outlined, size: 12.sp, color: Colors.white),
+                        Icon(Icons.category_outlined, size: 12.sp, color: Colors.black),
                         SizedBox(width: 4.w),
                         Text(
                           widget.card.category,
                           style: AppTextStyles.captionBold.copyWith(
-                            color: Colors.white,
+                            color: Colors.black,
                             fontSize: 11.sp,
                           ),
                         ),
                         SizedBox(width: 2.w),
-                        Icon(Icons.chevron_right, size: 14.sp, color: Colors.white),
+                        Icon(Icons.chevron_right, size: 14.sp, color: Colors.black),
                       ],
                     ),
                   ),
@@ -823,9 +823,11 @@ class _ExploreImageDetailViewState extends State<ExploreImageDetailView> {
                       },
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.primary,
+                        splashFactory: NoSplash.splashFactory,
+                        overlayColor: Colors.transparent,
                         side: BorderSide(color: AppColors.primary.withValues(alpha: 0.5)),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppDimens.radiusMd),
+                          borderRadius: BorderRadius.circular(100),
                         ),
                       ),
                       icon: const Icon(Icons.auto_fix_high, size: 16),
@@ -852,9 +854,11 @@ class _ExploreImageDetailViewState extends State<ExploreImageDetailView> {
                         backgroundColor: AppColors.purpleAccent.withValues(alpha: 0.15),
                         foregroundColor: AppColors.purpleAccent,
                         elevation: 0,
+                        splashFactory: NoSplash.splashFactory,
+                        overlayColor: Colors.transparent,
                         side: BorderSide(color: AppColors.purpleAccent.withValues(alpha: 0.4)),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppDimens.radiusMd),
+                          borderRadius: BorderRadius.circular(100),
                         ),
                       ),
                       icon: const Icon(Icons.face_retouching_natural, size: 16),
@@ -895,18 +899,20 @@ class _ExploreImageDetailViewState extends State<ExploreImageDetailView> {
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
-                  foregroundColor: Colors.white,
+                  foregroundColor: Colors.black,
                   elevation: 0,
+                  splashFactory: NoSplash.splashFactory,
+                  overlayColor: Colors.transparent,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppDimens.radiusMd),
+                    borderRadius: BorderRadius.circular(100),
                   ),
                 ),
-                icon: const Icon(Icons.shuffle_rounded, size: 18),
+                icon: const Icon(Icons.shuffle_rounded, size: 18, color: Colors.black),
                 label: Text(
                   'Remix in Lab (Chat)',
                   style: AppTextStyles.titleSmall.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: Colors.white,
+                    color: Colors.black,
                     fontSize: 14.sp,
                   ),
                 ),
