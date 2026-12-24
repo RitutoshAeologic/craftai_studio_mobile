@@ -61,6 +61,7 @@ class ExploreController extends GetxController {
 
   /// Active pagination page index (0-indexed)
   final RxInt currentPage = 0.obs;
+  final Set<String> _likingInFlight = <String>{};
 
   /// Whether initial cards are being fetched or refreshed
   final RxBool isInitialLoading = false.obs;
@@ -579,36 +580,42 @@ class ExploreController extends GetxController {
       _repository.toggleLike(id, isLiked);
 
   Future<void> toggleLike(String id) async {
-    final idx = cards.indexWhere((c) => c.id == id);
-    if (idx != -1) {
-      final card = cards[idx];
-      final newLiked = !card.isLiked;
-      cards[idx] = card.copyWith(
-        isLiked: newLiked,
-        likeCount: (newLiked ? card.likeCount + 1 : card.likeCount - 1).clamp(0, 9999999),
-      );
-      final next = {...feedLikes.value};
-      if (newLiked) {
-        next.add(id);
-      } else {
-        next.remove(id);
-      }
-      feedLikes.value = next;
-      final ok = await _repository.toggleLike(id, newLiked);
-      if (!ok) {
-        // Revert optimistic update if Supabase sync failed
-        final revertIdx = cards.indexWhere((c) => c.id == id);
-        if (revertIdx != -1) {
-          cards[revertIdx] = card;
-        }
-        final reverted = {...feedLikes.value};
-        if (card.isLiked) {
-          reverted.add(id);
+    if (_likingInFlight.contains(id)) return;
+    _likingInFlight.add(id);
+    try {
+      final idx = cards.indexWhere((c) => c.id == id);
+      if (idx != -1) {
+        final card = cards[idx];
+        final newLiked = !card.isLiked;
+        cards[idx] = card.copyWith(
+          isLiked: newLiked,
+          likeCount: (newLiked ? card.likeCount + 1 : card.likeCount - 1).clamp(0, 9999999),
+        );
+        final next = {...feedLikes.value};
+        if (newLiked) {
+          next.add(id);
         } else {
-          reverted.remove(id);
+          next.remove(id);
         }
-        feedLikes.value = reverted;
+        feedLikes.value = next;
+        final ok = await _repository.toggleLike(id, newLiked);
+        if (!ok) {
+          // Revert optimistic update if Supabase sync failed
+          final revertIdx = cards.indexWhere((c) => c.id == id);
+          if (revertIdx != -1) {
+            cards[revertIdx] = card;
+          }
+          final reverted = {...feedLikes.value};
+          if (card.isLiked) {
+            reverted.add(id);
+          } else {
+            reverted.remove(id);
+          }
+          feedLikes.value = reverted;
+        }
       }
+    } finally {
+      _likingInFlight.remove(id);
     }
   }
 
@@ -650,14 +657,11 @@ class ExploreController extends GetxController {
         source: ImageSource.gallery,
       );
       if (picked != null) {
-        return await ImageUploadTracker.run<bool>(() async {
-              final studioCtrl = Get.find<StudioController>();
-              final shellCtrl = Get.find<ShellController>();
-              studioCtrl.remixOnMyPhoto(card, File(picked.path));
-              shellCtrl.switchTab(1); // switch to studio
-              return true;
-            }, label: 'Uploading photo...') ??
-            true;
+        final studioCtrl = Get.find<StudioController>();
+        final shellCtrl = Get.find<ShellController>();
+        studioCtrl.remixOnMyPhoto(card, File(picked.path));
+        shellCtrl.switchTab(1); // switch to studio
+        return true;
       }
       return false;
     });

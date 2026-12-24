@@ -55,7 +55,7 @@ class _PhotoColorizerViewState extends State<PhotoColorizerView> {
 
   Future<void> _pickImage(ImageSource source) async {
     final file = await controller.pickImage(source);
-    if (file != null) {
+    if (file != null && mounted) {
       setState(() {
         _imagePath = file.path;
         _colorizedImageUrl = null;

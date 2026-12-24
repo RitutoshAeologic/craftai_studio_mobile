@@ -17,6 +17,7 @@ import '../../../library/controllers/collection_controller.dart';
 import '../../../onboarding/controllers/onboarding_controller.dart';
 import '../../../shell/controllers/shell_controller.dart';
 import '../../../studio/presentation/controllers/studio_controller.dart';
+import '../../../tools/controllers/tools_controller.dart';
 import '../../../explore/controllers/explore_controller.dart';
 import '../../../../shared/widgets/designer/feed_card.dart' show feedLikes;
 
@@ -632,6 +633,9 @@ class AuthController extends GetxController {
     }
     if (Get.isRegistered<StudioController>()) {
       Get.find<StudioController>().clearSession();
+    }
+    if (Get.isRegistered<ToolsController>()) {
+      Get.find<ToolsController>().clearActiveSession();
     }
     LibraryStore.instance.clear();
     if (Get.isRegistered<OnboardingController>()) {

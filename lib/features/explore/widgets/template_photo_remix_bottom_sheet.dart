@@ -43,12 +43,9 @@ class TemplatePhotoRemixBottomSheet extends StatelessWidget {
         ? Get.find<StudioController>()
         : Get.put(StudioController());
 
-    await ImageUploadTracker.run(
-      () => studioCtrl.startTemplateRemixGeneration(
-        template: template,
-        userPhoto: File(pickedFile.path),
-      ),
-      label: 'Uploading photo...',
+    await studioCtrl.startTemplateRemixGeneration(
+      template: template,
+      userPhoto: File(pickedFile.path),
     );
   }
 

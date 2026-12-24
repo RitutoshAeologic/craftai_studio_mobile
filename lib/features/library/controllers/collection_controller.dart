@@ -16,6 +16,8 @@ class CollectionController extends GetxController {
   final RxMap<String, List<Map<String, dynamic>>> collectionItemsCache = <String, List<Map<String, dynamic>>>{}.obs;
 
   final RxBool isLoading = false.obs;
+  final Set<String> _deletingCollectionIds = <String>{};
+  final Set<String> _togglingSaveKeys = <String>{};
 
   static final RegExp _uuidRegex = RegExp(
     r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
@@ -151,6 +153,8 @@ class CollectionController extends GetxController {
 
   /// Deletes a collection folder from local state and Supabase
   Future<bool> deleteCollection(String collectionId) async {
+    if (_deletingCollectionIds.contains(collectionId)) return false;
+    _deletingCollectionIds.add(collectionId);
     HapticFeedback.lightImpact();
 
     // Optimistic local state removal
@@ -189,6 +193,8 @@ class CollectionController extends GetxController {
     } catch (e) {
       AppLogger.e('Failed to delete collection from Supabase: $e', tag: 'COLLECTIONS');
       return false;
+    } finally {
+      _deletingCollectionIds.remove(collectionId);
     }
     return true;
   }
@@ -303,6 +309,10 @@ class CollectionController extends GetxController {
     required String itemId,
     required String imageUrl,
   }) async {
+    final opKey = '$collectionId::$itemId';
+    if (_togglingSaveKeys.contains(opKey)) return;
+    _togglingSaveKeys.add(opKey);
+    try {
     HapticFeedback.lightImpact();
     final currentSet = itemCollectionMap[itemId] ?? <String>{};
     final isAlreadySaved = currentSet.contains(collectionId);
@@ -438,6 +448,9 @@ class CollectionController extends GetxController {
       }
     } catch (e) {
       AppLogger.e('Supabase collection sync error: $e', tag: 'COLLECTIONS');
+    }
+    } finally {
+      _togglingSaveKeys.remove(opKey);
     }
   }
 }

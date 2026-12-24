@@ -172,14 +172,10 @@ class _TemplateScreenState extends State<TemplateScreen> {
           files = pickedMulti;
         }
         if (files.isEmpty || !mounted) return;
-        final kept = await ImageUploadTracker.run<List<String>>(
-              () async => [
-                for (final f in files.take(room))
-                  fake != null ? f.path : await TemplatePhotos.instance.add(f.path),
-              ],
-              label: 'Preparing photo...',
-            ) ??
-            const <String>[];
+        final kept = <String>[
+          for (final f in files.take(room))
+            fake != null ? f.path : await TemplatePhotos.instance.add(f.path),
+        ];
         if (!mounted) return;
         setState(() {
           if (replace) _photos.clear();

@@ -37,6 +37,7 @@ class LibraryController extends GetxController {
 
   /// Initial or full refresh loading indicator
   final RxBool isLoading = false.obs;
+  final Set<String> _unlockingJobIds = <String>{};
 
   /// Loading indicator for subsequent page load
   final RxBool isLoadingMore = false.obs;
@@ -155,56 +156,62 @@ class LibraryController extends GetxController {
 
   /// Unlocks 4K master export download
   Future<void> unlock4KDownload(JobModel job) async {
-    final shellCtrl = Get.find<ShellController>();
+    if (_unlockingJobIds.contains(job.jobId)) return;
+    _unlockingJobIds.add(job.jobId);
+    try {
+      final shellCtrl = Get.find<ShellController>();
 
-    if (job.isDownloadUnlocked) {
+      if (job.isDownloadUnlocked) {
+        if (job.previewUrl.isNotEmpty) {
+          await Clipboard.setData(ClipboardData(text: job.previewUrl));
+        }
+        Get.snackbar(
+          'Download Link Ready',
+          'High-resolution export link copied to clipboard.',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: AppColors.surface,
+          colorText: AppColors.primary,
+        );
+        return;
+      }
+
+      if (shellCtrl.userCredits.value < job.downloadCost) {
+        Get.snackbar('Insufficient Credits', 'Unlocking 4K Master requires ${job.downloadCost} credits.');
+        return;
+      }
+
+      final ok = await _repository.unlock4KDownload(job.jobId);
+      if (!ok) {
+        Get.snackbar(
+          'Unlock Failed',
+          'Could not verify 4K unlock with cloud storage. No credits deducted.',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: AppColors.surface,
+          colorText: AppColors.accentError,
+        );
+        return;
+      }
+
+      shellCtrl.deductCredits(job.downloadCost);
+      final idx = myCreations.indexWhere((j) => j.jobId == job.jobId);
+      if (idx != -1) {
+        myCreations[idx] = job.copyWith(isDownloadUnlocked: true);
+      }
+
       if (job.previewUrl.isNotEmpty) {
         await Clipboard.setData(ClipboardData(text: job.previewUrl));
       }
+
       Get.snackbar(
-        'Download Link Ready',
-        'High-resolution export link copied to clipboard.',
+        '4K Master Unlocked! ✨',
+        '${job.downloadCost} credits deducted. High-resolution link copied to clipboard.',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: AppColors.surface,
         colorText: AppColors.primary,
       );
-      return;
+    } finally {
+      _unlockingJobIds.remove(job.jobId);
     }
-
-    if (shellCtrl.userCredits.value < job.downloadCost) {
-      Get.snackbar('Insufficient Credits', 'Unlocking 4K Master requires ${job.downloadCost} credits.');
-      return;
-    }
-
-    final ok = await _repository.unlock4KDownload(job.jobId);
-    if (!ok) {
-      Get.snackbar(
-        'Unlock Failed',
-        'Could not verify 4K unlock with cloud storage. No credits deducted.',
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: AppColors.surface,
-        colorText: AppColors.accentError,
-      );
-      return;
-    }
-
-    shellCtrl.deductCredits(job.downloadCost);
-    final idx = myCreations.indexWhere((j) => j.jobId == job.jobId);
-    if (idx != -1) {
-      myCreations[idx] = job.copyWith(isDownloadUnlocked: true);
-    }
-
-    if (job.previewUrl.isNotEmpty) {
-      await Clipboard.setData(ClipboardData(text: job.previewUrl));
-    }
-
-    Get.snackbar(
-      '4K Master Unlocked! ✨',
-      '${job.downloadCost} credits deducted. High-resolution link copied to clipboard.',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: AppColors.surface,
-      colorText: AppColors.primary,
-    );
   }
 
   /// Permanently deletes an image from Cloud Storage, database records, and local state.

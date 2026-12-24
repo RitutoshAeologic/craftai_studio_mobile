@@ -647,7 +647,7 @@ class _MarketingPosterSheetState extends State<MarketingPosterSheet> {
                 onTap: () async {
                   Navigator.pop(ctx);
                   final file = await controller.pickImage(ImageSource.gallery);
-                  if (file != null) {
+                  if (file != null && mounted) {
                     setState(() => _selectedImagePath = file.path);
                   }
                 },
@@ -658,7 +658,7 @@ class _MarketingPosterSheetState extends State<MarketingPosterSheet> {
                 onTap: () async {
                   Navigator.pop(ctx);
                   final file = await controller.pickImage(ImageSource.camera);
-                  if (file != null) {
+                  if (file != null && mounted) {
                     setState(() => _selectedImagePath = file.path);
                   }
                 },

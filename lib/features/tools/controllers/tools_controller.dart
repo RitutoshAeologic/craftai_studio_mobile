@@ -297,6 +297,7 @@ class ToolsController extends GetxController {
 
   /// Pre-flight guard for connectivity and credits
   bool _preflightCheck({required double requiredCredits}) {
+    if (isProcessing.value) return false;
     if (Get.isRegistered<NetworkService>() && !NetworkService.to.isConnected.value) {
       _showNotice('Offline Mode', 'Internet connection required for AI skills processing.');
       return false;

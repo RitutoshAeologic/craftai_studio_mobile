@@ -507,12 +507,7 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
             maxHeight: 2048,
             imageQuality: 95,
           );
-          picked = f == null
-              ? null
-              : await ImageUploadTracker.run<String>(
-                  () => TemplatePhotos.instance.add(f.path),
-                  label: 'Preparing photo...',
-                );
+          picked = f == null ? null : await TemplatePhotos.instance.add(f.path);
         }
         if (picked == null || !mounted) return;
         HapticFeedback.lightImpact();
