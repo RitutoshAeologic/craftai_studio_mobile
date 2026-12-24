@@ -28,6 +28,7 @@ dependencies:
   video_player: ^2.9.2
   path_provider: ^2.1.5
   gal: ^3.0.1
+  razorpay_flutter: ^1.4.7
 
 dependency_overrides:
   permission_handler_android: 13.0.1

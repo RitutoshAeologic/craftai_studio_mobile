@@ -64,13 +64,27 @@ class _CreditsBillingViewState extends State<CreditsBillingView> {
   }
 
   void _onRechargeTap() {
-    if (_walletCtrl.packages.isEmpty) return;
+    if (_walletCtrl.packages.isEmpty || _walletCtrl.isPurchasing.value) return;
     final idx = _selectedPackIndex.clamp(0, _walletCtrl.packages.length - 1);
     final pack = _walletCtrl.packages[idx];
-    TopNotification.show(
-      context,
-      '${pack.name} (${pack.formattedCredits} credits · ${pack.priceInrLabel}) — Top up via CraftAI Studio Web to sync credits instantly.',
-      kind: NotifyKind.info,
+    _walletCtrl.purchasePackage(
+      pack,
+      onSuccess: (added) {
+        if (!mounted) return;
+        TopNotification.show(
+          context,
+          'Payment successful! +$added credits added.',
+          kind: NotifyKind.success,
+        );
+      },
+      onError: (msg) {
+        if (!mounted) return;
+        TopNotification.show(
+          context,
+          msg,
+          kind: NotifyKind.error,
+        );
+      },
     );
   }
 

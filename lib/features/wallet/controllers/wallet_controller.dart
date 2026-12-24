@@ -1,5 +1,9 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart' show Color;
 import 'package:get/get.dart';
 import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
+import 'package:craftai_studio_mobile/core/network/api_client.dart';
+import 'package:craftai_studio_mobile/core/services/payment_service.dart';
 import 'package:craftai_studio_mobile/core/services/supabase_service.dart';
 import 'package:craftai_studio_mobile/core/utils/app_logger.dart';
 import 'package:craftai_studio_mobile/data/models/wallet_model.dart';
@@ -78,6 +82,7 @@ class WalletLedgerItem {
 
 class WalletController extends GetxController {
   final ShellController shellCtrl = Get.find<ShellController>();
+  final PaymentService _paymentService = PaymentService();
 
   static const List<CreditPackageModel> canonicalPackages = [
     CreditPackageModel(
@@ -123,6 +128,7 @@ class WalletController extends GetxController {
   final RxList<WalletLedgerItem> ledgerItems = <WalletLedgerItem>[].obs;
   final RxBool isLoadingPackages = false.obs;
   final RxBool isLoadingLedger = false.obs;
+  final RxBool isPurchasing = false.obs;
 
   Rx<WalletModel> get wallet => shellCtrl.walletModel;
 
@@ -130,6 +136,12 @@ class WalletController extends GetxController {
   void onInit() {
     super.onInit();
     refreshAll();
+  }
+
+  @override
+  void onClose() {
+    _paymentService.dispose();
+    super.onClose();
   }
 
   Future<void> refreshAll() async {
@@ -184,13 +196,124 @@ class WalletController extends GetxController {
     }
   }
 
+  Future<void> purchasePackage(
+    CreditPackageModel pkg, {
+    void Function(int creditsAdded)? onSuccess,
+    void Function(String message)? onError,
+  }) async {
+    if (isPurchasing.value) return;
+
+    final user = SupabaseService.client.auth.currentUser;
+    if (user == null) {
+      const msg = 'Please sign in to purchase credits.';
+      onError?.call(msg);
+      return;
+    }
+
+    isPurchasing.value = true;
+    try {
+      final orderRes = await ApiClient.client.post(
+        '/payments/create-order',
+        data: {'package_id': pkg.packageId},
+      );
+      final orderData = Map<String, dynamic>.from(orderRes.data as Map);
+      final orderId = (orderData['order_id'] ?? '').toString();
+      final amountPaise = (orderData['amount_paise'] as num?)?.toInt() ?? (pkg.priceInr * 100).round();
+      final keyId = (orderData['key_id'] ?? '').toString();
+      final totalCredits = (orderData['total_credits'] as num?)?.toInt() ?? pkg.totalCredits;
+
+      if (orderId.isEmpty || keyId.isEmpty) {
+        throw Exception('Invalid order response from server.');
+      }
+
+      _paymentService.openCheckout(
+        keyId: keyId,
+        orderId: orderId,
+        amountPaise: amountPaise,
+        packageName: pkg.name,
+        totalCredits: totalCredits,
+        userEmail: user.email ?? '',
+        onSuccess: (response) async {
+          try {
+            await ApiClient.client.post(
+              '/payments/verify',
+              data: {
+                'package_id': pkg.packageId,
+                'razorpay_order_id': response.orderId ?? orderId,
+                'razorpay_payment_id': response.paymentId ?? '',
+                'razorpay_signature': response.signature ?? '',
+              },
+            );
+            await refreshAll();
+            isPurchasing.value = false;
+            onSuccess?.call(totalCredits);
+          } catch (verifyErr) {
+            isPurchasing.value = false;
+            final errMsg = _extractDioError(verifyErr, 'Payment verification failed. Please contact support.');
+            onError?.call(errMsg);
+          }
+        },
+        onError: (failure) {
+          isPurchasing.value = false;
+          final msg = failure.message?.isNotEmpty == true
+              ? failure.message!
+              : 'Payment was cancelled or declined.';
+          onError?.call(msg);
+        },
+        onExternalWallet: (walletResp) {
+          isPurchasing.value = false;
+          AppLogger.d('External wallet selected: ${walletResp.walletName}', tag: 'WALLET');
+        },
+      );
+    } catch (e) {
+      isPurchasing.value = false;
+      final errMsg = _extractDioError(e, 'Could not start Razorpay checkout. Please try again.');
+      onError?.call(errMsg);
+    }
+  }
+
+  String _extractDioError(Object err, String fallback) {
+    if (err is DioException) {
+      final data = err.response?.data;
+      if (data is Map && data['detail'] != null) {
+        return data['detail'].toString();
+      }
+    }
+    return fallback;
+  }
+
   void buyCreditPack(String name, double credits, double priceInr) {
-    Get.snackbar(
-      'Top Up via CraftAI Web',
-      'Selected $name (${credits.toInt()} Credits • ₹${priceInr.toInt()}). Complete Razorpay checkout on CraftAI Studio Web — credits sync instantly!',
-      snackPosition: SnackPosition.BOTTOM,
-      backgroundColor: AppColors.surface,
-      colorText: AppColors.textPrimary,
+    final pkg = packages.firstWhereOrNull((p) => p.name == name || p.priceInr == priceInr) ??
+        CreditPackageModel(
+          packageId: 'pack_starter_99',
+          name: name,
+          priceInr: priceInr,
+          priceUsd: 0,
+          credits: credits.toInt(),
+          bonusCredits: 0,
+          badge: '',
+        );
+
+    purchasePackage(
+      pkg,
+      onSuccess: (added) {
+        Get.snackbar(
+          'Credits Added',
+          '+$added Credits added to your CraftAI wallet!',
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: AppColors.surface,
+          colorText: const Color(0xFF10B981),
+        );
+      },
+      onError: (msg) {
+        Get.snackbar(
+          'Payment Notice',
+          msg,
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: AppColors.surface,
+          colorText: AppColors.accentWarning,
+        );
+      },
     );
   }
 
