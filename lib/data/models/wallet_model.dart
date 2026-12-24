@@ -17,7 +17,7 @@ class WalletModel {
     return WalletModel(
       purchasedBalance: (json['purchased_balance'] as num?)?.toDouble() ?? 0.0,
       earnedRoyaltyBalance: (json['earned_royalty_balance'] as num?)?.toDouble() ?? 0.0,
-      freeDailyBalance: (json['free_daily_balance'] as num?)?.toDouble() ?? 0.0,
+      freeDailyBalance: ((json['welcome_credits_balance'] ?? json['free_daily_balance']) as num?)?.toDouble() ?? 0.0,
       totalGenerations: (json['total_generations'] as num?)?.toInt() ?? 0,
       totalRoyaltiesEarned: (json['total_royalties_earned'] as num?)?.toDouble() ?? 0.0,
     );
@@ -27,6 +27,7 @@ class WalletModel {
     return {
       'purchased_balance': purchasedBalance,
       'earned_royalty_balance': earnedRoyaltyBalance,
+      'welcome_credits_balance': freeDailyBalance,
       'free_daily_balance': freeDailyBalance,
       'total_generations': totalGenerations,
       'total_royalties_earned': totalRoyaltiesEarned,

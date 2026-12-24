@@ -98,7 +98,7 @@ class ShellController extends GetxController with WidgetsBindingObserver {
               if (row.isNotEmpty) {
                 final purchased = (row['purchased_balance'] as num?)?.toDouble() ?? 0.0;
                 final royalty = (row['earned_royalty_balance'] as num?)?.toDouble() ?? 0.0;
-                final free = (row['free_daily_balance'] as num?)?.toDouble() ?? 0.0;
+                final free = ((row['welcome_credits_balance'] ?? row['free_daily_balance']) as num?)?.toDouble() ?? 0.0;
                 userCredits.value = purchased + royalty + free;
                 walletModel.value = WalletModel(
                   purchasedBalance: purchased,
@@ -327,6 +327,7 @@ class ShellController extends GetxController with WidgetsBindingObserver {
         try {
           await SupabaseService.client.from('wallets').upsert({
             'user_id': user.id,
+            'welcome_credits_balance': 500.0,
             'free_daily_balance': 500.0,
             'purchased_balance': 0.0,
             'earned_royalty_balance': 0.0,
