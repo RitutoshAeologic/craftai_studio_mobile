@@ -105,25 +105,20 @@ class WalletTopUpSheet extends StatelessWidget {
               style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
             ),
             SizedBox(height: AppDimens.vSpacingMd),
-            _buildQuickPack(
-              title: 'Starter Pack',
-              credits: 100,
-              price: 1.99,
-              controller: walletCtrl,
-            ),
-            _buildQuickPack(
-              title: 'Creator Pack (Popular)',
-              credits: 300,
-              price: 4.99,
-              controller: walletCtrl,
-              isHighlight: true,
-            ),
-            _buildQuickPack(
-              title: 'Pro Studio Pack',
-              credits: 750,
-              price: 9.99,
-              controller: walletCtrl,
-            ),
+            Obx(() => Column(
+                  children: walletCtrl.packages
+                      .take(3)
+                      .map(
+                        (pkg) => _buildQuickPack(
+                          title: pkg.name,
+                          credits: pkg.totalCredits.toDouble(),
+                          price: pkg.priceInr,
+                          controller: walletCtrl,
+                          isHighlight: pkg.isPopular,
+                        ),
+                      )
+                      .toList(),
+                )),
             SizedBox(height: AppDimens.vSpacingSm),
             OutlinedButton(
               onPressed: () {
@@ -188,10 +183,10 @@ class WalletTopUpSheet extends StatelessWidget {
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: isHighlight ? AppColors.primary : AppColors.surface,
-              foregroundColor: isHighlight ? Colors.white : AppColors.textPrimary,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppDimens.radiusSm)),
+              foregroundColor: isHighlight ? Colors.black : AppColors.textPrimary,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
             ),
-            child: Text('\$${price.toStringAsFixed(2)}', style: AppTextStyles.captionBold),
+            child: Text('₹${price.toInt()}', style: AppTextStyles.captionBold),
           ),
         ],
       ),

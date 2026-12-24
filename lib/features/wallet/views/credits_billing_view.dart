@@ -5,6 +5,8 @@ import '../../../core/design/craft_theme.dart';
 import '../../../core/routes/app_routes.dart';
 import '../../../shared/widgets/designer/common.dart';
 import '../../../shared/widgets/designer/top_notification.dart';
+import '../../shell/controllers/shell_controller.dart';
+import '../controllers/wallet_controller.dart';
 import 'plans_view.dart';
 
 class _CreditPack {
@@ -19,16 +21,6 @@ class _CreditPack {
   final bool isPopular;
 }
 
-class _TransactionItem {
-  const _TransactionItem({
-    required this.title,
-    required this.amount,
-  });
-
-  final String title;
-  final String amount;
-}
-
 /// UI screen for **Profile — Credits & Billing**, styled with the app's dark
 /// glass theme, gradient accents, and `BrandPill` actions.
 class CreditsBillingView extends StatefulWidget {
@@ -39,18 +31,27 @@ class CreditsBillingView extends StatefulWidget {
 }
 
 class _CreditsBillingViewState extends State<CreditsBillingView> {
-  static const List<_CreditPack> _packs = [
-    _CreditPack(creditsLabel: '100', priceLabel: '\$4.99'),
-    _CreditPack(creditsLabel: '500', priceLabel: '\$19.99', isPopular: true),
-    _CreditPack(creditsLabel: '1,500', priceLabel: '\$49.99'),
-  ];
-
-  static const List<_TransactionItem> _transactions = [
-    _TransactionItem(title: '500 credits · 02 Dec', amount: '\$19.99'),
-    _TransactionItem(title: '100 credits · 14 Nov', amount: '\$4.99'),
-  ];
-
+  late final WalletController _walletCtrl;
   int _selectedPackIndex = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _walletCtrl = Get.isRegistered<WalletController>()
+        ? Get.find<WalletController>()
+        : Get.put(WalletController());
+    _walletCtrl.refreshAll();
+  }
+
+  List<_CreditPack> get _packs => _walletCtrl.packages
+      .map(
+        (p) => _CreditPack(
+          creditsLabel: p.formattedCredits,
+          priceLabel: p.priceInrLabel,
+          isPopular: p.isPopular,
+        ),
+      )
+      .toList();
 
   void _openPlans() {
     if (Get.routeTree.routes.any((r) => r.name == AppRoutes.plans)) {
@@ -63,10 +64,12 @@ class _CreditsBillingViewState extends State<CreditsBillingView> {
   }
 
   void _onRechargeTap() {
-    final pack = _packs[_selectedPackIndex];
+    if (_walletCtrl.packages.isEmpty) return;
+    final idx = _selectedPackIndex.clamp(0, _walletCtrl.packages.length - 1);
+    final pack = _walletCtrl.packages[idx];
     TopNotification.show(
       context,
-      'Selected ${pack.creditsLabel} credits (${pack.priceLabel})',
+      '${pack.name} (${pack.formattedCredits} credits · ${pack.priceInrLabel}) — Top up via CraftAI Studio Web to sync credits instantly.',
       kind: NotifyKind.info,
     );
   }
@@ -198,15 +201,20 @@ class _CreditsBillingViewState extends State<CreditsBillingView> {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                Text(
-                  '240',
-                  style: AppText.inter(
-                    size: 40,
-                    weight: FontWeight.w700,
-                    color: Colors.white,
-                    height: 1.1,
-                  ),
-                ),
+                Obx(() {
+                  final liveCredits = Get.isRegistered<ShellController>()
+                      ? ShellController.to.walletModel.value.totalSpendable.round()
+                      : _walletCtrl.wallet.value.totalSpendable.round();
+                  return Text(
+                    '$liveCredits',
+                    style: AppText.inter(
+                      size: 40,
+                      weight: FontWeight.w700,
+                      color: Colors.white,
+                      height: 1.1,
+                    ),
+                  );
+                }),
                 const SizedBox(width: 8),
                 Text(
                   'credits',
@@ -218,38 +226,41 @@ class _CreditsBillingViewState extends State<CreditsBillingView> {
               ],
             ),
             const SizedBox(height: 14),
-            Row(
-              children: [
-                BrandPill(
-                  radius: 100,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 5,
-                    ),
-                    child: Text(
-                      'Basic Plan',
-                      style: AppText.inter(
-                        size: 12,
-                        weight: FontWeight.w600,
-                        color: Colors.black,
+            Obx(() {
+              final w = _walletCtrl.wallet.value;
+              return Row(
+                children: [
+                  BrandPill(
+                    radius: 100,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 5,
+                      ),
+                      child: Text(
+                        w.purchasedBalance > 0 ? 'Pro Credits' : 'Starter Plan',
+                        style: AppText.inter(
+                          size: 12,
+                          weight: FontWeight.w600,
+                          color: Colors.black,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Renews on 10 Jan 2027',
-                    style: AppText.inter(
-                      size: 13,
-                      color: AppColors.textMuted,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Purchased: ${w.purchasedBalance.toInt()} · Royalty: ${w.earnedRoyaltyBalance.toInt()}',
+                      style: AppText.inter(
+                        size: 13,
+                        color: AppColors.textMuted,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-              ],
-            ),
+                ],
+              );
+            }),
           ],
         ),
       ),
@@ -257,21 +268,25 @@ class _CreditsBillingViewState extends State<CreditsBillingView> {
   }
 
   Widget _buildCreditPackRow() {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        for (var i = 0; i < _packs.length; i++) ...[
-          if (i > 0) const SizedBox(width: 6),
-          Expanded(
-            child: _CreditPackCard(
-              pack: _packs[i],
-              selected: _selectedPackIndex == i,
-              onTap: () => setState(() => _selectedPackIndex = i),
+    return Obx(() {
+      final list = _packs;
+      if (list.isEmpty) return const SizedBox.shrink();
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (var i = 0; i < list.length; i++) ...[
+            if (i > 0) const SizedBox(width: 6),
+            Expanded(
+              child: _CreditPackCard(
+                pack: list[i],
+                selected: _selectedPackIndex == i,
+                onTap: () => setState(() => _selectedPackIndex = i),
+              ),
             ),
-          ),
+          ],
         ],
-      ],
-    );
+      );
+    });
   }
 
   Widget _buildBillingOptionsCard() {
@@ -305,43 +320,60 @@ class _CreditsBillingViewState extends State<CreditsBillingView> {
   }
 
   Widget _buildTransactionsCard() {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
-      child: Column(
-        children: [
-          for (var i = 0; i < _transactions.length; i++) ...[
-            if (i > 0) _rowDivider(),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              child: Row(
+    return Obx(() {
+      final txList = _walletCtrl.ledgerItems;
+      return Container(
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        ),
+        child: txList.isEmpty
+            ? Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                child: Text(
+                  'No credit transactions yet',
+                  style: AppText.inter(
+                    size: 14,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+              )
+            : Column(
                 children: [
-                  Expanded(
-                    child: Text(
-                      _transactions[i].title,
-                      style: AppText.inter(
-                        size: 14.5,
-                        color: Colors.white,
+                  for (var i = 0; i < txList.length; i++) ...[
+                    if (i > 0) _rowDivider(),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              txList[i].description,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.inter(
+                                size: 14.5,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '${txList[i].amount >= 0 ? '+' : ''}${txList[i].amount.toStringAsFixed(0)} Cr',
+                            style: AppText.inter(
+                              size: 14.5,
+                              color: txList[i].amount >= 0 ? const Color(0xFF10B981) : AppColors.textMuted,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                  Text(
-                    _transactions[i].amount,
-                    style: AppText.inter(
-                      size: 14.5,
-                      color: AppColors.textMuted,
-                    ),
-                  ),
+                  ],
                 ],
               ),
-            ),
-          ],
-        ],
-      ),
-    );
+      );
+    });
   }
 
   Widget _rowDivider() => Divider(

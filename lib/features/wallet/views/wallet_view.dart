@@ -128,11 +128,20 @@ class WalletView extends StatelessWidget {
             Text('Buy Credit Packs', style: TextStyle(fontSize: 15.sp, fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
             SizedBox(height: 12.h),
 
-            // Packs
-            _buildPackItem('Starter Pack', 100, 1.99, controller),
-            _buildPackItem('Creator Pack (Popular)', 300, 4.99, controller, isHighlight: true),
-            _buildPackItem('Pro Studio Pack', 750, 9.99, controller),
-            _buildPackItem('Agency / Master Pack', 2000, 19.99, controller),
+            // Packs (Live from Supabase credit_packages)
+            Obx(() => Column(
+                  children: controller.packages
+                      .map(
+                        (pkg) => _buildPackItem(
+                          pkg.name,
+                          pkg.totalCredits.toDouble(),
+                          pkg.priceInr,
+                          controller,
+                          isHighlight: pkg.isPopular,
+                        ),
+                      )
+                      .toList(),
+                )),
 
             SizedBox(height: 24.h),
             Divider(color: AppColors.border, height: 1.h),
@@ -245,7 +254,7 @@ class WalletView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold, color: isHighlight ? AppColors.primary : AppColors.textPrimary)),
-                Text('${credits.toInt()} Credits (\$${(price / credits).toStringAsFixed(3)} / Cr)', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.sp, color: AppColors.textMuted)),
+                Text('${credits.toInt()} Credits (₹${(price / credits).toStringAsFixed(2)} / Cr)', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.sp, color: AppColors.textMuted)),
               ],
             ),
           ),
@@ -254,10 +263,10 @@ class WalletView extends StatelessWidget {
             onPressed: () => ctrl.buyCreditPack(title, credits, price),
             style: ElevatedButton.styleFrom(
               backgroundColor: isHighlight ? AppColors.primary : AppColors.surfaceLight,
-              foregroundColor: isHighlight ? Colors.white : AppColors.textPrimary,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
+              foregroundColor: isHighlight ? Colors.black : AppColors.textPrimary,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(100)),
             ),
-            child: Text('\$${price.toStringAsFixed(2)}', style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold)),
+            child: Text('₹${price.toInt()}', style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
