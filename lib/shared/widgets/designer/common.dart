@@ -420,7 +420,12 @@ class AppHeader extends StatelessWidget {
                   label: isBasic ? 'Switch to Pro Mode' : 'Switch to Basic Mode',
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () => onboarding.toggleMode(),
+                    onTap: () async {
+                      await onboarding.toggleMode();
+                      if (context.mounted && Navigator.of(context).canPop()) {
+                        Navigator.of(context).popUntil((route) => route.isFirst);
+                      }
+                    },
                     child: GlassBox(
                       height: 34,
                       radius: 17,
