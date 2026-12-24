@@ -25,8 +25,8 @@ class ApiConfig {
       return apiBaseUrl;
     }
 
-    // Default fallback pointing to live Oracle Cloud backend server:
-    return 'http://130.210.0.250/api/v1';
+    // Default fallback pointing to live Oracle Cloud backend server (HTTPS):
+    return 'https://130.210.0.250.sslip.io/api/v1';
   }
 
   /// Optional remote fallback URL (e.g. an active ngrok tunnel or remote staging server).
