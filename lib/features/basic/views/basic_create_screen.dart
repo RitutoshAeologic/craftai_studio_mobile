@@ -543,7 +543,7 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
     }
     final service = GenerationService.instance;
     if (service.busy) {
-      _open(service.current!);
+      _toast('A generation is already in progress. Please wait for it to finish.');
       return;
     }
     HapticFeedback.mediumImpact();
@@ -625,7 +625,7 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
     }
     final service = GenerationService.instance;
     if (service.busy) {
-      _open(service.current!);
+      _toast('A generation is already in progress. Please wait for it to finish.');
       return;
     }
     HapticFeedback.mediumImpact();
