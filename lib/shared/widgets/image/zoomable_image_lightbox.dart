@@ -5,6 +5,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_dimens.dart';
 import '../../../core/constants/app_text_styles.dart';
+import '../designer/common.dart' show AppBackButton;
 import '../interactions/bouncy_tap.dart';
 
 /// [ZoomableImageLightbox] is a dedicated, full-screen image viewer supporting:
@@ -297,28 +298,13 @@ class _ZoomableImageLightboxState extends State<ZoomableImageLightbox>
                 opacity: _showControls ? 1.0 : 0.0,
                 child: Row(
                   children: [
-                    // Back / Close Button
-                    BouncyTap(
+                    // Back / Close Button (matches Settings grey glass AppBackButton)
+                    AppBackButton(
+                      isClose: true,
                       onTap: () {
                         HapticFeedback.lightImpact();
                         Navigator.of(context).pop();
                       },
-                      child: Container(
-                        padding: EdgeInsets.all(10.w),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.55),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.20),
-                            width: 1.w,
-                          ),
-                        ),
-                        child: Icon(
-                          Icons.close_rounded,
-                          size: 20.sp,
-                          color: Colors.white,
-                        ),
-                      ),
                     ),
                     SizedBox(width: 12.w),
 

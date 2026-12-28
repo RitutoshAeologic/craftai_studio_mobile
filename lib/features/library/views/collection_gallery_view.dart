@@ -40,8 +40,9 @@ class CollectionGalleryView extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        titleSpacing: 4.w,
-        leadingWidth: 64,
+        centerTitle: false,
+        titleSpacing: 12,
+        leadingWidth: 60,
         leading: Padding(
           padding: const EdgeInsets.only(left: 16),
           child: Center(child: AppBackButton(onTap: () => Get.back())),

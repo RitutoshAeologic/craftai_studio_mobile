@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:craftai_studio_mobile/core/constants/app_colors.dart';
+import 'package:craftai_studio_mobile/core/constants/app_dimens.dart';
+import 'package:craftai_studio_mobile/core/design/craft_theme.dart' show AppText;
+import 'package:craftai_studio_mobile/shared/widgets/designer/common.dart' show BrandPill;
 import 'package:craftai_studio_mobile/data/models/job_model.dart';
 import '../controllers/library_controller.dart';
 
@@ -49,9 +52,9 @@ class _DownloadPaywallSheetState extends State<DownloadPaywallSheet> {
               SizedBox(height: 16.h),
               SizedBox(
                 width: double.infinity,
-                height: 44.h,
-                child: ElevatedButton(
-                  onPressed: _isProcessing
+                height: AppDimens.footerButtonHeight,
+                child: GestureDetector(
+                  onTap: _isProcessing
                       ? null
                       : () async {
                           setState(() => _isProcessing = true);
@@ -66,26 +69,34 @@ class _DownloadPaywallSheetState extends State<DownloadPaywallSheet> {
                             }
                           }
                         },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10.r)),
+                  child: Opacity(
+                    opacity: _isProcessing ? 0.65 : 1.0,
+                    child: BrandPill(
+                      child: Center(
+                        child: _isProcessing
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(Colors.black),
+                                ),
+                              )
+                            : Text(
+                                widget.job.isDownloadUnlocked
+                                    ? 'Copy Download Link (Free)'
+                                    : 'Confirm & Unlock (${widget.job.downloadCost} Credits)',
+                                style: AppText.inter(
+                                  size: 15,
+                                  weight: FontWeight.w600,
+                                  color: Colors.black,
+                                  letterSpacing: AppText.track(15),
+                                  height: 1.2,
+                                ),
+                              ),
+                      ),
+                    ),
                   ),
-                  child: _isProcessing
-                      ? SizedBox(
-                          width: 18.r,
-                          height: 18.r,
-                          child: const CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                          ),
-                        )
-                      : Text(
-                          widget.job.isDownloadUnlocked
-                              ? 'Copy Download Link (Free)'
-                              : 'Confirm & Unlock (${widget.job.downloadCost} Credits)',
-                          style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold),
-                        ),
                 ),
               ),
             ],
