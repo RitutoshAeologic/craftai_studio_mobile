@@ -418,14 +418,14 @@ class _CreationDetailViewState extends State<CreationDetailView> {
                               children: [
                                 Icon(
                                   _isLiked ? Icons.favorite : Icons.favorite_border,
-                                  color: _isLiked ? AppColors.accentError : AppColors.textPrimary,
+                                  color: _isLiked ? Colors.white : AppColors.textPrimary,
                                   size: 18.sp,
                                 ),
                                 SizedBox(width: 4.w),
                                 Text(
                                   '$_likeCount',
                                   style: AppTextStyles.captionBold.copyWith(
-                                    color: _isLiked ? AppColors.accentError : AppColors.textPrimary,
+                                    color: _isLiked ? Colors.white : AppColors.textPrimary,
                                     fontSize: 12.sp,
                                   ),
                                 ),

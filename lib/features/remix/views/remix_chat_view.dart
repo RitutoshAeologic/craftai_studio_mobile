@@ -54,6 +54,7 @@ class _RemixChatViewState extends State<RemixChatView> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
+        centerTitle: false,
         titleSpacing: 12,
         leadingWidth: 60,
         leading: Padding(

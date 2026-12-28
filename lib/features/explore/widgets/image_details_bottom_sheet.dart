@@ -268,11 +268,11 @@ class _ImageDetailsBottomSheetState extends State<ImageDetailsBottomSheet> {
                       padding: EdgeInsets.symmetric(horizontal: 10.w),
                       decoration: BoxDecoration(
                         color: liveCard.isLiked
-                            ? AppColors.accentError.withValues(alpha: 0.1)
+                            ? Colors.white.withValues(alpha: 0.14)
                             : AppColors.surface,
                         borderRadius: BorderRadius.circular(AppDimens.radiusRound),
                         border: Border.all(
-                          color: liveCard.isLiked ? AppColors.accentError : AppColors.border,
+                          color: liveCard.isLiked ? Colors.white.withValues(alpha: 0.45) : AppColors.border,
                         ),
                       ),
                       child: Row(
@@ -281,13 +281,13 @@ class _ImageDetailsBottomSheetState extends State<ImageDetailsBottomSheet> {
                           Icon(
                             liveCard.isLiked ? Icons.favorite : Icons.favorite_border,
                             size: 18.sp,
-                            color: liveCard.isLiked ? AppColors.accentError : AppColors.textSecondary,
+                            color: liveCard.isLiked ? Colors.white : AppColors.textSecondary,
                           ),
                           SizedBox(width: 6.w),
                           Text(
                             '${liveCard.likeCount}',
                             style: AppTextStyles.captionBold.copyWith(
-                              color: liveCard.isLiked ? AppColors.accentError : AppColors.textSecondary,
+                              color: liveCard.isLiked ? Colors.white : AppColors.textSecondary,
                             ),
                           ),
                         ],
