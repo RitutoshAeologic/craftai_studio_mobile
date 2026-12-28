@@ -213,15 +213,6 @@ class _HomeShellState extends State<HomeShellView> with TickerProviderStateMixin
           // Liquid squash & stretch from speed: elongate along the direction
           // of travel and thin out vertically (area stays roughly constant).
           // Anchored at the trailing edge so the front looks pulled forward.
-          final speed = _fab.velocity * travel; // px per second, + = rightwards
-          // Soft saturation (x / (1 + x)) instead of a hard cap, so the
-          // stretch swells and relaxes smoothly; peaks around 15%.
-          final stretch = _jelly(speed);
-          // As the menu pours out of (or back into) the button, the button
-          // squashes softly upward — half the menu's stretch.
-          final push = _jelly(_menu.velocity * _menuTravel) * 0.5;
-          final sx = (1 + stretch) / (1 + push * 0.85);
-          final sy = (1 + push) / (1 + stretch * 0.85);
           final base = (0.55 + 0.45 * v).clamp(0.45, 1.0);
 
           return IgnorePointer(
@@ -234,14 +225,8 @@ class _HomeShellState extends State<HomeShellView> with TickerProviderStateMixin
                 opacity: ((v - 0.15) / 0.85).clamp(0.0, 1.0),
                 child: Transform.translate(
                   offset: Offset(dx, 0),
-                  child: Transform(
-                    alignment: push > stretch
-                        ? Alignment.bottomCenter
-                        : speed < 0
-                        ? Alignment
-                              .centerRight // moving left: trail is right
-                        : Alignment.centerLeft,
-                    transform: Matrix4.diagonal3Values(base * sx, base * sy, 1),
+                  child: Transform.scale(
+                    scale: base,
                     child: child,
                   ),
                 ),

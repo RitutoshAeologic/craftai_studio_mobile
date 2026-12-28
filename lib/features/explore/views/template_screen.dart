@@ -242,7 +242,6 @@ class _TemplateScreenState extends State<TemplateScreen> {
             ? 'Add a photo of yourself first'
             : 'Add a photo first',
       );
-      await _upload();
       return;
     }
     await CloudKeys.instance.load();

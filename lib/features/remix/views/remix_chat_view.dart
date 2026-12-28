@@ -54,8 +54,8 @@ class _RemixChatViewState extends State<RemixChatView> {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        titleSpacing: 0,
-        leadingWidth: 64,
+        titleSpacing: 12,
+        leadingWidth: 60,
         leading: Padding(
           padding: const EdgeInsets.only(left: 16),
           child: Center(child: AppBackButton(onTap: () => Get.back())),
@@ -557,7 +557,8 @@ class _RemixChatViewState extends State<RemixChatView> {
 
               // Send Button
               Obx(() {
-                final isBusy = controller.isSending.value || controller.isGenerating.value;
+                final isSending = controller.isSending.value;
+                final isBusy = isSending || controller.isGenerating.value;
                 final isLimitReached = controller.turnCount.value >= 5;
                 final isOverLimit = controller.promptLength.value > 500;
                 final isBlank = controller.inputController.text.trim().isEmpty;
@@ -566,7 +567,7 @@ class _RemixChatViewState extends State<RemixChatView> {
                   onPressed: isSendDisabled
                       ? null
                       : () => controller.sendInstruction(controller.inputController.text),
-                  icon: isBusy
+                  icon: isSending
                       ? SizedBox(
                           width: 18.w,
                           height: 18.w,
@@ -636,7 +637,9 @@ class _RemixChatViewState extends State<RemixChatView> {
       ),
       color: AppColors.surface,
       child: Obx(() {
-        final isBusy = controller.isGenerating.value || controller.isSending.value;
+        final isGenerating = controller.isGenerating.value;
+        final isSending = controller.isSending.value;
+        final isBusy = isGenerating || isSending;
         return GestureDetector(
           onTap: isBusy ? null : () => controller.generateRemix(),
           child: Opacity(
@@ -648,7 +651,7 @@ class _RemixChatViewState extends State<RemixChatView> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    if (isBusy)
+                    if (isGenerating)
                       SizedBox(
                         width: 18.w,
                         height: 18.w,
@@ -661,11 +664,11 @@ class _RemixChatViewState extends State<RemixChatView> {
                       Icon(Icons.auto_awesome, size: 17.sp, color: Colors.black),
                     SizedBox(width: 8.w),
                     Text(
-                      isBusy
-                          ? (controller.isGenerating.value
-                              ? 'Diffusing Latents...'
-                              : 'Refining Recipe...')
-                          : 'Generate Remix (${controller.remixCreditCost.toStringAsFixed(0)} Credits)',
+                      isGenerating
+                          ? 'Diffusing Latents...'
+                          : isSending
+                              ? 'Refining Recipe...'
+                              : 'Generate Remix (${controller.remixCreditCost.toStringAsFixed(0)} Credits)',
                       style: AppText.inter(
                         size: 15.sp,
                         weight: FontWeight.w600,

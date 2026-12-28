@@ -215,7 +215,6 @@ class _ToolScreenState extends State<ToolScreen> {
     final path = _imagePath;
     if (_imageRequired && path == null) {
       _toast('Upload an image from your gallery first'.tr);
-      await _pickImage();
       return;
     }
     ToolTask? task;
