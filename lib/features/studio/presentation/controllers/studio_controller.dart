@@ -1084,6 +1084,10 @@ class StudioController extends GetxController with WidgetsBindingObserver {
     required ExploreCardModel template,
     required File userPhoto,
   }) async {
+    // 0. Clear previous result hero before starting new remix
+    showResultHero.value = false;
+    lastGeneratedImageUrl.value = null;
+
     // 1. Switch active tab to Studio (Index 1)
     if (Get.isRegistered<ShellController>()) {
       final shellCtrl = Get.find<ShellController>();
@@ -1861,7 +1865,7 @@ class StudioController extends GetxController with WidgetsBindingObserver {
   void clearSession() {
     promptController.clear();
     referenceImages.clear();
-    lastGeneratedImageUrl.value = '';
+    lastGeneratedImageUrl.value = null;
     showResultHero.value = false;
     userTypedPrompt.value = '';
     geminiRefinedPrompt.value = '';

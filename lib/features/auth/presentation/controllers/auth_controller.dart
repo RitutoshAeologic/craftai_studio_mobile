@@ -156,9 +156,9 @@ class AuthController extends GetxController {
       case AuthChangeEvent.userUpdated:
         isGuest.value = false;
         currentUser.value = _repo.currentUser;
-        if (Get.isRegistered<ShellController>()) {
-      Get.find<ShellController>().clearLocalData();
-    }
+        if (state.event == AuthChangeEvent.signedIn && Get.isRegistered<ShellController>()) {
+          Get.find<ShellController>().clearLocalData();
+        }
     if (Get.isRegistered<LibraryController>()) {
           Get.find<LibraryController>().fetchUserCreations(isRefresh: true);
         }
@@ -554,9 +554,10 @@ class AuthController extends GetxController {
         AppLogger.w('Backend signout notification notice: $e', tag: 'AUTH_UI');
       }
 
+      // Clear local session state & cached credits BEFORE signing out so currentUser?.id is still available
+      _clearLocalSessionState();
       await _repo.signOut();
       currentUser.value = null;
-      _clearLocalSessionState();
 
       AppLogger.s('User signed out -> Navigating to Login', tag: 'AUTH_UI');
       clearFormFields();
