@@ -39,34 +39,30 @@ void main() async {
     ),
   );
 
+  await SupabaseService.initialize();
+
+  // Register NetworkService & ThemeController permanently.
+  await Get.putAsync<NetworkService>(
+    () => NetworkService().init(),
+    permanent: true,
+  );
   final themeController = Get.put(ThemeController(), permanent: true);
+  await themeController.loadSavedTheme();
   final onboardingController = Get.put(OnboardingController(), permanent: true);
+  await onboardingController.loadSavedPreferences();
 
-  // Initialize core services and preferences in parallel so runApp() is never
-  // blocked by sequential I/O on the native splash screen.
-  await Future.wait([
-    SupabaseService.initialize(),
-    Get.putAsync<NetworkService>(
-      () => NetworkService().init(),
-      permanent: true,
-    ),
-    themeController.loadSavedTheme(),
-    onboardingController.loadSavedPreferences(),
-  ]);
-
-  // Register core launch controllers eagerly and defer feature controllers
-  // via lazyPut(fenix: true) so frame-1 / SplashGate video stays stutter-free.
+  // Register core repositories & controllers in dependency order so no
+  // Get.find<T>() anywhere in the app can ever throw "T not found".
   Get.put<IStudioRepository>(StudioRepositoryImpl(), permanent: true);
   Get.put(ShellController(), permanent: true);
   Get.put(StudioController(), permanent: true);
   Get.put(LibraryController(), permanent: true);
+  Get.put(CollectionController(), permanent: true);
   Get.put(ExploreController(), permanent: true);
+  Get.put(ToolsController(), permanent: true);
+  Get.put(WalletController(), permanent: true);
+  Get.put(ProfileController(), permanent: true);
   Get.put(AuthController(), permanent: true);
-
-  Get.lazyPut<CollectionController>(() => CollectionController(), fenix: true);
-  Get.lazyPut<ToolsController>(() => ToolsController(), fenix: true);
-  Get.lazyPut<WalletController>(() => WalletController(), fenix: true);
-  Get.lazyPut<ProfileController>(() => ProfileController(), fenix: true);
 
   runApp(const CraftAIStudioApp());
 }
