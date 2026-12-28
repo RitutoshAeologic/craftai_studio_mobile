@@ -18,6 +18,7 @@ import '../../../onboarding/controllers/onboarding_controller.dart';
 import '../../../shell/controllers/shell_controller.dart';
 import '../../../studio/presentation/controllers/studio_controller.dart';
 import '../../../tools/controllers/tools_controller.dart';
+import '../../../wallet/controllers/wallet_controller.dart';
 import '../../../explore/controllers/explore_controller.dart';
 import '../../../../shared/widgets/designer/feed_card.dart' show feedLikes;
 
@@ -116,11 +117,6 @@ class AuthController extends GetxController {
 
   void _onDisplayNameChanged() {
     if (errorMessage.value.isNotEmpty) errorMessage.value = '';
-  }
-
-  void _onFieldChanged() {
-    _onEmailChanged();
-    _onPasswordChanged();
   }
 
   /// Validates the Email field independently.
@@ -637,6 +633,9 @@ class AuthController extends GetxController {
     if (Get.isRegistered<ToolsController>()) {
       Get.find<ToolsController>().clearActiveSession();
     }
+    if (Get.isRegistered<WalletController>()) {
+      Get.find<WalletController>().clearLocalData();
+    }
     LibraryStore.instance.clear();
     if (Get.isRegistered<OnboardingController>()) {
       Get.find<OnboardingController>().resetModeForSignIn();
@@ -724,10 +723,10 @@ class AuthController extends GetxController {
 
   @override
   void onClose() {
-    emailCtrl.removeListener(_onFieldChanged);
-    passwordCtrl.removeListener(_onFieldChanged);
-    confirmPasswordCtrl.removeListener(_onFieldChanged);
-    displayNameCtrl.removeListener(_onFieldChanged);
+    emailCtrl.removeListener(_onEmailChanged);
+    passwordCtrl.removeListener(_onPasswordChanged);
+    confirmPasswordCtrl.removeListener(_onConfirmPasswordChanged);
+    displayNameCtrl.removeListener(_onDisplayNameChanged);
 
     emailCtrl.dispose();
     passwordCtrl.dispose();

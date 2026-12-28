@@ -144,6 +144,13 @@ class WalletController extends GetxController {
     super.onClose();
   }
 
+  void clearLocalData() {
+    ledgerItems.clear();
+    isLoadingPackages.value = false;
+    isLoadingLedger.value = false;
+    isPurchasing.value = false;
+  }
+
   Future<void> refreshAll() async {
     await Future.wait([
       shellCtrl.fetchWalletCredits(),
