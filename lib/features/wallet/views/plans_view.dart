@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/design/craft_theme.dart';
 import '../../../shared/widgets/designer/common.dart';
@@ -162,10 +163,10 @@ class _PlansViewState extends State<PlansView> {
                             child: Text(
                               _ctaLabel,
                               style: AppText.inter(
-                                size: 16,
+                                size: 15.sp,
                                 weight: FontWeight.w600,
                                 color: Colors.black,
-                                letterSpacing: AppText.track(16),
+                                letterSpacing: AppText.track(15),
                               ),
                             ),
                           ),

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gal/gal.dart';
 import 'package:get/get.dart';
 import '../../../core/utils/permission_helper.dart';
@@ -405,9 +406,10 @@ class _BasicLibraryViewerState extends State<BasicLibraryViewer> {
                             child: Text(
                               _saved ? 'Saved'.tr : 'Save to gallery'.tr,
                               style: AppText.inter(
-                                size: 16,
+                                size: 15.sp,
                                 weight: FontWeight.w600,
                                 color: Colors.black,
+                                letterSpacing: AppText.track(15),
                               ),
                             ),
                           ),

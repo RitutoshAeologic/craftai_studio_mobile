@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
@@ -1544,9 +1545,10 @@ class _SheetButton extends StatelessWidget {
             child: Text(
               label,
               style: AppText.inter(
-                size: 16,
+                size: 15.sp,
                 weight: FontWeight.w600,
                 color: Colors.black,
+                letterSpacing: AppText.track(15),
               ),
             ),
           ),

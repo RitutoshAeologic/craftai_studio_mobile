@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../../core/design/craft_theme.dart';
@@ -118,9 +119,10 @@ class _GuestSignInSheet extends StatelessWidget {
                   child: Text(
                     'Sign In'.tr,
                     style: AppText.inter(
-                      size: 16,
+                      size: 15.sp,
                       weight: FontWeight.w600,
                       color: Colors.black,
+                      letterSpacing: AppText.track(15),
                     ),
                   ),
                 ),

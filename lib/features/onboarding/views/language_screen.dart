@@ -615,11 +615,11 @@ class _ContinueButtonState extends State<_ContinueButton> {
                 child: Text(
                   'Continue',
                   style: AppText.inter(
-                    size: 16,
+                    size: 15.sp,
                     weight: FontWeight.w600,
                     color: Colors.black,
-                    letterSpacing: AppText.track(16),
-                    height: 19.8 / 16,
+                    letterSpacing: AppText.track(15),
+                    height: 1.2,
                   ),
                 ),
               ),

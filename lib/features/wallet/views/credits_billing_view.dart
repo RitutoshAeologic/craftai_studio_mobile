@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../core/design/craft_theme.dart';
@@ -171,10 +172,10 @@ class _CreditsBillingViewState extends State<CreditsBillingView> {
                             child: Text(
                               'Recharge Now',
                               style: AppText.inter(
-                                size: 16,
+                                size: 15.sp,
                                 weight: FontWeight.w600,
                                 color: Colors.black,
-                                letterSpacing: AppText.track(16),
+                                letterSpacing: AppText.track(15),
                               ),
                             ),
                           ),

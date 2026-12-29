@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gal/gal.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
@@ -547,9 +548,10 @@ class _Actions extends StatelessWidget {
                       Text(
                         'Generate',
                         style: AppText.inter(
-                          size: 16,
+                          size: 15.sp,
                           weight: FontWeight.w600,
                           color: Colors.black,
+                          letterSpacing: AppText.track(15),
                         ),
                       ),
                     ],
