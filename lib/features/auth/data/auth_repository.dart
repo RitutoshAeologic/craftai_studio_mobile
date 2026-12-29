@@ -18,7 +18,7 @@ typedef SignUpResult = ({
 /// [SupabaseClient] directly — per rules.md §1 "client is UI only".
 class AuthRepository {
   static const String authRedirectUrl =
-      'https://130.210.0.250.sslip.io/api/v1/auth/callback';
+      'https://137.23.35.118.sslip.io/api/v1/auth/callback';
 
   SupabaseClient get _client => SupabaseService.client;
 
