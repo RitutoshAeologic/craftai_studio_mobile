@@ -23,7 +23,8 @@ class PromptChatCopilotView extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        titleSpacing: 0,
+        centerTitle: false,
+        titleSpacing: 12,
         leading: IconButton(
           icon: Icon(Icons.close, color: AppColors.textPrimary),
           onPressed: () => Get.back(),

@@ -34,7 +34,8 @@ class ProfileView extends StatelessWidget {
                 backgroundColor: AppColors.background,
                 elevation: 0,
                 scrolledUnderElevation: 0,
-                titleSpacing: 4.w,
+                titleSpacing: 12,
+                leadingWidth: 60,
                 leading: Center(
                   child: AppBackButton(
                     tooltip: 'Back',

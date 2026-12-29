@@ -451,14 +451,16 @@ class _ExploreImageDetailViewState extends State<ExploreImageDetailView> {
                     borderRadius: BorderRadius.circular(AppDimens.radiusRound),
                     child: Container(
                       constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                      padding: EdgeInsets.symmetric(horizontal: 12.w),
+                      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 6.h),
                       decoration: BoxDecoration(
                         color: liveCard.isLiked
                             ? Colors.white.withValues(alpha: 0.14)
-                            : AppColors.surface,
+                            : Colors.white.withValues(alpha: 0.06),
                         borderRadius: BorderRadius.circular(AppDimens.radiusRound),
                         border: Border.all(
-                          color: liveCard.isLiked ? Colors.white.withValues(alpha: 0.45) : AppColors.border,
+                          color: liveCard.isLiked
+                              ? Colors.white.withValues(alpha: 0.45)
+                              : Colors.white.withValues(alpha: 0.14),
                         ),
                       ),
                       child: Row(
@@ -466,13 +468,14 @@ class _ExploreImageDetailViewState extends State<ExploreImageDetailView> {
                         children: [
                           Icon(
                             liveCard.isLiked ? Icons.favorite : Icons.favorite_border,
-                            size: 18.sp,
+                            size: 20.sp,
                             color: liveCard.isLiked ? Colors.white : AppColors.textSecondary,
                           ),
-                          SizedBox(width: 6.w),
+                          SizedBox(width: 7.w),
                           Text(
                             '${liveCard.likeCount}',
-                            style: AppTextStyles.captionBold.copyWith(
+                            style: AppTextStyles.bodyMediumBold.copyWith(
+                              fontSize: 14.sp,
                               color: liveCard.isLiked ? Colors.white : AppColors.textSecondary,
                             ),
                           ),

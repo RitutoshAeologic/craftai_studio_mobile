@@ -237,11 +237,7 @@ class _TemplateScreenState extends State<TemplateScreen> {
     }
     final paths = List<String>.of(_photos);
     if (paths.isEmpty) {
-      _toast(
-        idea.job == ImageJob.identity
-            ? 'Add a photo of yourself first'
-            : 'Add a photo first',
-      );
+      _toast('Add an image from gallery'.tr);
       return;
     }
     await CloudKeys.instance.load();
