@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:gal/gal.dart';
 import 'package:get/get.dart';
 
@@ -122,7 +123,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       child: Text(
                         'Create'.tr,
                         style: AppText.inter(
-                          size: 15,
+                          size: 15.sp,
                           weight: FontWeight.w600,
                           color: Colors.black,
                           letterSpacing: AppText.track(15),
@@ -148,7 +149,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   child: Text(
                     'Cancel'.tr,
                     style: AppText.inter(
-                      size: 15,
+                      size: 15.sp,
                       weight: FontWeight.w600,
                       color: Colors.white,
                       letterSpacing: AppText.track(15),
@@ -236,7 +237,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                       child: Text(
                         'Delete'.tr,
                         style: AppText.inter(
-                          size: 15,
+                          size: 15.sp,
                           weight: FontWeight.w600,
                           color: Colors.black,
                           letterSpacing: AppText.track(15),
@@ -262,7 +263,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   child: Text(
                     'Cancel'.tr,
                     style: AppText.inter(
-                      size: 15,
+                      size: 15.sp,
                       weight: FontWeight.w600,
                       color: Colors.white,
                       letterSpacing: AppText.track(15),

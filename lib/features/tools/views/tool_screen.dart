@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -1012,11 +1013,11 @@ class ToolButton extends StatelessWidget {
                             Text(
                               text,
                               style: AppText.inter(
-                                size: 16,
+                                size: 15.sp,
                                 weight: FontWeight.w600,
                                 color: Colors.black,
-                                letterSpacing: AppText.track(16),
-                                height: 19.8 / 16,
+                                letterSpacing: AppText.track(15),
+                                height: 1.2,
                               ),
                             ),
                           ],

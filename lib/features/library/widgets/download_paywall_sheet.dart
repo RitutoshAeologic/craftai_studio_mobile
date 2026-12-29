@@ -87,7 +87,7 @@ class _DownloadPaywallSheetState extends State<DownloadPaywallSheet> {
                                     ? 'Copy Download Link (Free)'
                                     : 'Confirm & Unlock (${widget.job.downloadCost} Credits)',
                                 style: AppText.inter(
-                                  size: 15,
+                                  size: 15.sp,
                                   weight: FontWeight.w600,
                                   color: Colors.black,
                                   letterSpacing: AppText.track(15),

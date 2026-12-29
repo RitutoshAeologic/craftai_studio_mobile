@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 
@@ -607,7 +608,7 @@ Future<bool?> showAppConfirmDialog({
                     child: Text(
                       confirmLabel,
                       style: AppText.inter(
-                        size: 15,
+                        size: 15.sp,
                         weight: FontWeight.w600,
                         color: Colors.black,
                         letterSpacing: AppText.track(15),
@@ -633,7 +634,7 @@ Future<bool?> showAppConfirmDialog({
                 child: Text(
                   cancelLabel ?? 'Cancel'.tr,
                   style: AppText.inter(
-                    size: 15,
+                    size: 15.sp,
                     weight: FontWeight.w600,
                     color: Colors.white,
                     letterSpacing: AppText.track(15),
