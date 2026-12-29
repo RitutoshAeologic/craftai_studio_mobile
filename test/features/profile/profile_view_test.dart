@@ -143,31 +143,14 @@ void main() {
   });
 
   group('ThemeController & Profile Theme Switcher Tests', () {
-    test('ThemeController switches presets and updates AppColors', () {
+    test('ThemeController locks preset to Deep Obsidian and updates AppColors', () {
       final themeCtrl = Get.put(ThemeController());
 
       // Default
       expect(themeCtrl.currentPreset.value, AppThemePreset.deepObsidian);
-
-      // Switch to Warm Cashmere
-      themeCtrl.switchTheme(AppThemePreset.warmCashmere);
-      expect(themeCtrl.currentPreset.value, AppThemePreset.warmCashmere);
-      expect(AppColors.background, const Color(0xFFFAF9F6));
-
-      // Switch to Cool Platinum
-      themeCtrl.switchTheme(AppThemePreset.coolPlatinum);
-      expect(themeCtrl.currentPreset.value, AppThemePreset.coolPlatinum);
-      expect(AppColors.background, const Color(0xFFF1F5F9));
-
-      // Switch to Deep Obsidian
       themeCtrl.switchTheme(AppThemePreset.deepObsidian);
       expect(themeCtrl.currentPreset.value, AppThemePreset.deepObsidian);
       expect(AppColors.background, Colors.black);
-
-      // Revert to Luminous Aurora
-      themeCtrl.switchTheme(AppThemePreset.luminousAurora);
-      expect(themeCtrl.currentPreset.value, AppThemePreset.luminousAurora);
-      expect(AppColors.background, const Color(0xFFF8FAFC));
     });
 
     testWidgets('ProfileView renders Theme & Visual Style card and switches presets',
@@ -187,23 +170,11 @@ void main() {
       expect(find.text('TL Review'), findsNothing);
       expect(find.text('Choose your preferred visual style across CraftAI Studio.'), findsOneWidget);
 
-      // Check 4 presets listed
-      expect(find.text('Luminous Aurora'), findsOneWidget);
-      expect(find.text('Warm Cashmere'), findsOneWidget);
-      expect(find.text('Cool Platinum Slate'), findsOneWidget);
+      // Deep Obsidian Dark is the active preset
       expect(find.text('Deep Obsidian Dark'), findsOneWidget);
-
-      // Tap on Warm Cashmere
-      await tester.tap(find.text('Warm Cashmere'));
+      await tester.tap(find.text('Deep Obsidian Dark'));
       await tester.pumpAndSettle();
-
-      expect(AppColors.currentPreset, AppThemePreset.warmCashmere);
-
-      // Revert back to Luminous Aurora
-      await tester.tap(find.text('Luminous Aurora'));
-      await tester.pumpAndSettle();
-
-      expect(AppColors.currentPreset, AppThemePreset.luminousAurora);
+      expect(AppColors.currentPreset, AppThemePreset.deepObsidian);
     });
   });
 

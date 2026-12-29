@@ -20,7 +20,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     Get.reset();
-    AppColors.applyPreset(AppThemePreset.luminousAurora);
+    AppColors.applyPreset(AppThemePreset.deepObsidian);
     themeController = Get.put(ThemeController());
     Get.put<IStudioRepository>(MockStudioRepository());
     Get.put(ShellController());
@@ -29,7 +29,7 @@ void main() {
   });
 
   tearDown(() {
-    AppColors.applyPreset(AppThemePreset.luminousAurora);
+    AppColors.applyPreset(AppThemePreset.deepObsidian);
     Get.reset();
   });
 
@@ -87,17 +87,15 @@ void main() {
       expect(boxDec.border?.top.color, equals(AppColors.glassBorder));
     });
 
-    testWidgets('tool cards adapt back to Luminous Aurora light theme seamlessly',
+    testWidgets('tool cards stay locked to Deep Obsidian Dark theme',
         (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(() => tester.view.resetPhysicalSize());
 
-      // 1. Switch theme to Luminous Aurora
-      themeController.switchTheme(AppThemePreset.luminousAurora);
-      expect(AppColors.currentPreset, equals(AppThemePreset.luminousAurora));
-      expect(AppColors.glassSurface, equals(const Color(0xBAFFFFFF)));
-      expect(AppColors.textPrimary, equals(const Color(0xFF0F172A)));
+      themeController.switchTheme(AppThemePreset.deepObsidian);
+      expect(AppColors.currentPreset, equals(AppThemePreset.deepObsidian));
+      expect(AppColors.textPrimary, equals(Colors.white));
 
       // 2. Render AiToolsView
       await tester.pumpWidget(wrapWithScreenUtil(const AiToolsView()));

@@ -27,36 +27,36 @@ void main() {
       Get.reset();
       GoogleFonts.config.allowRuntimeFetching = false;
       SharedPreferences.setMockInitialValues({});
-      AppColors.applyPreset(AppThemePreset.luminousAurora);
+      AppColors.applyPreset(AppThemePreset.deepObsidian);
     });
 
     tearDown(() {
-      AppColors.applyPreset(AppThemePreset.luminousAurora);
+      AppColors.applyPreset(AppThemePreset.deepObsidian);
       Get.reset();
     });
 
-    test('MOB-BUG-02: ThemeController switches active theme preset cleanly', () {
+    test('MOB-BUG-02: ThemeController stays locked to deepObsidian', () {
       final themeCtrl = Get.put(ThemeController());
-      expect(themeCtrl.currentPreset.value, AppThemePreset.luminousAurora);
+      expect(themeCtrl.currentPreset.value, AppThemePreset.deepObsidian);
 
       themeCtrl.switchTheme(AppThemePreset.deepObsidian);
       expect(themeCtrl.currentPreset.value, AppThemePreset.deepObsidian);
       expect(AppColors.currentPreset, AppThemePreset.deepObsidian);
     });
 
-    test('MOB-BUG-03: ThemeController persists theme across restarts via SharedPreferences', () async {
+    test('MOB-BUG-03: ThemeController restores deepObsidian across restarts via SharedPreferences', () async {
       final ctrl1 = Get.put(ThemeController());
-      ctrl1.switchTheme(AppThemePreset.warmCashmere);
+      ctrl1.switchTheme(AppThemePreset.deepObsidian);
       await Future.delayed(const Duration(milliseconds: 50));
 
       // Simulate cold restart with fresh ThemeController
       Get.reset();
-      AppColors.applyPreset(AppThemePreset.luminousAurora);
+      AppColors.applyPreset(AppThemePreset.deepObsidian);
       final ctrl2 = Get.put(ThemeController());
       await ctrl2.loadSavedTheme();
 
-      expect(ctrl2.currentPreset.value, AppThemePreset.warmCashmere);
-      expect(AppColors.currentPreset, AppThemePreset.warmCashmere);
+      expect(ctrl2.currentPreset.value, AppThemePreset.deepObsidian);
+      expect(AppColors.currentPreset, AppThemePreset.deepObsidian);
     });
 
     testWidgets('MOB-BUG-04: HomeShellView preserves IndexedStack tab state across theme switch',

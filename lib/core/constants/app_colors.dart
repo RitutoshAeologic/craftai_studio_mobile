@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 
 enum AppThemePreset {
-  luminousAurora,
-  warmCashmere,
-  coolPlatinum,
   deepObsidian,
 }
 
@@ -124,86 +121,25 @@ class AppColors {
     ],
   );
 
-  /// Apply a selected theme preset dynamically at runtime
+  /// Apply the active Obsidian Dark theme preset
   static void applyPreset(AppThemePreset preset) {
-    currentPreset = preset;
-    switch (preset) {
-      case AppThemePreset.luminousAurora:
-        _background = const Color(0xFFF8FAFC);
-        _backgroundElevated = const Color(0xFFFFFFFF);
-        _surface = const Color(0xFFFFFFFF);
-        _surfaceLight = const Color(0xFFF1F5F9);
-        _card = const Color(0xFFFFFFFF);
-        _border = const Color(0xFFE2E8F0);
-        _borderSubtle = const Color(0xFFEEF2F6);
-        _glassSurface = const Color(0xBAFFFFFF);
-        _glassSurfaceElevated = const Color(0xE6FFFFFF);
-        _glassDarkSurface = const Color(0xD9FFFFFF);
-        _glassBorder = const Color(0x336366F1);
-        _glassBorderSubtle = const Color(0x1F94A3B8);
-        _textPrimary = const Color(0xFF0F172A);
-        _textSecondary = const Color(0xFF475569);
-        _textMuted = const Color(0xFF64748B);
-        _textTertiary = const Color(0xFF94A3B8);
-        _showAuroraOrbs = true;
-        break;
-      case AppThemePreset.warmCashmere:
-        _background = const Color(0xFFFAF9F6);
-        _backgroundElevated = const Color(0xFFFFFDFB);
-        _surface = const Color(0xFFFFFDFB);
-        _surfaceLight = const Color(0xFFF5F3EF);
-        _card = const Color(0xFFFFFDFB);
-        _border = const Color(0xFFE7E5E4);
-        _borderSubtle = const Color(0xFFF0EFEB);
-        _glassSurface = const Color(0xBAFFFDFB);
-        _glassSurfaceElevated = const Color(0xF2FFFDFB);
-        _glassDarkSurface = const Color(0xEBFAF9F6);
-        _glassBorder = const Color(0x266366F1);
-        _glassBorderSubtle = const Color(0x24D6D3D1);
-        _textPrimary = const Color(0xFF1C1917);
-        _textSecondary = const Color(0xFF57534E);
-        _textMuted = const Color(0xFF78716C);
-        _textTertiary = const Color(0xFFA8A29E);
-        _showAuroraOrbs = false;
-        break;
-      case AppThemePreset.coolPlatinum:
-        _background = const Color(0xFFF1F5F9);
-        _backgroundElevated = const Color(0xFFFFFFFF);
-        _surface = const Color(0xFFFFFFFF);
-        _surfaceLight = const Color(0xFFE2E8F0);
-        _card = const Color(0xFFFFFFFF);
-        _border = const Color(0xFFCBD5E1);
-        _borderSubtle = const Color(0xFFE2E8F0);
-        _glassSurface = const Color(0xBAFFFFFF);
-        _glassSurfaceElevated = const Color(0xF2FFFFFF);
-        _glassDarkSurface = const Color(0xEBF1F5F9);
-        _glassBorder = const Color(0x336366F1);
-        _glassBorderSubtle = const Color(0x2494A3B8);
-        _textPrimary = const Color(0xFF090D16);
-        _textSecondary = const Color(0xFF475569);
-        _textMuted = const Color(0xFF64748B);
-        _textTertiary = const Color(0xFF94A3B8);
-        _showAuroraOrbs = false;
-        break;
-      case AppThemePreset.deepObsidian:
-        _background = const Color(0xFF000000);
-        _backgroundElevated = const Color(0xFF0E0E0E);
-        _surface = const Color(0xFF0E0E0E);
-        _surfaceLight = const Color(0xFF161616);
-        _card = const Color(0xFF0E0E0E);
-        _border = const Color(0xFF1C1C1C);
-        _borderSubtle = const Color(0xFF1C1C1C);
-        _glassSurface = const Color(0xCC0E0E0E);
-        _glassSurfaceElevated = const Color(0x26FFFFFF);
-        _glassDarkSurface = const Color(0xB3000000);
-        _glassBorder = const Color(0x2EFFFFFF);
-        _glassBorderSubtle = const Color(0x14FFFFFF);
-        _textPrimary = const Color(0xFFFFFFFF);
-        _textSecondary = const Color(0xFFDDDDDD);
-        _textMuted = const Color(0xFFAAAAAA);
-        _textTertiary = const Color(0xFF777777);
-        _showAuroraOrbs = true;
-        break;
-    }
+    currentPreset = AppThemePreset.deepObsidian;
+    _background = const Color(0xFF000000);
+    _backgroundElevated = const Color(0xFF0E0E0E);
+    _surface = const Color(0xFF0E0E0E);
+    _surfaceLight = const Color(0xFF161616);
+    _card = const Color(0xFF0E0E0E);
+    _border = const Color(0xFF1C1C1C);
+    _borderSubtle = const Color(0xFF1C1C1C);
+    _glassSurface = const Color(0xCC0E0E0E);
+    _glassSurfaceElevated = const Color(0x26FFFFFF);
+    _glassDarkSurface = const Color(0xB3000000);
+    _glassBorder = const Color(0x2EFFFFFF);
+    _glassBorderSubtle = const Color(0x14FFFFFF);
+    _textPrimary = const Color(0xFFFFFFFF);
+    _textSecondary = const Color(0xFFDDDDDD);
+    _textMuted = const Color(0xFFAAAAAA);
+    _textTertiary = const Color(0xFF777777);
+    _showAuroraOrbs = true;
   }
 }

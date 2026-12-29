@@ -18,22 +18,16 @@ class ThemeController extends GetxController {
     loadSavedTheme();
   }
 
-  /// Restores persisted theme preset from [SharedPreferences] if present.
+  /// Restores Obsidian Dark theme and clears any legacy removed presets.
   Future<void> loadSavedTheme() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final savedName = prefs.getString(_themePrefKey);
-      if (savedName == null || savedName.isEmpty) return;
-
-      final match = AppThemePreset.values.firstWhereOrNull((p) => p.name == savedName);
-      if (match != null && match != currentPreset.value) {
-        AppColors.applyPreset(match);
-        currentPreset.value = match;
-        if (Get.isRegistered<ThemeController>()) {
-          Get.changeTheme(AppTheme.getThemeForPreset(match));
-        }
-        update();
+      if (savedName != null && savedName != AppThemePreset.deepObsidian.name) {
+        await prefs.setString(_themePrefKey, AppThemePreset.deepObsidian.name);
       }
+      AppColors.applyPreset(AppThemePreset.deepObsidian);
+      currentPreset.value = AppThemePreset.deepObsidian;
     } catch (_) {}
   }
 
@@ -55,30 +49,9 @@ class ThemeController extends GetxController {
     } catch (_) {}
   }
 
-  String getPresetName(AppThemePreset preset) {
-    switch (preset) {
-      case AppThemePreset.luminousAurora:
-        return 'Luminous Aurora';
-      case AppThemePreset.warmCashmere:
-        return 'Warm Cashmere';
-      case AppThemePreset.coolPlatinum:
-        return 'Cool Platinum Slate';
-      case AppThemePreset.deepObsidian:
-        return 'Deep Obsidian Dark';
-    }
-  }
+  String getPresetName(AppThemePreset preset) => 'Deep Obsidian Dark';
 
-  String getPresetDescription(AppThemePreset preset) {
-    switch (preset) {
-      case AppThemePreset.luminousAurora:
-        return 'Porcelain Canvas • Frosted Glass • Ambient Glow';
-      case AppThemePreset.warmCashmere:
-        return 'Warm Ivory • Pearl Glass • Espresso Text';
-      case AppThemePreset.coolPlatinum:
-        return 'Silver-Mist • Ice White Panels • Charcoal Text';
-      case AppThemePreset.deepObsidian:
-        return 'Cosmic Obsidian • Dark Glass • Neon Accents';
-    }
-  }
+  String getPresetDescription(AppThemePreset preset) =>
+      'Cosmic Obsidian • Dark Glass • Brand Accents';
 }
 

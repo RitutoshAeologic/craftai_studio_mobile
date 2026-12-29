@@ -316,9 +316,6 @@ class ProfileView extends StatelessWidget {
     AppThemePreset active,
   ) {
     final presets = [
-      AppThemePreset.luminousAurora,
-      AppThemePreset.warmCashmere,
-      AppThemePreset.coolPlatinum,
       AppThemePreset.deepObsidian,
     ];
 
@@ -363,31 +360,9 @@ class ProfileView extends StatelessWidget {
               final name = themeController.getPresetName(preset);
               final desc = themeController.getPresetDescription(preset);
 
-              IconData getPresetIcon() {
-                switch (preset) {
-                  case AppThemePreset.luminousAurora:
-                    return Icons.auto_awesome;
-                  case AppThemePreset.warmCashmere:
-                    return Icons.spa_outlined;
-                  case AppThemePreset.coolPlatinum:
-                    return Icons.tune_rounded;
-                  case AppThemePreset.deepObsidian:
-                    return Icons.dark_mode_outlined;
-                }
-              }
+              IconData getPresetIcon() => Icons.dark_mode_outlined;
 
-              Color getPresetAccent() {
-                switch (preset) {
-                  case AppThemePreset.luminousAurora:
-                    return AppColors.primary;
-                  case AppThemePreset.warmCashmere:
-                    return const Color(0xFFD97706);
-                  case AppThemePreset.coolPlatinum:
-                    return const Color(0xFFE87DB3);
-                  case AppThemePreset.deepObsidian:
-                    return const Color(0xFFA855F7);
-                }
-              }
+              Color getPresetAccent() => AppColors.primary;
 
               return BouncyTap(
                 onTap: () => themeController.switchTheme(preset),
