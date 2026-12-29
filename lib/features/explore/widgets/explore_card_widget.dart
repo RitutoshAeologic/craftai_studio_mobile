@@ -150,7 +150,7 @@ class ExploreCardWidget extends StatelessWidget {
                           ),
                           child: Icon(
                             currentCard.isLiked ? Icons.favorite : Icons.favorite_border,
-                            color: currentCard.isLiked ? AppColors.accentError : AppColors.surface,
+                            color: Colors.white,
                             size: 15.sp,
                           ),
                         ),

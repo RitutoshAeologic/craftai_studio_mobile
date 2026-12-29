@@ -386,7 +386,7 @@ class ExploreCardDetailSheet extends StatelessWidget {
                               children: [
                                 Icon(
                                   currentCard.isLiked ? Icons.favorite : Icons.favorite_border,
-                                  color: currentCard.isLiked ? AppColors.accentError : AppColors.white,
+                                  color: Colors.white,
                                   size: 16.sp,
                                 ),
                                 SizedBox(width: 4.w),

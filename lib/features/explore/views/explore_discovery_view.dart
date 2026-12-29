@@ -274,7 +274,7 @@ class _ExploreDiscoveryViewState extends State<ExploreDiscoveryView> {
                                     SizedBox(width: 4.w),
                                     Row(
                                       children: [
-                                        Icon(Icons.favorite, size: 10.sp, color: AppColors.accentError),
+                                        Icon(Icons.favorite, size: 10.sp, color: Colors.white),
                                         SizedBox(width: 2.w),
                                         Text(
                                           '${card.likeCount}',
