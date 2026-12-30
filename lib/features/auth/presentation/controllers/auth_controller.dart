@@ -618,6 +618,72 @@ class AuthController extends GetxController {
     }
   }
 
+  /// Verifies the current authenticated session with Supabase Auth server.
+  /// Returns `false` and triggers [handleSessionExpired] only when Supabase
+  /// confirms the user/JWT no longer exists or is invalid (never on offline errors).
+  Future<bool> verifyActiveSession() async {
+    if (isGuest.value || SupabaseService.instance.currentUser == null) {
+      return true;
+    }
+    try {
+      final res = await SupabaseService.client.auth.getUser();
+      if (res.user == null) {
+        await handleSessionExpired();
+        return false;
+      }
+      return true;
+    } on AuthException catch (e) {
+      final msg = e.message.toLowerCase();
+      final code = e.statusCode ?? '';
+      final isInvalid = code == '401' ||
+          code == '403' ||
+          msg.contains('does not exist') ||
+          msg.contains('user_not_found') ||
+          msg.contains('invalid') ||
+          msg.contains('jwt') ||
+          msg.contains('expired');
+      if (isInvalid) {
+        AppLogger.w('Session invalidated on server: ${e.message}', tag: 'AUTH_UI');
+        await handleSessionExpired();
+        return false;
+      }
+      return true;
+    } catch (_) {
+      // Transient network/offline errors must not log the user out.
+      return true;
+    }
+  }
+
+  /// Cleans up local session state when the account was deleted or session
+  /// expired on another device, routes to Login, and shows a clear notice.
+  Future<void> handleSessionExpired() async {
+    if (isSigningOut.value) return;
+    isSigningOut.value = true;
+    try {
+      try {
+        await _repo.signOut();
+      } catch (_) {}
+      currentUser.value = null;
+      _clearLocalSessionState();
+      clearFormFields();
+      Get.offAllNamed(AppRoutes.login);
+      Get.snackbar(
+        'Session Expired'.tr,
+        'Your session has expired or this account is no longer active. Please sign in again.'.tr,
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: AppColors.surface,
+        colorText: AppColors.accentError,
+        borderColor: AppColors.accentError.withValues(alpha: 0.3),
+        borderWidth: 1,
+        borderRadius: 12,
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        duration: const Duration(seconds: 5),
+      );
+    } finally {
+      isSigningOut.value = false;
+    }
+  }
+
   void _clearLocalSessionState() {
     if (Get.isRegistered<ShellController>()) {
       Get.find<ShellController>().clearLocalData();

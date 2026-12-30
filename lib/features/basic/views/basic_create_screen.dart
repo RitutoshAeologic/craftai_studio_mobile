@@ -16,6 +16,7 @@ import '../services/basic_compose.dart';
 import 'basic_text_layers.dart';
 
 import '../../../core/design/designer_ai_facade.dart' hide ImageUtils;
+import '../../auth/presentation/controllers/auth_controller.dart';
 import '../../auth/presentation/widgets/guest_auth_gate.dart';
 import '../../../core/design/template_photos.dart';
 import '../../../core/utils/permission_helper.dart';
@@ -524,6 +525,10 @@ class _BasicCreateScreenState extends State<BasicCreateScreen> {
 
   Future<void> _start() async {
     if (!await GuestAuthGate.ensureSignedIn(context)) return;
+    if (Get.isRegistered<AuthController>()) {
+      final valid = await Get.find<AuthController>().verifyActiveSession();
+      if (!valid || !mounted) return;
+    }
     final card = widget.card;
     if (_compose) return _startCompose();
     final faces = _faces;

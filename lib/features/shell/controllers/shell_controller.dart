@@ -122,7 +122,7 @@ class ShellController extends GetxController with WidgetsBindingObserver {
             ),
             callback: (_) {
               if (Get.isRegistered<AuthController>()) {
-                Get.find<AuthController>().signOut();
+                Get.find<AuthController>().handleSessionExpired();
               }
             },
           )
@@ -250,16 +250,10 @@ class ShellController extends GetxController with WidgetsBindingObserver {
     final current = SupabaseService.instance.currentUser;
     if (current == null) return;
 
-    try {
-      // Server-side JWT validation: auto-sign out if account was deleted on Web
-      final userRes = await SupabaseService.client.auth.getUser();
-      if (userRes.user == null) {
-        if (Get.isRegistered<AuthController>()) {
-          await Get.find<AuthController>().signOut();
-        }
-        return;
-      }
-    } catch (_) {}
+    if (Get.isRegistered<AuthController>()) {
+      final isSessionValid = await Get.find<AuthController>().verifyActiveSession();
+      if (!isSessionValid) return;
+    }
 
     _subscribeUserSync();
     await fetchWalletCredits();
