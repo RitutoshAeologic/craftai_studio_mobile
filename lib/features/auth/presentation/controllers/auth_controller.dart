@@ -171,6 +171,11 @@ class AuthController extends GetxController {
         if (Get.isRegistered<ExploreController>()) {
           Get.find<ExploreController>().fetchExploreCards(isRefresh: true);
         }
+        if (Get.isRegistered<WalletController>()) {
+          final wc = Get.find<WalletController>();
+          wc.fetchCreditPackages();
+          wc.fetchWalletLedger();
+        }
         // If user arrived via email verification deep link while on an auth screen,
         // advance them straight into the onboarding/home flow.
         if (state.event == AuthChangeEvent.signedIn &&
@@ -186,23 +191,7 @@ class AuthController extends GetxController {
         }
       case AuthChangeEvent.signedOut:
         currentUser.value = null;
-        if (Get.isRegistered<ShellController>()) {
-      Get.find<ShellController>().clearLocalData();
-    }
-    if (Get.isRegistered<LibraryController>()) {
-          Get.find<LibraryController>().clearLocalData();
-        }
-        if (Get.isRegistered<CollectionController>()) {
-          Get.find<CollectionController>().clearLocalData();
-        }
-        if (Get.isRegistered<ShellController>()) {
-          Get.find<ShellController>().clearLocalData();
-        }
-        if (Get.isRegistered<ExploreController>()) {
-          Get.find<ExploreController>().clearUserLikes();
-        } else {
-          feedLikes.value = const {};
-        }
+        _clearLocalSessionState();
       default:
         break;
     }
@@ -660,25 +649,27 @@ class AuthController extends GetxController {
     if (isSigningOut.value) return;
     isSigningOut.value = true;
     try {
+      _clearLocalSessionState();
       try {
         await _repo.signOut();
       } catch (_) {}
       currentUser.value = null;
-      _clearLocalSessionState();
       clearFormFields();
       Get.offAllNamed(AppRoutes.login);
-      Get.snackbar(
-        'Session Expired'.tr,
-        'Your session has expired or this account is no longer active. Please sign in again.'.tr,
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: AppColors.surface,
-        colorText: AppColors.accentError,
-        borderColor: AppColors.accentError.withValues(alpha: 0.3),
-        borderWidth: 1,
-        borderRadius: 12,
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        duration: const Duration(seconds: 5),
-      );
+      if (Get.context != null || Get.overlayContext != null) {
+        Get.snackbar(
+          'Session Expired'.tr,
+          'Your session has expired or this account is no longer active. Please sign in again.'.tr,
+          snackPosition: SnackPosition.BOTTOM,
+          backgroundColor: AppColors.surface,
+          colorText: AppColors.accentError,
+          borderColor: AppColors.accentError.withValues(alpha: 0.3),
+          borderWidth: 1,
+          borderRadius: 12,
+          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          duration: const Duration(seconds: 5),
+        );
+      }
     } finally {
       isSigningOut.value = false;
     }
@@ -705,7 +696,7 @@ class AuthController extends GetxController {
     }
     LibraryStore.instance.clear();
     if (Get.isRegistered<OnboardingController>()) {
-      Get.find<OnboardingController>().resetModeForSignIn();
+      Get.find<OnboardingController>().clearUserPreferencesOnSignOut();
     }
     if (Get.isRegistered<ExploreController>()) {
       Get.find<ExploreController>().clearUserLikes();

@@ -444,6 +444,8 @@ class ShellController extends GetxController with WidgetsBindingObserver {
     userCredits.value = 0.0;
     isWalletLoaded.value = false;
     isWalletLoading.value = false;
+    currentIndex.value = 0;
+    _lastResumeSync = DateTime.fromMillisecondsSinceEpoch(0);
     walletModel.value = WalletModel(
       purchasedBalance: 0.0,
       earnedRoyaltyBalance: 0.0,

@@ -1,9 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../features/auth/presentation/controllers/auth_controller.dart';
 import '../services/supabase_service.dart';
-import '../constants/app_colors.dart';
 
 /// Interceptor that dynamically injects the active Supabase JWT Bearer token
 /// into outgoing HTTP requests if the user is signed in.
@@ -73,44 +71,9 @@ class AuthInterceptor extends Interceptor {
       if (!hasSession) return;
 
       if (Get.isRegistered<AuthController>()) {
-        await Get.find<AuthController>().signOut();
+        await Get.find<AuthController>().handleSessionExpired();
       } else {
         await SupabaseService.client.auth.signOut();
-      }
-
-      if (Get.context != null && !(Get.isDialogOpen ?? false)) {
-        Get.dialog(
-          AlertDialog(
-            backgroundColor: AppColors.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-            ),
-            title: Text(
-              'Session Expired'.tr,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            content: Text(
-              'Your login session has expired for security. Please sign in again to continue.'.tr,
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Get.back(),
-                child: Text(
-                  'OK'.tr,
-                  style: TextStyle(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          barrierDismissible: false,
-        );
       }
     } catch (_) {
     } finally {

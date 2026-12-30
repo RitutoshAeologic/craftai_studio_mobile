@@ -1863,6 +1863,10 @@ class StudioController extends GetxController with WidgetsBindingObserver {
 
   /// Clears active creative canvas state and reference images on sign-out
   void clearSession() {
+    _progressSubscription?.cancel();
+    _progressSubscription = null;
+    _unsubscribeJobRealtime();
+    _activeTaskId = null;
     promptController.clear();
     referenceImages.clear();
     lastGeneratedImageUrl.value = null;
@@ -1873,6 +1877,8 @@ class StudioController extends GetxController with WidgetsBindingObserver {
     lastDispatchedPrompt.value = '';
     remixedFromPromptId.value = null;
     selectedCharacter.value = null;
+    isImageEditMode.value = false;
+    freeEditAttemptsRemaining.value = 5;
     isGenerating.value = false;
   }
 

@@ -219,6 +219,22 @@ class OnboardingController extends GetxController {
     mode.value = null;
   }
 
+  /// Clears user-specific onboarding preferences on sign-out / account switch
+  /// so a subsequent account does not inherit the previous user's filters.
+  Future<void> clearUserPreferencesOnSignOut() async {
+    mode.value = null;
+    religions.clear();
+    recentPreferences.clear();
+    selectedFeedFilter.value = 'all';
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_kReligionsKey);
+      await prefs.remove(_kFeedPrefKey);
+      await prefs.remove(_kRecentPrefsKey);
+      await prefs.remove(_kModeKey);
+    } catch (_) {}
+  }
+
   /// Symmetric mode switch accessible from both Basic and Pro Profile screens
   /// so neither mode is ever a dead-end on iOS or Android.
   Future<void> toggleMode() async {
