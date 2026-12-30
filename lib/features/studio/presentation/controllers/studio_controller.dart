@@ -1084,6 +1084,7 @@ class StudioController extends GetxController with WidgetsBindingObserver {
     required ExploreCardModel template,
     required File userPhoto,
   }) async {
+    if (isBusy) return;
     // 0. Clear previous result hero before starting new remix
     showResultHero.value = false;
     lastGeneratedImageUrl.value = null;

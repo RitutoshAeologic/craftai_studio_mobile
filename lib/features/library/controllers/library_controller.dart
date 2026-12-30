@@ -160,10 +160,12 @@ class LibraryController extends GetxController {
     _unlockingJobIds.add(job.jobId);
     try {
       final shellCtrl = Get.find<ShellController>();
+      final latestJob = myCreations.firstWhereOrNull((j) => j.jobId == job.jobId) ?? job;
+      final downloadUrl = (latestJob.masterUrl?.isNotEmpty == true) ? latestJob.masterUrl! : latestJob.previewUrl;
 
-      if (job.isDownloadUnlocked) {
-        if (job.previewUrl.isNotEmpty) {
-          await Clipboard.setData(ClipboardData(text: job.previewUrl));
+      if (latestJob.isDownloadUnlocked) {
+        if (downloadUrl.isNotEmpty) {
+          await Clipboard.setData(ClipboardData(text: downloadUrl));
         }
         Get.snackbar(
           'Download Link Ready',
@@ -175,16 +177,16 @@ class LibraryController extends GetxController {
         return;
       }
 
-      if (shellCtrl.userCredits.value < job.downloadCost) {
-        Get.snackbar('Insufficient Credits', 'Unlocking 4K Master requires ${job.downloadCost} credits.');
+      if (shellCtrl.userCredits.value < latestJob.downloadCost) {
+        Get.snackbar('Insufficient Credits', 'Unlocking 4K Master requires ${latestJob.downloadCost} credits.');
         return;
       }
 
-      final ok = await _repository.unlock4KDownload(job.jobId);
+      final ok = await _repository.unlock4KDownload(latestJob.jobId);
       if (!ok) {
         Get.snackbar(
           'Unlock Failed',
-          'Could not verify 4K unlock with cloud storage. No credits deducted.',
+          'Could not verify 4K unlock with server. No credits deducted.',
           snackPosition: SnackPosition.BOTTOM,
           backgroundColor: AppColors.surface,
           colorText: AppColors.accentError,
@@ -192,19 +194,19 @@ class LibraryController extends GetxController {
         return;
       }
 
-      shellCtrl.deductCredits(job.downloadCost);
-      final idx = myCreations.indexWhere((j) => j.jobId == job.jobId);
+      await shellCtrl.fetchWalletCredits();
+      final idx = myCreations.indexWhere((j) => j.jobId == latestJob.jobId);
       if (idx != -1) {
-        myCreations[idx] = job.copyWith(isDownloadUnlocked: true);
+        myCreations[idx] = latestJob.copyWith(isDownloadUnlocked: true);
       }
 
-      if (job.previewUrl.isNotEmpty) {
-        await Clipboard.setData(ClipboardData(text: job.previewUrl));
+      if (downloadUrl.isNotEmpty) {
+        await Clipboard.setData(ClipboardData(text: downloadUrl));
       }
 
       Get.snackbar(
         '4K Master Unlocked! ✨',
-        '${job.downloadCost} credits deducted. High-resolution link copied to clipboard.',
+        '${latestJob.downloadCost} credits deducted. High-resolution link copied to clipboard.',
         snackPosition: SnackPosition.BOTTOM,
         backgroundColor: AppColors.surface,
         colorText: AppColors.primary,

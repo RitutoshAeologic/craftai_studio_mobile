@@ -54,11 +54,10 @@ enum AppTool {
   /// (synced from Supabase `ai_models`), with zero cost for local CPU tools.
   int resolveCreditCost() {
     if (this == AppTool.removeBackground) return 0;
+    if (this == AppTool.upscale) return 2;
     if (!Get.isRegistered<StudioController>()) return 0;
     final studio = Get.find<StudioController>();
-    final base = studio.selectedModelItem.creditCost.round();
-    if (this == AppTool.upscale) return base + 2;
-    return base;
+    return studio.selectedModelItem.creditCost.round();
   }
 
   static AppTool? byLabel(String label) {

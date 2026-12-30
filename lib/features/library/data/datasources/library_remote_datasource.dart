@@ -185,22 +185,19 @@ class LibraryRemoteDataSource {
     return true;
   }
 
-  /// Updates download unlock status in `jobs` table
+  /// Atomically unlocks 4K Master download via Backend `/library/{job_id}/unlock-download`
   Future<bool> unlock4KDownload(String jobId) async {
     try {
-      final isUuid = RegExp(r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$').hasMatch(jobId);
-      if (isUuid) {
-        await _supabase.from('jobs').update({
-          'is_download_unlocked': true,
-        }).or('job_id.eq.$jobId,id.eq.$jobId');
-      } else {
-        await _supabase.from('jobs').update({
-          'is_download_unlocked': true,
-        }).eq('job_id', jobId);
+      final res = await _apiClient.post('/library/$jobId/unlock-download');
+      if (res.statusCode == 200 && res.data is Map && res.data['success'] == true) {
+        return true;
       }
-      return true;
+      return false;
+    } on DioException catch (e) {
+      AppLogger.d('4K unlock failed (${e.response?.statusCode}): ${e.message}', tag: 'LIBRARY_DS');
+      return false;
     } catch (e) {
-      AppLogger.d('Cloud 4K unlock sync skipped: $e', tag: 'LIBRARY_DS');
+      AppLogger.d('Cloud 4K unlock failed: $e', tag: 'LIBRARY_DS');
       return false;
     }
   }

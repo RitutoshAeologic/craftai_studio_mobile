@@ -370,23 +370,30 @@ class RemixChatController extends GetxController {
       final dispatchData = result.data!;
       final taskId = dispatchData.taskId;
 
-      // Deduct credit optimistically
-      shellCtrl?.deductCredits(cost);
+      // Sync authoritative server wallet balance instead of double-deducting locally
+      shellCtrl?.fetchWalletCredits();
 
       if (dispatchData.directImageUrl.isNotEmpty) {
         _onGenerationCompleted(dispatchData.directImageUrl, taskId);
       } else {
         _progressSub?.cancel();
+        final timeoutTimer = Timer(const Duration(seconds: 90), () {
+          if (isGenerating.value) {
+            _onGenerationFailed('Generation timed out. Any reserved credits are automatically refunded.');
+          }
+        });
         _progressSub = _repository.listenToGenerationProgress(
           taskId: taskId,
           onProgress: (progress, status, message) {
             generationProgress.value = progress;
             generationPhase.value = message.isNotEmpty ? message : 'Diffusing remix latents ($progress%)...';
             if (status.toLowerCase() == 'failed' || status.toLowerCase() == 'error') {
+              timeoutTimer.cancel();
               _onGenerationFailed('Generation task failed on backend. ${cost.toStringAsFixed(0)} credits refunded.');
             }
           },
           onCompleted: (outputUrl) {
+            timeoutTimer.cancel();
             final resolvedUrl = outputUrl.isNotEmpty ? outputUrl : dispatchData.directImageUrl;
             if (resolvedUrl.isNotEmpty) {
               _onGenerationCompleted(resolvedUrl, taskId);

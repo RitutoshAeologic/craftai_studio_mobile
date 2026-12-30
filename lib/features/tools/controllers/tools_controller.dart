@@ -384,7 +384,7 @@ class ToolsController extends GetxController {
       if (result.data != null && result.data!.isNotEmpty) {
         resultImageUrl.value = result.data!;
         if (cost > 0 && Get.isRegistered<ShellController>()) {
-          ShellController.to.deductCredits(cost);
+          ShellController.to.fetchWalletCredits();
         }
         if (Get.isRegistered<LibraryController>()) {
           LibraryController.to.addNewCreation(
@@ -439,7 +439,7 @@ class ToolsController extends GetxController {
       if (result.data != null && result.data!.isNotEmpty) {
         resultImageUrl.value = result.data!;
         if (Get.isRegistered<ShellController>()) {
-          ShellController.to.deductCredits(cost);
+          ShellController.to.fetchWalletCredits();
         }
         if (Get.isRegistered<LibraryController>()) {
           LibraryController.to.addNewCreation(
@@ -488,7 +488,7 @@ class ToolsController extends GetxController {
       if (result.data != null && result.data!.isNotEmpty) {
         resultImageUrl.value = result.data!;
         if (Get.isRegistered<ShellController>()) {
-          ShellController.to.deductCredits(cost);
+          ShellController.to.fetchWalletCredits();
         }
         if (Get.isRegistered<LibraryController>()) {
           LibraryController.to.addNewCreation(
@@ -542,7 +542,7 @@ class ToolsController extends GetxController {
       if (result.data != null && result.data!.isNotEmpty) {
         resultImageUrl.value = result.data!;
         if (Get.isRegistered<ShellController>()) {
-          ShellController.to.deductCredits(cost);
+          ShellController.to.fetchWalletCredits();
         }
         if (Get.isRegistered<LibraryController>()) {
           LibraryController.to.addNewCreation(
@@ -615,7 +615,7 @@ class ToolsController extends GetxController {
       if (result.data != null && result.data!.isNotEmpty) {
         resultImageUrl.value = result.data!;
         if (Get.isRegistered<ShellController>()) {
-          ShellController.to.deductCredits(cost);
+          ShellController.to.fetchWalletCredits();
         }
         if (Get.isRegistered<LibraryController>()) {
           LibraryController.to.addNewCreation(
@@ -650,6 +650,7 @@ class ToolsController extends GetxController {
     required String path,
     required String maskBase64,
   }) async {
+    if (isProcessing.value) return null;
     isProcessing.value = true;
     processingMessage.value = 'Erasing selected object...';
     try {
@@ -689,6 +690,7 @@ class ToolsController extends GetxController {
     required String path,
     double saturation = 1.2,
   }) async {
+    if (isProcessing.value) return null;
     isProcessing.value = true;
     processingMessage.value = 'Restoring authentic colors...';
     try {
@@ -728,6 +730,7 @@ class ToolsController extends GetxController {
     required String path,
     required String maskBase64,
   }) async {
+    if (isProcessing.value) return null;
     isProcessing.value = true;
     processingMessage.value = 'Extracting cutout and synthesizing background plate...';
     try {
@@ -811,7 +814,7 @@ class ToolsController extends GetxController {
         resultImageUrl.value = firstUrl;
 
         if (Get.isRegistered<ShellController>()) {
-          ShellController.to.deductCredits(cost);
+          ShellController.to.fetchWalletCredits();
         }
         if (Get.isRegistered<LibraryController>() && firstUrl.isNotEmpty) {
           LibraryController.to.addNewCreation(
