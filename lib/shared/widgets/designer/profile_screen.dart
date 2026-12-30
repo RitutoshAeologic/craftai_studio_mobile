@@ -697,7 +697,7 @@ class ProfileScreen extends StatelessWidget {
       context: context,
       title: 'Delete Account?'.tr,
       message:
-          'This will permanently delete your account, creations, collections, and remaining credits. This action cannot be undone.'
+          'This will permanently delete your account, creations, collections, and remaining credits (welcome credits will not be re-granted if you sign up again with this email). This action cannot be undone.'
               .tr,
       confirmLabel: 'Delete Account'.tr,
       cancelLabel: 'Cancel'.tr,
