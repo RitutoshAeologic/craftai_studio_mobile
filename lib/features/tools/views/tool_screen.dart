@@ -998,7 +998,7 @@ class ToolButton extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            if (running) ...[
+                            if (running && f == null) ...[
                               const SizedBox(
                                 width: 16,
                                 height: 16,

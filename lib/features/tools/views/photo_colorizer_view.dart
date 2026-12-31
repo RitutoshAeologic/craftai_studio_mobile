@@ -107,11 +107,11 @@ class _PhotoColorizerViewState extends State<PhotoColorizerView> {
         centerTitle: true,
         actions: [
           if (_imagePath != null)
-            IconButton(
-              icon: Icon(Icons.add_photo_alternate_outlined, color: AppColors.primary),
-              tooltip: 'Replace Photo'.tr,
-              onPressed: () => _pickImage(ImageSource.gallery),
-            ),
+            Obx(() => IconButton(
+                  icon: Icon(Icons.add_photo_alternate_outlined, color: AppColors.primary),
+                  tooltip: 'Replace Photo'.tr,
+                  onPressed: controller.isProcessing.value ? null : () => _pickImage(ImageSource.gallery),
+                )),
         ],
       ),
       body: SafeArea(
@@ -183,7 +183,7 @@ class _PhotoColorizerViewState extends State<PhotoColorizerView> {
                           label: Text(preset['label'] as String),
                           selected: isSelected,
                           onSelected: (selected) {
-                            if (selected) {
+                            if (selected && !controller.isProcessing.value) {
                               HapticFeedback.selectionClick();
                               setState(() {
                                 _selectedSaturation = val;

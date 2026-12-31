@@ -98,10 +98,10 @@ class _MarketingPosterSheetState extends State<MarketingPosterSheet> {
                   'Marketing Poster',
                   style: AppTextStyles.h2.copyWith(fontSize: 18.sp, fontWeight: FontWeight.w700),
                 ),
-                IconButton(
-                  icon: Icon(Icons.close, color: AppColors.textSecondary),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
+                Obx(() => IconButton(
+                      icon: Icon(Icons.close, color: AppColors.textSecondary),
+                      onPressed: controller.isProcessing.value ? null : () => Navigator.of(context).pop(),
+                    )),
               ],
             ),
           ),
@@ -109,7 +109,11 @@ class _MarketingPosterSheetState extends State<MarketingPosterSheet> {
 
           // Scrollable Form
           Expanded(
-            child: ListView(
+            child: Obx(() => AbsorbPointer(
+                  absorbing: controller.isProcessing.value,
+                  child: Opacity(
+                    opacity: controller.isProcessing.value ? 0.65 : 1.0,
+                    child: ListView(
               padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
               children: [
                 // Set up the basics subtitle
@@ -167,6 +171,8 @@ class _MarketingPosterSheetState extends State<MarketingPosterSheet> {
                 SizedBox(height: 16.h),
               ],
             ),
+            ),
+            )),
           ),
 
           // Bottom Action Button

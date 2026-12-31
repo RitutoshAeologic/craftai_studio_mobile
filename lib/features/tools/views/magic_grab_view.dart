@@ -303,11 +303,11 @@ class _MagicGrabViewState extends State<MagicGrabView> {
         centerTitle: true,
         actions: [
           if (_imagePath != null && !_isGrabbed)
-            IconButton(
-              icon: Icon(Icons.add_photo_alternate_outlined, color: AppColors.primary),
-              tooltip: 'Replace Photo'.tr,
-              onPressed: () => _pickImage(ImageSource.gallery),
-            )
+            Obx(() => IconButton(
+                  icon: Icon(Icons.add_photo_alternate_outlined, color: AppColors.primary),
+                  tooltip: 'Replace Photo'.tr,
+                  onPressed: controller.isProcessing.value ? null : () => _pickImage(ImageSource.gallery),
+                ))
           else if (_isGrabbed)
             TextButton.icon(
               icon: Icon(Icons.refresh, size: 16, color: AppColors.textSecondary),

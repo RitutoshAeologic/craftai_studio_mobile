@@ -254,15 +254,19 @@ class _MagicObjectEraserViewState extends State<MagicObjectEraserView> {
         centerTitle: true,
         actions: [
           if (_decodedImage != null)
-            IconButton(
-              icon: Icon(Icons.add_photo_alternate_outlined, color: AppColors.primary),
-              tooltip: 'Replace Photo'.tr,
-              onPressed: () => _pickImage(ImageSource.gallery),
-            ),
+            Obx(() => IconButton(
+                  icon: Icon(Icons.add_photo_alternate_outlined, color: AppColors.primary),
+                  tooltip: 'Replace Photo'.tr,
+                  onPressed: controller.isProcessing.value ? null : () => _pickImage(ImageSource.gallery),
+                )),
         ],
       ),
-      body: SafeArea(
-        child: Column(
+      body: Obx(() {
+        final busy = controller.isProcessing.value;
+        return AbsorbPointer(
+          absorbing: busy,
+          child: SafeArea(
+            child: Column(
           children: [
             // Canvas Viewport Area
             Expanded(
@@ -461,6 +465,8 @@ class _MagicObjectEraserViewState extends State<MagicObjectEraserView> {
           ],
         ),
       ),
+    );
+    }),
     );
   }
 

@@ -305,16 +305,11 @@ class CreationStudioView extends StatelessWidget {
                                 SizedBox(
                                   width: 16.sp,
                                   height: 16.sp,
-                                  child: isDone
-                                      ? const Icon(Icons.check_circle,
-                                          color: AppColors.accentSuccess,
-                                          size: 16)
-                                      : const CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          valueColor:
-                                              AlwaysStoppedAnimation<Color>(
-                                                  AppColors.primary),
-                                        ),
+                                  child: Icon(
+                                    isDone ? Icons.check_circle : Icons.auto_awesome,
+                                    color: isDone ? AppColors.accentSuccess : AppColors.primary,
+                                    size: 16,
+                                  ),
                                 ),
                                 SizedBox(width: 8.w),
                                 Expanded(
@@ -399,7 +394,7 @@ class CreationStudioView extends StatelessWidget {
                 return AppButton(
                   label: label,
                   onPressed: isBusy ? null : controller.generateVisual,
-                  isLoading: isGen,
+                  isLoading: false,
                   icon: Icon(Icons.auto_awesome, color: Colors.white),
                 );
               }),

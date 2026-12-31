@@ -539,20 +539,24 @@ class _RemixChatViewState extends State<RemixChatView> {
           Row(
             children: [
               Expanded(
-                child: TextField(
-                  controller: controller.inputController,
-                  maxLines: 2,
-                  minLines: 1,
-                  style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textPrimary),
-                  decoration: InputDecoration(
-                    hintText: 'Describe style tweaks to the anchor image...'.tr,
-                    hintStyle: AppTextStyles.bodyMedium.copyWith(color: AppColors.textMuted),
-                    border: InputBorder.none,
-                    isDense: true,
-                    contentPadding: EdgeInsets.symmetric(vertical: 8.h),
-                  ),
-                  onSubmitted: (text) => controller.sendInstruction(text),
-                ),
+                child: Obx(() {
+                  final isBusy = controller.isSending.value || controller.isGenerating.value;
+                  return TextField(
+                    controller: controller.inputController,
+                    enabled: !isBusy,
+                    maxLines: 2,
+                    minLines: 1,
+                    style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textPrimary),
+                    decoration: InputDecoration(
+                      hintText: 'Describe style tweaks to the anchor image...'.tr,
+                      hintStyle: AppTextStyles.bodyMedium.copyWith(color: AppColors.textMuted),
+                      border: InputBorder.none,
+                      isDense: true,
+                      contentPadding: EdgeInsets.symmetric(vertical: 8.h),
+                    ),
+                    onSubmitted: (text) => controller.sendInstruction(text),
+                  );
+                }),
               ),
               SizedBox(width: 8.w),
 
@@ -653,14 +657,7 @@ class _RemixChatViewState extends State<RemixChatView> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     if (isGenerating)
-                      SizedBox(
-                        width: 18.w,
-                        height: 18.w,
-                        child: const CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.black,
-                        ),
-                      )
+                      Icon(Icons.hourglass_top_rounded, size: 17.sp, color: Colors.black)
                     else
                       Icon(Icons.auto_awesome, size: 17.sp, color: Colors.black),
                     SizedBox(width: 8.w),
